@@ -1,6 +1,6 @@
 import re
 
-with open(r'C:\Users\Lenovo\Desktop\sigat\hydra_v0\lib\screens\report_detail_screen.dart', 'r', encoding='utf-8') as f:
+with open('lib/screens/report_detail_screen.dart', 'r', encoding='utf-8') as f:
     content = f.read()
 
 old = '''  }
@@ -213,7 +213,7 @@ class _RejectionVoiceRecorder extends StatefulWidget {'''
 
 if old in content:
     content = content.replace(old, new)
-    with open(r'C:\Users\Lenovo\Desktop\sigat\hydra_v0\lib\screens\report_detail_screen.dart', 'w', encoding='utf-8') as f:
+    with open('lib/screens/report_detail_screen.dart', 'w', encoding='utf-8') as f:
         f.write(content)
     print('Replacement successful')
 else:
