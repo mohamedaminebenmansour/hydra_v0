@@ -3,7 +3,8 @@
 **Read before changing anything.** Find the line of what you change. Each item on the right is changed too, or the pull request says « not concerned, because… ».
 « Server » is the repository `hydraManagmnet`; there, also run `python tools/hydra/hydra.py also <files>`.
 
-> From step 0, `tools/also <files>` reads this page and GitHub checks the lines marked ●. Add a line when you find a link nobody wrote.
+> `dart run tools/also.dart` gives the links of the files you changed, from `tools/links.json`. GitHub refuses a forgotten MUST of that file; the lines marked ● here have one, or a test, as soon as their code exists.
+> A MUST that is not concerned is answered in the commit message: `Not concerned (table): reason`. A link nobody wrote goes here, and into `tools/links.json` when a path can show it.
 
 ## 1. App and server
 | If you change… | Look at… | |

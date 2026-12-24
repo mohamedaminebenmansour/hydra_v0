@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # One version for everybody: change it here and in README.md.
+      FLUTTER_VERSION: 3.50.4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the guards compare with main
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'tools/pubspec.lock') }}
+          restore-keys: flutter-${{ env.FLUTTER_VERSION }}-
+      - name: Flutter
+        run: |
+          if [ ! -x ~/flutter/bin/flutter ]; then
+            git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git ~/flutter
+          fi
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - run: dart pub get --enforce-lockfile --directory tools
+      - name: Format of the new folders and the tools
+        run: dart format --output=none --set-exit-if-changed $(ls -d lib/app lib/core lib/features tools test/app test/core test/features testing 2>/dev/null)
+      - run: flutter analyze --no-fatal-infos
+      - name: Rules of docs/RULES.md
+        if: github.event_name == 'pull_request'
+        run: dart run tools/guards.dart "origin/$GITHUB_BASE_REF"
+      - name: Nothing forgotten beside the change
+        if: github.event_name == 'pull_request'
+        run: dart run tools/also.dart --check "origin/$GITHUB_BASE_REF"
+      - name: Tests of the guards
+        run: dart test --reporter failures-only
+        working-directory: tools
+      - run: flutter test --reporter failures-only

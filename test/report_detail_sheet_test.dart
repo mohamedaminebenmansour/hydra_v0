@@ -105,7 +105,6 @@ void main() {
         'approved': 'Approved by Owner',
         'ordered': 'Material Ordered',
         'acknowledged': 'Acknowledged by Owner',
-        'rejected': 'Rejected by Owner',
       }.entries) {
         final r = freshWork()..ownerStatus = entry.key;
         expect(reportStageOf(r), ReportStage.closedByOwner, reason: entry.key);
@@ -119,6 +118,17 @@ void main() {
         );
         expect(isReportClosedByOwner(r), isTrue);
       }
+    });
+
+    // A refusal does not lock the conversation (see report_stage.dart).
+    test('a refusal of the owner keeps the report open', () {
+      final r = freshWork()..ownerStatus = 'rejected';
+      expect(reportStageOf(r), ReportStage.rejectedByOwner);
+      expect(
+        reportStageStyle(ReportStage.rejectedByOwner).$3,
+        'Rejected by Owner',
+      );
+      expect(isReportClosedByOwner(r), isFalse);
     });
 
     test('problem reports skip the TL gate and go straight to the owner', () {

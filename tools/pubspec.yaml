@@ -1,0 +1,12 @@
+name: hydra_v0_tools
+description: Guards of the phone app. A package of its own, so that it never holds back a package of the app.
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  analyzer: ^14.8.0
+
+dev_dependencies:
+  test: ^1.26.0
