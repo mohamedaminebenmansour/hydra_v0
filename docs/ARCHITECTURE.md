@@ -36,7 +36,7 @@ lib/
 test/                  same tree as lib/
 testing/               fakes shared by the tests
 contract/examples/     JSON shared with the server tests
-tools/                 size, imports, also
+tools/                 guards.dart, also.dart, links.json: a package of its own
 ```
 
 ## 3. Who may use whom
@@ -45,11 +45,11 @@ tools/                 size, imports, also
 | `app/` | everything | |
 | `features/x/` | `core/` | **another feature**, a plugin, Drift, `dio` or `http` |
 | `core/ui/` | Flutter, `l10n` | database, network, features |
-| `core/sync/` | `api`, `db`, `entries`, `capture` (files) | features, `ui` |
-| the rest of `core/` | `core/` below it | features |
+| `core/sync/` | `api`, `db`, `entries`, `capture` (files), `session` | features, `ui` |
+| the rest of `core/` | `core/` below it: exact list in `tools/src/architecture.dart` | features |
 
 Two features need the same thing? It goes down into `core/`. A feature needs to open another? It asks the router by name.
-Step 0 checks this table in GitHub, so it does not depend on memory.
+GitHub checks this table (`tools/guards.dart`), so it does not depend on memory. A new file outside `app/`, `core/` and `features/` is refused: the prototype only gets smaller.
 
 ## 4. The patterns, and where each is used
 | Pattern | Where | Why |

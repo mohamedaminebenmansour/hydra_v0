@@ -1,0 +1,71 @@
+/// The table of `docs/ARCHITECTURE.md` §3 and §6, in a form the guards read.
+/// Change both together.
+library;
+
+const maxFileLines = 400;
+const maxFunctionLines = 60;
+const maxBuildLines = 80;
+
+/// Packages any part of the app may use.
+const commonPackages = {
+  'flutter',
+  'flutter_localizations',
+  'material_ui',
+  'cupertino_ui',
+  'flutter_riverpod',
+  'intl',
+};
+
+/// Packages a feature may use beside [commonPackages]. Everything else (camera,
+/// position, database, HTTP) stays behind an adapter of `core/`.
+const featurePackages = {'go_router'};
+
+/// What each folder of `core/` may use: other folders of `core/`, and the
+/// packages it wraps.
+const coreFolders = <String, ({Set<String> folders, Set<String> packages})>{
+  'l10n': (folders: {}, packages: {}),
+  'ui': (folders: {'l10n'}, packages: {}),
+  'db': (
+    folders: {},
+    packages: {'drift', 'drift_flutter', 'sqlite3', 'path', 'path_provider'},
+  ),
+  'api': (folders: {}, packages: {'http'}),
+  'session': (
+    folders: {'api', 'db'},
+    packages: {'flutter_secure_storage', 'local_auth', 'device_info_plus'},
+  ),
+  'capture': (
+    folders: {},
+    packages: {
+      'camera',
+      'crypto',
+      'flutter_image_compress',
+      'geolocator',
+      'path',
+      'path_provider',
+      'permission_handler',
+      'record',
+      'audioplayers',
+    },
+  ),
+  'entries': (folders: {'capture', 'db'}, packages: {'drift', 'uuid'}),
+  'sync': (
+    folders: {'api', 'capture', 'db', 'entries', 'session'},
+    packages: {
+      'connectivity_plus',
+      'drift',
+      'flutter_local_notifications',
+      'workmanager',
+    },
+  ),
+};
+
+/// Never in the app, whatever the folder (rule C1).
+const refusedPackages = {'image_picker', 'file_picker', 'photo_manager'};
+
+/// Never in a manifest of the app (rule C4).
+const refusedPermissions = {
+  'ACCESS_BACKGROUND_LOCATION',
+  'NSLocationAlwaysUsageDescription',
+  'NSLocationAlwaysAndWhenInUseUsageDescription',
+};

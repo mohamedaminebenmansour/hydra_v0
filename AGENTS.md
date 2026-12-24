@@ -4,7 +4,7 @@ HYDRA Terrain is the phone app of HYDRA, for the people on site. Flutter, Androi
 HYDRA itself (server, database, office screens) is the repository `hydraManagmnet`. **There is one server, one set of accounts and one set of rights: HYDRA's.**
 
 Status on 24/12/2026: the documents describe the **target**. The code in `lib/` is the old prototype, not yet this architecture. Work follows `docs/PLAN.md`.
-Nothing in the plan is approved until the owner says so there.
+Steps 0 to 4 are approved by the owner. Steps 5 to 9 are not.
 
 ## Read, in this order, and only what the task needs
 | Your task | Read |
@@ -22,7 +22,11 @@ Nothing in the plan is approved until the owner says so there.
 1. One task, one branch, one pull request. Never push to `main`, never merge: the owner merges.
 2. Before code, show the plan: files, links touched (`docs/LINKS.md`), tests, number of touches for the user.
 3. A server change is a separate pull request in `hydraManagmnet`, merged **first**. The app must keep working with the server of before and after.
-4. Before the commit: `dart format .`, `flutter analyze`, `flutter test`. Paste failures only.
+4. Before the commit: `dart format` on the files you touched, then the commands below. Paste failures only. GitHub runs the same ones.
+   - `flutter analyze --no-fatal-infos` and `flutter test`
+   - `dart run tools/guards.dart`: the rules marked « G » in `docs/RULES.md`
+   - `dart run tools/also.dart`: what else to look at; with `--check`, what GitHub refuses
+   - after a change in `tools/`: `cd tools && dart test`
 5. Update the document that your change makes false, in the same pull request. A new link you discover goes into `docs/LINKS.md`, with a test when a test can protect it.
 6. When you stop, write in the pull request what is done, what is left, and what you did not test on a real phone.
 

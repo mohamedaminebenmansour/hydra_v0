@@ -1,6 +1,6 @@
 # Rules
 
-Give the rule number in reviews. « Check » says what protects it: **T** a test, **G** GitHub (from step 0), **R** the reviewer.
+Give the rule number in reviews. « Check » says what protects it: **T** a test, **G** GitHub (`tools/guards.dart`), **R** the reviewer.
 
 ## Data
 | # | Rule | Check |

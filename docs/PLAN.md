@@ -1,6 +1,6 @@
 # Plan of the phone app
 
-> 24/12/2026. **Proposed, not approved.** The app was frozen by decision D123 until the money part works on a real project. Only the owner lifts it.
+> 24/12/2026. **Steps 0 to 4 approved by the owner the same day**, who lifted the freeze of decision D123. Steps 5 to 9 are a proposal and wait for the numbers of the gate (§5).
 > Screens: `screens/plan-screens.png` (drawings, invented data). Reasons and sources: `RESEARCH.md`.
 
 ## 1. The goal
@@ -57,7 +57,7 @@ Each step is one or more small pull requests. « Server » means `hydraManagmnet
 
 | Step | Content | Finished when |
 |---|---|---|
-| **0 Guards** | GitHub checks: analyse, tests, file size, forbidden imports, `tools/also` that answers `LINKS.md`. No change for the user | A file too long or a forbidden link is refused |
+| **0 Guards** (done) | GitHub checks: analyse, tests, file size, forbidden imports, `tools/also.dart` that answers `LINKS.md`. No change for the user | A file too long or a forbidden link is refused |
 | **1 Server door** | Phone sign-in that can be revoked, « my sites and articles », receive entries, receive photos, changes since last time, shared JSON examples | The same entry sent ten times is one entry; another company sees nothing |
 | **2 Base of the app** | Local database, sign-in, outbox, camera, voice, position, shared buttons. The old connection is removed | 40 entries and 60 photos in airplane mode all arrive, once |
 | **3 Four actions** | Travail, Livraison, Problème, Papier, and « Mes envois » with accepted, refused, corrected | Each action within its touch budget |
@@ -101,7 +101,7 @@ The limits are proposals of the plan, not figures taken from a study.
 ## 7. Questions for the owner
 | # | Question | If no answer |
 |---|---|---|
-| P-01 | Lift D123 and start steps 0 to 4? | Nothing is coded |
+| P-01 | Lift D123 and start steps 0 to 4? | **Yes, 24/12/2026** |
 | P-02 | Which three people and which Android phones for the test? | An Android 11 phone with 3 GB of memory is the reference |
 | P-03 | May the site manager see the daily rate of workers? | No: days only. A company setting |
 | P-04 | Are the words of the buttons those said on site? Arabic too? | French first, Arabic file ready, checked by the owner |

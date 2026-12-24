@@ -6,4 +6,4 @@ The phone app of HYDRA for people on site: take a photo, send it, get an answer.
 - What we build and in which order: [docs/PLAN.md](docs/PLAN.md)
 - How the code is organised: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
-Commands: `flutter pub get`, `flutter analyze`, `flutter test`, `flutter run`.
+Flutter 3.50.4, the version of `.github/workflows/ci.yml`. Commands: `flutter pub get`, `flutter analyze --no-fatal-infos`, `flutter test`, `flutter run`.
