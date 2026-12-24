@@ -1,0 +1,84 @@
+import 'models/entry_answers.dart';
+import 'models/sign_in_answer.dart';
+
+/// What the app asks the server. `HttpHydraApi` in the app, a fake in tests.
+abstract interface class HydraApi {
+  /// Throws [CodeNeeded] when the person uses the sign-in in two steps.
+  Future<SignInAnswer> signIn({
+    required String email,
+    required String password,
+    required String phoneName,
+    String? code,
+  });
+
+  Future<void> signOut(String token);
+
+  /// The answer of one address, or null when nothing changed since [etag].
+  Future<Fetched?> fetch(String token, HydraPage page, {String? etag});
+
+  /// One answer per entry: a bad one never stops the others.
+  Future<List<EntryResult>> sendEntries(
+    String token,
+    List<Map<String, dynamic>> entries, {
+    required DateTime sentAt,
+  });
+
+  Future<void> sendFile(String token, OutgoingFile file);
+}
+
+enum HydraPage {
+  start('/api/mobile/start'),
+  mine('/api/mobile/entries');
+
+  const HydraPage(this.path);
+  final String path;
+}
+
+class Fetched {
+  const Fetched(this.body, this.etag);
+  final String body;
+  final String? etag;
+}
+
+class OutgoingFile {
+  const OutgoingFile({
+    required this.id,
+    required this.entryId,
+    required this.kind,
+    required this.sha256,
+    required this.path,
+  });
+
+  final String id;
+  final String entryId;
+  final String kind;
+  final String sha256;
+  final String path;
+}
+
+/// The server answered no. [message] is in French, for the person.
+class HydraRefusal implements Exception {
+  const HydraRefusal(this.status, this.code, this.message);
+  final int status;
+  final String code;
+  final String? message;
+
+  /// The token is stopped, or too old: sign in again, nothing is lost.
+  bool get mustSignIn => status == 401;
+
+  @override
+  String toString() => 'HydraRefusal($status, $code)';
+}
+
+/// No answer: no network, or the server does not reply.
+class HydraUnreachable implements Exception {
+  const HydraUnreachable(this.cause);
+  final Object cause;
+
+  @override
+  String toString() => 'HydraUnreachable($cause)';
+}
+
+class CodeNeeded implements Exception {
+  const CodeNeeded();
+}

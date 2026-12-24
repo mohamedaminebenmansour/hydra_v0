@@ -39,7 +39,7 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart pub get --enforce-lockfile --directory tools
       - name: Format of the new folders and the tools
-        run: dart format --output=none --set-exit-if-changed $(ls -d lib/app lib/core lib/features tools test/app test/core test/features testing 2>/dev/null)
+        run: dart format --output=none --set-exit-if-changed $(ls -d lib/app lib/core lib/features tools test testing 2>/dev/null)
       - run: flutter analyze --no-fatal-infos
       - name: Rules of docs/RULES.md
         if: github.event_name == 'pull_request'

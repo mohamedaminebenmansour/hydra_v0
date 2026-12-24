@@ -32,7 +32,7 @@ const coreFolders = <String, ({Set<String> folders, Set<String> packages})>{
   'api': (folders: {}, packages: {'http'}),
   'session': (
     folders: {'api', 'db'},
-    packages: {'flutter_secure_storage', 'local_auth', 'device_info_plus'},
+    packages: {'drift', 'flutter_secure_storage', 'device_info_plus'},
   ),
   'capture': (
     folders: {},
@@ -45,18 +45,26 @@ const coreFolders = <String, ({Set<String> folders, Set<String> packages})>{
       'path_provider',
       'permission_handler',
       'record',
-      'audioplayers',
     },
   ),
-  'entries': (folders: {'capture', 'db'}, packages: {'drift', 'uuid'}),
+  'entries': (
+    folders: {'capture', 'db', 'session'},
+    packages: {'drift', 'uuid'},
+  ),
   'sync': (
     folders: {'api', 'capture', 'db', 'entries', 'session'},
     packages: {
       'connectivity_plus',
       'drift',
       'flutter_local_notifications',
+      'timezone',
       'workmanager',
     },
+  ),
+  // The camera, the draft and « Envoyer » that every action shares.
+  'form': (
+    folders: {'api', 'capture', 'entries', 'l10n', 'session', 'sync', 'ui'},
+    packages: {'go_router'},
   ),
 };
 

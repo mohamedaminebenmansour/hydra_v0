@@ -1,6 +1,6 @@
 # Architecture
 
-> Target of `PLAN.md` step 2. Follows the [official Flutter guide](https://docs.flutter.dev/app-architecture/guide): views, view models, repositories, services.
+> Follows the [official Flutter guide](https://docs.flutter.dev/app-architecture/guide): views, view models, repositories, services.
 
 ## 1. In one picture
 ```
@@ -27,11 +27,13 @@ lib/
     entries/           Entry, EntryDraft, EntryRepository: the one way to save a fact
     sync/              outbox, sender, puller, background job
     capture/           camera, voice, position, file store
-    session/           person, rights, company settings, device
-    ui/                buttons, cards, number pad, status, sync bar, icons
+    session/           person, token, sites, rights, company settings, language
+    form/              the shared form: camera, draft, voice, « Envoyer »
+    ui/                buttons, cards, photos, status, colours, sizes
     l10n/              app_fr.arb, app_ar.arb
   features/
-    home/  work/  delivery/  problem/  paper/  team/  money/  outbox/
+    home/  work/  delivery/  problem/  paper/  outbox/  sign_in/  me/
+    (step 4) team/  money/
     (later) workers/  decide/  map/
 test/                  same tree as lib/
 testing/               fakes shared by the tests
@@ -44,12 +46,13 @@ tools/                 guards.dart, also.dart, links.json: a package of its own
 |---|---|---|
 | `app/` | everything | |
 | `features/x/` | `core/` | **another feature**, a plugin, Drift, `dio` or `http` |
+| `core/form/` | the other folders of `core/` except `db` | features |
 | `core/ui/` | Flutter, `l10n` | database, network, features |
 | `core/sync/` | `api`, `db`, `entries`, `capture` (files), `session` | features, `ui` |
 | the rest of `core/` | `core/` below it: exact list in `tools/src/architecture.dart` | features |
 
 Two features need the same thing? It goes down into `core/`. A feature needs to open another? It asks the router by name.
-GitHub checks this table (`tools/guards.dart`), so it does not depend on memory. A new file outside `app/`, `core/` and `features/` is refused: the prototype only gets smaller.
+GitHub checks this table (`tools/guards.dart`), so it does not depend on memory. A new file outside `app/`, `core/` and `features/` is refused.
 
 ## 4. The patterns, and where each is used
 | Pattern | Where | Why |
@@ -70,13 +73,15 @@ No other pattern without a reason in the pull request. No base classes « for la
 | Database | `drift` | Transactions, migrations, streams, active | Isar: the original stopped in 2023, the community copy only gets corrections |
 | Navigation | `go_router` | Advised by Flutter | |
 | Camera | `camera` (flutter.dev) | Opens at once, no second confirmation, app is not closed behind it | `image_picker`: opens another app; Android may then close ours |
-| Voice | `record` | Already used and works | |
+| Voice | `record` | AAC in the size we need. No player yet: the office listens | |
 | Position | `geolocator` | Already used | |
 | Background | `workmanager` | Uses Android's own scheduler | A permanent service |
+| Weight and proof of a photo | `flutter_image_compress`, `crypto` | The phone's own code, outside the drawing thread; SHA-256 | |
+| Evening reminder | `flutter_local_notifications`, `timezone` | No server and no exact alarm permission needed | |
+| Network | `connectivity_plus` | Wi-Fi or not, network back | |
 | Secret storage | `flutter_secure_storage` | Token outside the database | |
 
-Generated code: Drift only. A new package needs one line in the pull request: maintained since when, size added, what it replaces.
-Check versions on pub.dev on the day of step 2.
+Generated code: Drift (in git) and the texts (not in git, made by `flutter pub get`). A new package needs one line in the pull request: maintained since when, size added, what it replaces.
 
 ## 6. Small files
 | | Aim | Refused |
@@ -85,29 +90,22 @@ Check versions on pub.dev on the day of step 2.
 | Function | 30 lines | more than 60 |
 | `build` method | 40 lines | more than 80: extract a widget **class**, not a function |
 
-Old files above the limit may only shrink. Largest on 24/12/2026: `report_sheet_actions.dart` 1,110, `save_report_screen.dart` 893, `owner_map_screen.dart` 847, `sync_service.dart` 744.
 Generated files do not count.
 
 ## 7. What a feature looks like
-```
-features/work/
-  work_action.dart        name, icon, colour, right, touch budget, kind
-  work_view_model.dart    draft → save
-  view/work_screen.dart
-  view/article_field.dart
-```
+An action that records a fact is **one file**: its name, icon, colour, right, touch budget, and the fields it asks beside photo, voice and note.
 ```dart
-class WorkViewModel extends Notifier<WorkState> {
-  @override
-  WorkState build() => WorkState(article: ref.read(lastArticleProvider));
-
-  Future<void> send() async {
-    await ref.read(entryRepositoryProvider).save(state.toDraft()); // local, one transaction
-    state = state.copyWith(sent: true);                            // the screen closes now
-  }
-}
+final workAction = EntryAction(
+  kind: EntryKind.work, path: '/work', icon: Icons.construction, tone: Tone.work,
+  right: 'FIELD_CREATE', touches: 3,
+  label: (words) => words.work, photoHint: (words) => words.hintWork,
+  fields: const WorkFields(),   // article, quantity
+);
 ```
-No `await` on the network, no widget, no text for the user in this file.
+A field calls `change`, and nothing else: `ref.read(entryFormProvider(kind).notifier).change((d) => d.copyWith(…))`.
+Camera, voice, position, draft, « Envoyer », « Annuler » and « Corriger » are in `core/form/` and `core/entries/`, once for all.
+
+A page that only reads (`home`, `outbox`, `money`) watches a provider of `core/`. A page with its own logic (`sign_in`) has a view model beside it: no widget, no text, no `await` on the network except sign-in.
 
 ## 8. Tests
 | What | How |
@@ -120,7 +118,5 @@ No `await` on the network, no widget, no text for the user in this file.
 | Airplane story | 40 entries, 60 photos, cut in the middle, app killed: all arrive once |
 | Real phone | By hand before each release: list in `PERFORMANCE.md` §5 |
 
-## 9. From the prototype
-| Keep | Rebuild | Remove |
-|---|---|---|
-| Voice recorder and player, thread of answers, delivery with a dispute, map with groups, position rules, ideas of the tests | Saving, sending, sign-in, home, capture screen | Direct calls to the old database, local counter used as identity, role chosen when building, `fix_report_detail*.py` |
+## 9. The prototype
+Removed at step 2 with its database, its connection and its local counters. Its map, voice player and thread of answers can be read in git (`git show 7e28656 -- lib`) when a step needs the idea.

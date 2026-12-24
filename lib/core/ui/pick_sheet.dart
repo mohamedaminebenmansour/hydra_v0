@@ -1,0 +1,94 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'tokens.dart';
+
+class Choice<T> {
+  const Choice(this.value, this.label, [this.detail]);
+  final T value;
+  final String label;
+  final String? detail;
+}
+
+/// A list to choose from, with a search when it is long.
+Future<T?> pickOne<T>(
+  BuildContext context, {
+  required String title,
+  required String searchLabel,
+  required List<Choice<T>> choices,
+}) => showModalBottomSheet<T>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) =>
+      _PickSheet(title: title, searchLabel: searchLabel, choices: choices),
+);
+
+class _PickSheet<T> extends StatefulWidget {
+  const _PickSheet({
+    required this.title,
+    required this.searchLabel,
+    required this.choices,
+  });
+
+  final String title;
+  final String searchLabel;
+  final List<Choice<T>> choices;
+
+  @override
+  State<_PickSheet<T>> createState() => _PickSheetState<T>();
+}
+
+class _PickSheetState<T> extends State<_PickSheet<T>> {
+  static const _longList = 8;
+  String _typed = '';
+
+  /// All the words typed, in any order: « dn110 pose » finds « Pose DN110 ».
+  bool _matches(Choice<T> choice) {
+    final text = '${choice.label} ${choice.detail ?? ''}'.toLowerCase();
+    return _typed.toLowerCase().split(' ').every(text.contains);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final found = widget.choices.where(_matches).toList();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        Hy.s4,
+        Hy.s4,
+        Hy.s4,
+        MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Hy.s3,
+        children: [
+          Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
+          if (widget.choices.length > _longList)
+            TextField(
+              onChanged: (typed) => setState(() => _typed = typed.trim()),
+              decoration: InputDecoration(
+                labelText: widget.searchLabel,
+                prefixIcon: const Icon(Icons.search),
+              ),
+            ),
+          Flexible(
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: found.length,
+              itemBuilder: (context, i) => ListTile(
+                minTileHeight: Hy.touch,
+                contentPadding: EdgeInsets.zero,
+                title: Text(found[i].label),
+                subtitle: (found[i].detail ?? '').isEmpty
+                    ? null
+                    : Text(found[i].detail!),
+                onTap: () => Navigator.pop(context, found[i].value),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

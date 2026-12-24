@@ -24,8 +24,12 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Les photos du chantier sont prises dans HYDRA Terrain.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Pour joindre un message vocal à une saisie.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app tags field reports with your current GPS position.</string>
+	<string>La position de la photo part au bureau avec la saisie. Elle n'est lue qu'au moment de la photo.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

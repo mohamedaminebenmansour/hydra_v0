@@ -9,7 +9,7 @@
 ## 1. App and server
 | If you change… | Look at… | |
 |---|---|---|
-| A field of an entry | `contract/examples/`, the version of that kind, the outbox reader for old versions, `terrain-mobile.md` on the server, `SiteEntryService.NewEntry`, the office screen that shows it, its Excel | ● |
+| A field of an entry | `contract/examples/`, `EntryDraft` (what older phones wrote must still be read), `terrain-mobile.md` on the server, `SiteEntryService.NewEntry`, the office screen that shows it, its Excel | ● |
 | A kind of entry | `ADD-AN-ACTION.md`; on the server: list of kinds, what « Accepter » does, rights, history, the page « Saisies de terrain » | ● |
 | A status or its word | State machine and its test, `StatusChip`, both languages, the server list of changes, the words of the office | ● |
 | A right | Which button is shown, **and** the refusal of the server. Hiding a button protects nothing | ● |
@@ -21,7 +21,8 @@
 | If you change… | Look at… | |
 |---|---|---|
 | A table | Migration, test from the version before, cleaning of old data, size of the outbox | ● |
-| Saving an entry | All five actions, « Corriger », drafts, the airplane story | ● |
+| Saving an entry | All actions, « Corriger », drafts, the airplane story | ● |
+| The shared form (`core/form`) | Every action, « Corriger », touch test | ● |
 | Camera, voice or position | Every action, permission texts for Android and iPhone, `PERFORMANCE.md` | |
 | A shared piece of `core/ui` | Every screen that uses it, large text, Arabic | |
 | The text of a button | Both languages, recorded name, help page, touch test | ● |

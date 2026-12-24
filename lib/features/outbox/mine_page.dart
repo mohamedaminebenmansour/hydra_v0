@@ -1,0 +1,248 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/capture/captured.dart';
+import '../../core/capture/photo_image.dart';
+import '../../core/entries/entry.dart';
+import '../../core/entries/entry_draft.dart';
+import '../../core/entries/entry_state.dart';
+import '../../core/entries/providers.dart';
+import '../../core/form/entry_action.dart';
+import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/dates.dart';
+import '../../core/session/providers.dart';
+import '../../core/sync/providers.dart';
+import '../../core/ui/cards.dart';
+import '../../core/ui/photos.dart';
+import '../../core/ui/status.dart';
+import '../../core/ui/tokens.dart';
+
+/// Mes envois: every entry has a state, from the phone to the answer (U2).
+class MinePage extends ConsumerWidget {
+  const MinePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = L10n.of(context);
+    final entries = ref.watch(myEntriesProvider).value ?? const [];
+    return Scaffold(
+      appBar: AppBar(title: Text(words.tabMine)),
+      body: RefreshIndicator(
+        onRefresh: () => ref.read(syncProvider.notifier).now(byPerson: true),
+        child: entries.isEmpty
+            ? ListView(
+                padding: const EdgeInsets.only(top: Hy.picture),
+                children: [
+                  EmptyState(
+                    icon: Icons.outbox_outlined,
+                    text: words.noEntries,
+                  ),
+                ],
+              )
+            : ListView.builder(
+                padding: const EdgeInsets.all(Hy.s4),
+                itemCount: entries.length,
+                itemBuilder: (_, i) => Padding(
+                  padding: const EdgeInsets.only(bottom: Hy.s3),
+                  child: EntryCard(entry: entries[i]),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class EntryCard extends ConsumerWidget {
+  const EntryCard({required this.entry, super.key});
+
+  final Entry entry;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = L10n.of(context);
+    final text = Theme.of(context).textTheme;
+    final photo = entry.media
+        .where((m) => m.kind == MediaKind.photo && m.path != null)
+        .firstOrNull;
+    final refused = entry.state == EntryState.refused;
+    final title = _title(ref, words);
+    final detail = [
+      entry.reason,
+      entry.result,
+      // A problem already has its note in its title.
+      if (!title.contains(entry.draft.note ?? '')) entry.draft.note,
+    ].whereType<String>().firstOrNull;
+    return HyCard(
+      lineColor: refused ? Hy.bad : Hy.line,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Hy.s3,
+        children: [
+          if (photo != null)
+            PhotoThumb(
+              image: photoImage(photo.path),
+              label: words.photo,
+              size: Hy.touch,
+            ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Hy.s1,
+              children: [
+                Text(title, style: text.titleMedium),
+                Text(
+                  _when(words, entry.draft.capturedAt.toLocal()),
+                  style: text.bodySmall,
+                ),
+                if (detail != null) Text(detail),
+                _States(entry: entry),
+                _EntryButtons(entry: entry),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// « Pose PEHD DN110 · 48 ml », « Ticket · 85 TND », « Livraison ».
+  String _title(WidgetRef ref, L10n words) {
+    final d = entry.draft;
+    final site = ref.watch(startProvider).value?.site(d.siteId);
+    final name =
+        entry.articleLabel ??
+        site?.article(d.articleId)?.label ??
+        switch (d.kind) {
+          EntryKind.work => words.work,
+          EntryKind.delivery => words.delivery,
+          EntryKind.problem => words.problem,
+          EntryKind.cash => words.ticket,
+          EntryKind.paper => switch (d.paperKind) {
+            'INVOICE' => words.invoice,
+            'DELIVERY' => words.deliveryNote,
+            _ => words.paper,
+          },
+        };
+    final numbers = NumberFormat.decimalPattern(words.localeName);
+    return [
+      name,
+      d.partyName,
+      if (d.quantity != null)
+        '${numbers.format(d.quantity)} ${d.unit ?? ''}'.trim(),
+      if (d.amount != null) '${numbers.format(d.amount)} ${words.currency}',
+    ].whereType<String>().join(' · ');
+  }
+
+  String _when(L10n words, DateTime at) {
+    final time = words.hour(at);
+    final now = DateTime.now();
+    final days = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(DateTime(at.year, at.month, at.day)).inDays;
+    if (days == 0) return words.todayAt(time);
+    if (days == 1) return words.yesterdayAt(time);
+    return words.dayAndHour(at);
+  }
+}
+
+class _States extends StatelessWidget {
+  const _States({required this.entry});
+
+  final Entry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = L10n.of(context);
+    final (label, tone, icon) = switch (entry.state) {
+      EntryState.saved => (
+        words.stateSaved,
+        StatusTone.wait,
+        Icons.phone_android,
+      ),
+      EntryState.sent => (
+        entry.stateLabel ?? words.stateSent,
+        StatusTone.wait,
+        null,
+      ),
+      EntryState.accepted => (words.stateAccepted, StatusTone.ok, null),
+      EntryState.refused => (words.stateRefused, StatusTone.bad, null),
+      EntryState.stopped => (
+        words.stateStopped,
+        StatusTone.bad,
+        Icons.error_outline,
+      ),
+    };
+    final waiting = entry.state == EntryState.saved ? 0 : entry.filesWaiting;
+    return Wrap(
+      spacing: Hy.s2,
+      runSpacing: Hy.s1,
+      children: [
+        StatusChip(label: label, tone: tone, icon: icon),
+        if (waiting > 0)
+          StatusChip(
+            label: words.filesWaiting(waiting),
+            tone: StatusTone.wait,
+            icon: Icons.photo_outlined,
+          ),
+        if (entry.hasStuckFile)
+          StatusChip(label: words.filesStuck, tone: StatusTone.bad),
+      ],
+    );
+  }
+}
+
+class _EntryButtons extends ConsumerWidget {
+  const _EntryButtons({required this.entry});
+
+  final Entry entry;
+
+  /// The form of this kind of entry; a paper and a ticket share theirs.
+  EntryAction? _action(WidgetRef ref) {
+    final kind = entry.draft.kind == EntryKind.paper
+        ? EntryKind.cash
+        : entry.draft.kind;
+    return ref.watch(actionsProvider).where((a) => a.kind == kind).firstOrNull;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = L10n.of(context);
+    final action = _action(ref);
+    final canCorrect =
+        entry.state == EntryState.refused || entry.state == EntryState.stopped;
+    if (canCorrect && action != null) {
+      return _button(words.correct, Icons.edit, () async {
+        final router = GoRouter.of(context);
+        await ref.read(entryRepositoryProvider).beginCorrection(entry);
+        await router.push(action.path);
+      });
+    }
+    if (entry.hasStuckFile) {
+      return _button(words.retry, Icons.refresh, () async {
+        await ref.read(outboxProvider).retryFiles(entry.draft.id);
+        await ref.read(syncProvider.notifier).now(byPerson: true);
+      });
+    }
+    return const SizedBox.shrink();
+  }
+
+  Widget _button(String label, IconData icon, VoidCallback onPressed) =>
+      TextButton.icon(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          minimumSize: const Size(Hy.touch, Hy.touch),
+          padding: EdgeInsets.zero,
+          textStyle: const TextStyle(
+            fontFamily: Hy.font,
+            fontSize: Hy.text,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        icon: Icon(icon),
+        label: Text(label),
+      );
+}

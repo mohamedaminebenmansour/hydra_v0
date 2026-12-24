@@ -1,0 +1,215 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../capture/captured.dart';
+import '../capture/ports.dart';
+import '../capture/providers.dart';
+import '../entries/entry_draft.dart';
+import '../entries/entry_repository.dart';
+import '../entries/providers.dart';
+import '../session/providers.dart';
+import '../sync/providers.dart';
+
+enum PositionSearch { notAsked, searching, done }
+
+@immutable
+class EntryForm {
+  const EntryForm({
+    required this.draft,
+    this.restored = false,
+    this.proposed = false,
+    this.position = PositionSearch.notAsked,
+  });
+
+  final EntryDraft draft;
+
+  /// Begun before: « Saisie commencée à 10:42 ».
+  final bool restored;
+
+  /// The article is the one of the last entry, not yet touched.
+  final bool proposed;
+  final PositionSearch position;
+
+  bool get canSend => !draft.isEmpty;
+  bool get canAddPhoto => draft.photos.length < EntryFormNotifier.mostPhotos;
+
+  EntryForm copyWith({
+    EntryDraft? draft,
+    bool? proposed,
+    PositionSearch? position,
+  }) => EntryForm(
+    draft: draft ?? this.draft,
+    restored: restored,
+    proposed: proposed ?? this.proposed,
+    position: position ?? this.position,
+  );
+}
+
+final entryFormProvider = AsyncNotifierProvider.autoDispose
+    .family<EntryFormNotifier, EntryForm, EntryKind>(EntryFormNotifier.new);
+
+/// The form that every action shares: photos, voice, position, draft, sending.
+/// An action adds its own fields with [change].
+class EntryFormNotifier extends AsyncNotifier<EntryForm> {
+  EntryFormNotifier(this.kind);
+
+  final EntryKind kind;
+
+  /// With one voice, the six files that the server takes for one entry.
+  static const mostPhotos = 5;
+
+  Future<PhonePosition?>? _position;
+  Future<void> _writing = Future.value();
+
+  EntryRepository get _entries => ref.read(entryRepositoryProvider);
+  FileStore get _files => ref.read(fileStoreProvider);
+
+  @override
+  Future<EntryForm> build() async {
+    final kept = await _entries.readDraft(kind);
+    if (kept != null && !kept.isEmpty) {
+      return EntryForm(
+        draft: kept,
+        restored: true,
+        position: kept.position == null
+            ? PositionSearch.notAsked
+            : PositionSearch.done,
+      );
+    }
+    return _fresh();
+  }
+
+  Future<EntryForm> _fresh() async {
+    final site = ref.read(siteProvider);
+    final last = site == null ? null : await _entries.last(kind, site.id);
+    // An article stopped at the office is no longer proposed.
+    final article = site?.article(last?.articleId);
+    return EntryForm(
+      proposed: article != null,
+      draft: EntryDraft(
+        id: EntryRepository.newId(),
+        kind: kind,
+        siteId: site?.id ?? '',
+        capturedAt: ref.read(clockProvider)(),
+        articleId: article?.id,
+        unit: article?.unit,
+        category: kind == EntryKind.problem ? _usualProblem(last) : null,
+      ),
+    );
+  }
+
+  /// The server needs a kind. « Autre » is never wrong, and stays visible.
+  String? _usualProblem(EntryDraft? last) {
+    final kinds = ref.read(startProvider).value?.problems ?? const [];
+    final codes = [for (final k in kinds) k.code];
+    if (codes.contains(last?.category)) return last!.category;
+    return codes.contains('AUTRE') ? 'AUTRE' : codes.firstOrNull;
+  }
+
+  /// Every change is kept: Android may close the app at any moment (rule U4).
+  void change(EntryDraft Function(EntryDraft) edit) {
+    final form = state.requireValue;
+    final draft = edit(form.draft);
+    state = AsyncData(
+      form.copyWith(
+        draft: draft,
+        proposed: form.proposed && draft.articleId == form.draft.articleId,
+      ),
+    );
+    _keep(draft);
+  }
+
+  void _keep(EntryDraft draft) {
+    final entries = _entries;
+    _writing = _writing.then(
+      (_) => draft.isEmpty ? null : entries.saveDraft(draft),
+    );
+  }
+
+  // ---- Capture --------------------------------------------------------------
+
+  /// Starts with the camera or the microphone, once: all the photos of the
+  /// entry share it (rule C2).
+  Future<void> findPosition() async {
+    if (_position != null || state.requireValue.draft.position != null) return;
+    state = AsyncData(
+      state.requireValue.copyWith(position: PositionSearch.searching),
+    );
+    final found = await (_position = ref.read(locationProvider).read());
+    if (!ref.mounted) return;
+    state = AsyncData(
+      state.requireValue.copyWith(position: PositionSearch.done),
+    );
+    if (found != null) change((d) => d.copyWith(position: found));
+  }
+
+  Future<void> addPhoto(String rawPath) async {
+    final now = ref.read(clockProvider)();
+    final file = await _files.keepPhoto(EntryRepository.newId(), rawPath);
+    if (!ref.mounted) return;
+    _addFile(file, now);
+  }
+
+  void _addFile(CapturedFile file, DateTime at) => change(
+    (d) => d.copyWith(
+      files: [...d.files, file],
+      // The fact happened at the first photo, not when the page opened.
+      capturedAt: d.files.isEmpty ? at : d.capturedAt,
+    ),
+  );
+
+  /// The file goes with the next cleaning: a draft may still name it.
+  void removeFile(String id) =>
+      change((d) => d.copyWith(files: [...d.files.where((f) => f.id != id)]));
+
+  /// The id of the recording begun, or null when the microphone is refused.
+  Future<String?> startVoice() async {
+    final id = EntryRepository.newId();
+    final started = await ref
+        .read(voiceProvider)
+        .start(await _files.newPath('$id.m4a'));
+    if (started) unawaited(findPosition());
+    return started ? id : null;
+  }
+
+  Future<void> stopVoice(String id) async {
+    final voice = ref.read(voiceProvider);
+    final files = _files;
+    final now = ref.read(clockProvider)();
+    await voice.stop();
+    final file = await files.keepVoice(id, await files.newPath('$id.m4a'));
+    if (file != null && ref.mounted) _addFile(file, now);
+  }
+
+  // ---- The end --------------------------------------------------------------
+
+  /// « Envoyer »: on the phone, now. The network is not awaited (rule A3).
+  Future<String> send() async {
+    final draft = state.requireValue.draft;
+    final entries = _entries;
+    await _writing;
+    await entries.save(draft);
+    ref.read(syncProvider.notifier).afterSave();
+    if (draft.position == null) _positionCanStillCome(entries, draft.id);
+    return draft.id;
+  }
+
+  /// A quick person sends before the GPS answers: the entry waits for
+  /// « Annuler » anyway, so the position can still join it.
+  void _positionCanStillCome(EntryRepository entries, String id) {
+    unawaited(
+      _position?.then((found) async {
+        if (found != null) await entries.addPosition(id, found);
+      }),
+    );
+  }
+
+  Future<void> startAgain() async {
+    await _writing;
+    await _entries.dropDraft(kind);
+    _position = null;
+    state = AsyncData(await _fresh());
+  }
+}

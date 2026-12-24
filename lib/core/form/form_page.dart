@@ -1,0 +1,230 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../capture/photo_image.dart';
+import '../entries/providers.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/dates.dart';
+import '../ui/buttons.dart';
+import '../ui/cards.dart';
+import '../ui/photos.dart';
+import '../ui/status.dart';
+import '../ui/tokens.dart';
+import 'capture_page.dart';
+import 'entry_action.dart';
+import 'entry_form.dart';
+import 'voice_tile.dart';
+
+/// Camera, then one page with what the action asks and « Envoyer ».
+class FormPage extends ConsumerStatefulWidget {
+  const FormPage({required this.action, super.key});
+
+  final EntryAction action;
+
+  @override
+  ConsumerState<FormPage> createState() => _FormPageState();
+}
+
+class _FormPageState extends ConsumerState<FormPage> {
+  final _voice = GlobalKey<VoiceTileState>();
+
+  /// Null until the draft is read: a draft with a photo opens on its page.
+  bool? _camera;
+  bool _sending = false;
+
+  EntryAction get action => widget.action;
+  EntryFormNotifier get _form =>
+      ref.read(entryFormProvider(action.kind).notifier);
+
+  void _openCamera() {
+    setState(() => _camera = true);
+    unawaited(_form.findPosition());
+  }
+
+  Future<void> _taken(String path) async {
+    await _form.addPhoto(path);
+    if (mounted) setState(() => _camera = false);
+  }
+
+  Future<void> _send() async {
+    final words = L10n.of(context);
+    final router = GoRouter.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final entries = ref.read(entryRepositoryProvider);
+    setState(() => _sending = true);
+    await _voice.currentState?.stop();
+    final id = await _form.send();
+    unawaited(HapticFeedback.mediumImpact());
+    router.go('/');
+    messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(words.saved),
+          duration: const Duration(seconds: 5),
+          persist: false,
+          action: SnackBarAction(
+            label: words.undo,
+            onPressed: () async {
+              if (await entries.undo(id)) {
+                router.go(action.path);
+              } else {
+                messenger.showSnackBar(
+                  SnackBar(content: Text(words.alreadyGone)),
+                );
+              }
+            },
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final form = ref.watch(entryFormProvider(action.kind)).value;
+    if (form == null) return const Scaffold();
+    if (_camera == null) {
+      _camera = form.draft.isEmpty;
+      if (_camera!) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_form.findPosition());
+        });
+      }
+    }
+    if (_camera!) {
+      return CapturePage(
+        hint: action.photoHint(L10n.of(context)),
+        form: form,
+        onTaken: _taken,
+        onLeave: () => setState(() => _camera = false),
+      );
+    }
+    return _page(form);
+  }
+
+  Widget _page(EntryForm form) {
+    final words = L10n.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(action.label(words))),
+      body: ListView(
+        padding: const EdgeInsets.all(Hy.s4),
+        children: [
+          for (final part in [
+            if (form.restored) _RestoredBar(form: form, onAgain: _startAgain),
+            _photos(form, words),
+            action.fields,
+            VoiceTile(
+              key: _voice,
+              recorded: form.draft.voice != null,
+              onStart: _form.startVoice,
+              onStop: _form.stopVoice,
+              onRemove: () => _form.removeFile(form.draft.voice!.id),
+            ),
+            WordsCard(
+              key: ValueKey('note-${form.draft.id}'),
+              label: words.note,
+              value: form.draft.note,
+              lines: 4,
+              onChanged: (v) => _form.change((d) => d.copyWith(note: () => v)),
+            ),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: Hy.s3),
+              child: part,
+            ),
+        ],
+      ),
+      bottomNavigationBar: _SendBar(
+        canSend: form.canSend,
+        busy: _sending,
+        onSend: _send,
+      ),
+    );
+  }
+
+  Widget _photos(EntryForm form, L10n words) {
+    final photos = form.draft.photos.toList();
+    return PhotoStrip(
+      images: [for (final p in photos) photoImage(p.path)],
+      photoLabel: words.photo,
+      addLabel: words.addPhoto,
+      removeLabel: words.removePhoto,
+      onAdd: form.canAddPhoto ? _openCamera : null,
+      onRemove: (i) => _form.removeFile(photos[i].id),
+    );
+  }
+
+  Future<void> _startAgain() async {
+    await _form.startAgain();
+    if (mounted) _openCamera();
+  }
+}
+
+class _RestoredBar extends StatelessWidget {
+  const _RestoredBar({required this.form, required this.onAgain});
+
+  final EntryForm form;
+  final VoidCallback onAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = L10n.of(context);
+    final time = words.hour(form.draft.capturedAt.toLocal());
+    return NoticeBar(
+      tone: StatusTone.wait,
+      text: form.draft.correctsId == null
+          ? words.draftOf(time)
+          : words.correcting,
+      action: form.draft.correctsId == null ? words.startAgain : null,
+      onAction: form.draft.correctsId == null ? onAgain : null,
+    );
+  }
+}
+
+class _SendBar extends StatelessWidget {
+  const _SendBar({
+    required this.canSend,
+    required this.busy,
+    required this.onSend,
+  });
+
+  final bool canSend;
+  final bool busy;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = L10n.of(context);
+    return SafeArea(
+      minimum: const EdgeInsets.all(Hy.s4),
+      child: Padding(
+        // Above the keyboard: the button stays under the thumb.
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: Hy.s2,
+          children: [
+            if (!canSend)
+              Text(
+                words.nothingYet,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            MainButton(
+              label: words.send,
+              icon: Icons.send,
+              busy: busy,
+              onPressed: canSend ? onSend : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

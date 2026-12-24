@@ -1,0 +1,185 @@
+import 'package:flutter/foundation.dart';
+
+import '../capture/captured.dart';
+
+/// What the server calls each kind of fact.
+enum EntryKind {
+  work('WORK'),
+  delivery('RECEPTION'),
+  cash('CASH'),
+  paper('PAPER'),
+  problem('PROBLEM');
+
+  const EntryKind(this.word);
+  final String word;
+
+  static EntryKind? ofWord(String word) =>
+      values.where((k) => k.word == word).firstOrNull;
+}
+
+/// Everything a person can say in one entry. A new one is made at each change
+/// (rule K6); it becomes a fact in `EntryRepository.save`.
+@immutable
+class EntryDraft {
+  const EntryDraft({
+    required this.id,
+    required this.kind,
+    required this.siteId,
+    required this.capturedAt,
+    this.files = const [],
+    this.position,
+    this.articleId,
+    this.quantity,
+    this.unit,
+    this.amount,
+    this.partyName,
+    this.paperRef,
+    this.paperKind,
+    this.category,
+    this.blocking = false,
+    this.missing,
+    this.note,
+    this.correctsId,
+  });
+
+  factory EntryDraft.fromJson(Map<String, dynamic> json) => EntryDraft(
+    id: json['id'] as String,
+    kind: EntryKind.ofWord(json['kind'] as String)!,
+    siteId: json['projectId'] as String,
+    capturedAt: DateTime.parse(json['capturedAt'] as String),
+    files: [
+      for (final f in json['media'] as List? ?? const [])
+        CapturedFile.fromJson(f as Map<String, dynamic>),
+    ],
+    position: json['position'] == null
+        ? null
+        : PhonePosition.fromJson(json['position'] as Map<String, dynamic>),
+    articleId: json['articleId'] as String?,
+    quantity: json['quantity'] as num?,
+    unit: json['uom'] as String?,
+    amount: json['amount'] as num?,
+    partyName: json['partyName'] as String?,
+    paperRef: json['paperRef'] as String?,
+    paperKind: json['paperKind'] as String?,
+    category: json['category'] as String?,
+    blocking: json['blocking'] as bool? ?? false,
+    missing: (json['own'] as Map?)?['missing'] as String?,
+    note: (json['own'] as Map? ?? json)['note'] as String?,
+    correctsId: json['correctsId'] as String?,
+  );
+
+  /// Made on the phone at the first photo (rule A1).
+  final String id;
+  final EntryKind kind;
+  final String siteId;
+  final DateTime capturedAt;
+  final List<CapturedFile> files;
+  final PhonePosition? position;
+  final String? articleId;
+  final num? quantity;
+  final String? unit;
+  final num? amount;
+  final String? partyName;
+  final String? paperRef;
+
+  /// INVOICE, DELIVERY or OTHER.
+  final String? paperKind;
+  final String? category;
+  final bool blocking;
+
+  /// Null: all is there. Empty: something is missing, not said yet.
+  final String? missing;
+  final String? note;
+  final String? correctsId;
+
+  Iterable<CapturedFile> get photos =>
+      files.where((f) => f.kind == MediaKind.photo);
+  CapturedFile? get voice =>
+      files.where((f) => f.kind == MediaKind.voice).firstOrNull;
+
+  /// Nothing said yet: there is nothing to keep.
+  bool get isEmpty =>
+      files.isEmpty && quantity == null && amount == null && note == null;
+
+  /// A function that returns null empties a field; no function keeps it.
+  EntryDraft copyWith({
+    String? id,
+    EntryKind? kind,
+    String? siteId,
+    DateTime? capturedAt,
+    List<CapturedFile>? files,
+    PhonePosition? position,
+    bool? blocking,
+    String? Function()? articleId,
+    num? Function()? quantity,
+    String? Function()? unit,
+    num? Function()? amount,
+    String? Function()? partyName,
+    String? Function()? paperRef,
+    String? Function()? paperKind,
+    String? Function()? category,
+    String? Function()? missing,
+    String? Function()? note,
+    String? Function()? correctsId,
+  }) => EntryDraft(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    siteId: siteId ?? this.siteId,
+    capturedAt: capturedAt ?? this.capturedAt,
+    files: files ?? this.files,
+    position: position ?? this.position,
+    blocking: blocking ?? this.blocking,
+    articleId: articleId == null ? this.articleId : articleId(),
+    quantity: quantity == null ? this.quantity : quantity(),
+    unit: unit == null ? this.unit : unit(),
+    amount: amount == null ? this.amount : amount(),
+    partyName: partyName == null ? this.partyName : partyName(),
+    paperRef: paperRef == null ? this.paperRef : paperRef(),
+    paperKind: paperKind == null ? this.paperKind : paperKind(),
+    category: category == null ? this.category : category(),
+    missing: missing == null ? this.missing : missing(),
+    note: note == null ? this.note : note(),
+    correctsId: correctsId == null ? this.correctsId : correctsId(),
+  );
+
+  /// The names of `contract/examples/entries-request.json`.
+  Map<String, dynamic> toServer() => {
+    'id': id,
+    'projectId': siteId,
+    'kind': kind.word,
+    'capturedAt': capturedAt.toUtc().toIso8601String(),
+    'articleId': articleId,
+    'quantity': quantity,
+    'uom': unit,
+    'amount': amount,
+    'partyName': partyName,
+    'paperRef': paperRef,
+    'paperKind': paperKind,
+    'category': category,
+    if (kind == EntryKind.problem) 'blocking': blocking,
+    'note': _noteForOffice,
+    'correctsId': correctsId,
+    'files': files.length,
+    'position': position?.toJson(),
+  }..removeWhere((_, value) => value == null);
+
+  /// The office reads French and has one text for an entry: what is missing
+  /// comes first, whatever the language of the phone.
+  String? get _noteForOffice {
+    final lines = [
+      if (missing case final m?) m.isEmpty ? 'Il manque' : 'Il manque : $m',
+      ?note,
+    ];
+    return lines.isEmpty ? null : lines.join('\n');
+  }
+
+  /// What [toJson] adds and the server never sees.
+  static const ownKeys = {'media', 'own'};
+
+  /// On the phone: the same, with the files and the words as they were typed.
+  Map<String, dynamic> toJson() => {
+    ...toServer(),
+    'media': [for (final f in files) f.toJson()],
+    'own': {'note': note, 'missing': missing},
+  };
+}

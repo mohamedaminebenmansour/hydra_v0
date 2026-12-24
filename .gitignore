@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Texts made from lib/core/l10n/*.arb by `flutter pub get`
+/lib/core/l10n/app_localizations*.dart
