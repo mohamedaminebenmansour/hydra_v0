@@ -1,0 +1,255 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:hydra_v0/core/api/hydra_api.dart';
+import 'package:hydra_v0/core/api/models/entry_answers.dart';
+import 'package:hydra_v0/core/api/models/sign_in_answer.dart';
+import 'package:hydra_v0/core/capture/captured.dart';
+import 'package:hydra_v0/core/capture/ports.dart';
+import 'package:hydra_v0/core/session/phone_lock.dart';
+import 'package:hydra_v0/core/session/token_store.dart';
+import 'package:hydra_v0/core/sync/background_job.dart';
+import 'package:hydra_v0/core/sync/network_port.dart';
+import 'package:hydra_v0/core/sync/reminder.dart';
+
+/// A server in memory that keeps what it received, like the real one: the
+/// same id twice is one entry.
+class FakeServer implements HydraApi {
+  final entries = <String, Map<String, dynamic>>{};
+  final files = <String, OutgoingFile>{};
+  final pages = <HydraPage, Fetched>{};
+  final refusedFiles = <String>{};
+
+  /// The addresses that a server of before does not know.
+  final unknownPages = <HydraPage>{};
+  int calls = 0;
+  String? stoppedToken;
+  bool needsCode = false;
+  Object? signInError;
+
+  /// Called before each answer: throws to cut the network in the middle.
+  void Function(int call) onCall = (_) {};
+
+  /// The answer is lost: the server has it, the phone does not know.
+  bool loseAnswer = false;
+
+  /// The answer of the server for one entry, `created` by default.
+  EntryResult? Function(Map<String, dynamic> entry) judge = (_) => null;
+
+  void _arrive(String? token) {
+    onCall(++calls);
+    if (token != null && token == stoppedToken) {
+      throw const HydraRefusal(401, 'SIGN_IN', null);
+    }
+  }
+
+  void _leave() {
+    if (loseAnswer) throw const HydraUnreachable('answer lost');
+  }
+
+  @override
+  Future<SignInAnswer> signIn({
+    required String email,
+    required String password,
+    required String phoneName,
+    String? code,
+  }) async {
+    if (signInError case final e?) throw e;
+    if (needsCode && code == null) throw const CodeNeeded();
+    return const SignInAnswer(
+      token: 'token',
+      personId: 'person',
+      personName: 'Chef Exemple',
+    );
+  }
+
+  @override
+  Future<void> signOut(String token) async => _arrive(token);
+
+  @override
+  Future<Fetched?> fetch(String token, HydraPage page, {String? etag}) async {
+    _arrive(token);
+    if (unknownPages.contains(page)) {
+      throw const HydraRefusal(404, 'NOT_FOUND', null);
+    }
+    final found = pages[page];
+    return found == null || found.etag == etag ? null : found;
+  }
+
+  @override
+  Future<List<EntryResult>> sendEntries(
+    String token,
+    List<Map<String, dynamic>> sent, {
+    required DateTime sentAt,
+  }) async {
+    _arrive(token);
+    final answers = [
+      for (final e in sent) judge(e) ?? _receive(e['id'] as String, e),
+    ];
+    _leave();
+    return answers;
+  }
+
+  EntryResult _receive(String id, Map<String, dynamic> entry) {
+    final again = entries.containsKey(id);
+    entries.putIfAbsent(id, () => entry);
+    return EntryResult(id: id, state: again ? 'duplicate' : 'created');
+  }
+
+  @override
+  Future<void> sendFile(String token, OutgoingFile file) async {
+    _arrive(token);
+    if (refusedFiles.contains(file.id)) {
+      throw const HydraRefusal(400, 'MEDIA_DAMAGED', null);
+    }
+    if (!entries.containsKey(file.entryId)) {
+      throw const HydraRefusal(404, 'ENTRY_NOT_FOUND', null);
+    }
+    files[file.id] = file;
+    _leave();
+  }
+}
+
+class FakeNetwork implements NetworkPort {
+  Network link = Network.wifi;
+
+  @override
+  Future<Network> now() async => link;
+
+  @override
+  Stream<Network> changes() => const Stream.empty();
+}
+
+class FakeCamera implements CameraPort {
+  CameraAnswer answer = CameraAnswer.ready;
+  bool isOpen = false;
+  int shots = 0;
+
+  @override
+  Future<CameraAnswer> open() async {
+    isOpen = answer == CameraAnswer.ready;
+    return answer;
+  }
+
+  @override
+  Widget preview() => const SizedBox.expand();
+
+  @override
+  Future<void> setTorch({required bool on}) async {}
+
+  @override
+  Future<String> shoot() async => 'raw-${++shots}.jpg';
+
+  @override
+  Future<void> close() async => isOpen = false;
+}
+
+class FakeVoice implements VoicePort {
+  bool allowed = true;
+
+  @override
+  Future<bool> start(String path) async => allowed;
+
+  @override
+  Future<void> stop() async {}
+}
+
+class FakeLocation implements LocationPort {
+  /// Null: no position.
+  Completer<PhonePosition?>? answer;
+  int readings = 0;
+
+  static final here = PhonePosition(
+    lat: 36.806389,
+    lng: 10.181667,
+    accuracyM: 8.5,
+    at: DateTime.utc(2026, 12, 24, 7, 42),
+    mocked: false,
+  );
+
+  @override
+  Future<PhonePosition?> read() {
+    readings++;
+    return answer?.future ?? Future.value(here);
+  }
+}
+
+class FakeFiles implements FileStore {
+  final kept = <String>{};
+
+  CapturedFile _keep(String id, MediaKind kind, String path) {
+    kept.add(path);
+    return CapturedFile(id: id, kind: kind, path: path, sha256: 'sha-$id');
+  }
+
+  @override
+  Future<String> newPath(String name) async => 'media/$name';
+
+  @override
+  Future<CapturedFile> keepPhoto(String id, String rawPath) async =>
+      _keep(id, MediaKind.photo, 'media/$id.jpg');
+
+  @override
+  Future<CapturedFile?> keepVoice(String id, String path) async =>
+      _keep(id, MediaKind.voice, path);
+
+  @override
+  Future<CapturedFile?> copy(String id, MediaKind kind, String from) async =>
+      kept.contains(from) ? _keep(id, kind, 'media/$id.copy') : null;
+
+  @override
+  Future<void> delete(String path) async => kept.remove(path);
+
+  @override
+  Future<List<String>> olderThan(DateTime limit) async => [...kept];
+}
+
+class FakeTokenStore implements TokenStore {
+  FakeTokenStore([this.person]);
+  SignedIn? person;
+
+  @override
+  Future<SignedIn?> read() async => person;
+
+  @override
+  Future<void> write(SignedIn? person) async => this.person = person;
+}
+
+class FakeJob implements BackgroundJob {
+  int asked = 0;
+
+  @override
+  Future<void> askOnce() async => asked++;
+}
+
+class FakeReminder implements Reminder {
+  DateTime? at;
+  String? body;
+
+  @override
+  Future<void> set(DateTime at, ReminderWords words) async {
+    this.at = at;
+    body = words.body;
+  }
+
+  @override
+  Future<void> clear() async => at = body = null;
+}
+
+class FakeLock implements PhoneLock {
+  bool opens = true;
+  int asked = 0;
+
+  @override
+  Future<bool> open(String reason) async {
+    asked++;
+    return opens;
+  }
+}
+
+/// A clock that the test moves.
+class FakeClock {
+  DateTime time = DateTime(2026, 12, 24, 8);
+  DateTime now() => time;
+  void add(Duration d) => time = time.add(d);
+}

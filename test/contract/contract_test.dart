@@ -1,0 +1,194 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:hydra_v0/core/api/hydra_api.dart';
+import 'package:hydra_v0/core/api/http_hydra_api.dart';
+import 'package:hydra_v0/core/api/models/entry_answers.dart';
+import 'package:hydra_v0/core/api/models/money_answer.dart';
+import 'package:hydra_v0/core/api/models/start_answer.dart';
+import 'package:hydra_v0/core/entries/entry_draft.dart';
+
+import '../../testing/phone.dart';
+
+/// The files of `contract/examples/` are the same as in hydraManagmnet, where
+/// a server test reads and writes them too.
+void main() {
+  Map<String, dynamic> json(String name) =>
+      jsonDecode(example(name)) as Map<String, dynamic>;
+
+  HttpHydraApi api(
+    Future<http.Response> Function(http.Request request) answer,
+  ) => HttpHydraApi(Uri.parse('https://hydra.example'), MockClient(answer));
+
+  http.Response ok(String name) => http.Response.bytes(
+    utf8.encode(example(name)),
+    200,
+    headers: {'etag': 'W/"1"'},
+  );
+
+  test('sign-in', () async {
+    late http.Request sent;
+    final expected = json('sign-in-request');
+    final answer =
+        await api((r) async {
+          sent = r;
+          return ok('sign-in-response');
+        }).signIn(
+          email: expected['email'] as String,
+          password: expected['password'] as String,
+          code: expected['code'] as String?,
+          phoneName: expected['phoneName'] as String,
+        );
+    expect(jsonDecode(sent.body), expected);
+    expect(sent.url.path, '/api/mobile/sign-in');
+    expect(answer.token, json('sign-in-response')['token']);
+  });
+
+  test('sign-in in two steps', () {
+    expect(
+      api(
+        (_) async => http.Response('{"secondStep":true}', 202),
+      ).signIn(email: 'a', password: 'b', phoneName: 'c'),
+      throwsA(isA<CodeNeeded>()),
+    );
+  });
+
+  test('start', () async {
+    final page = await api(
+      (_) async => ok('start-response'),
+    ).fetch('t', HydraPage.start);
+    final start = StartAnswer.fromJson(
+      jsonDecode(page!.body) as Map<String, dynamic>,
+    );
+    expect(page.etag, 'W/"1"');
+    expect(start.rights, {'FIELD_CREATE', 'TICKET_WRITE'});
+    expect(start.sites.single.articles.single.unit, 'ML');
+    expect(start.problems.single.label, "Panne d'engin");
+    expect(start.setting.reminderHour, 18);
+    expect(start.trades, ['Maçon', 'Manœuvre']);
+    expect(start.sites.single.team.single.count, 4);
+  });
+
+  test('a server from before « Équipe » is still read', () {
+    final old = json('start-response')..remove('trades');
+    for (final site in old['sites'] as List) {
+      (site as Map<String, dynamic>).remove('team');
+    }
+    final start = StartAnswer.fromJson(old);
+    expect(start.trades, isEmpty);
+    expect(start.sites.single.team, isEmpty);
+  });
+
+  test('money', () {
+    final box = MoneyAnswer.fromJson(json('money-response')).boxes.single;
+    expect((box.id, box.left, box.toReceive), (boxId, 420.5, 300));
+    expect(box.lines.single.amount, -45.5);
+    expect(HydraPage.money.path, '/api/mobile/money');
+  });
+
+  test('nothing changed since the last time', () async {
+    late http.Request sent;
+    final page = await api((r) async {
+      sent = r;
+      return http.Response('', 304);
+    }).fetch('t', HydraPage.mine, etag: 'W/"1"');
+    expect(page, isNull);
+    expect(sent.headers['if-none-match'], 'W/"1"');
+    expect(sent.headers['authorization'], 'Bearer t');
+  });
+
+  test('entries: what the phone writes is what the server reads', () async {
+    final expected = json('entries-request');
+    final entries = [
+      for (final e in expected['entries'] as List)
+        EntryDraft.fromJson(e as Map<String, dynamic>),
+    ];
+    late Map<String, dynamic> sent;
+    final results =
+        await api((r) async {
+          sent = jsonDecode(r.body) as Map<String, dynamic>;
+          return ok('entries-response');
+        }).sendEntries('t', [
+          for (final e in entries) e.toServer(),
+        ], sentAt: DateTime.parse(expected['sentAt'] as String));
+
+    for (final (i, e) in (expected['entries'] as List).indexed) {
+      final read = e as Map<String, dynamic>;
+      final written = (sent['entries'] as List)[i] as Map<String, dynamic>;
+      for (final key in read.keys) {
+        // The count of files comes from the files, which the example has not.
+        if (key == 'files' || read[key] == null) continue;
+        final same = key == 'capturedAt' || key == 'position'
+            ? _moments(written[key])
+            : written[key];
+        expect(
+          same,
+          key == 'capturedAt' || key == 'position'
+              ? _moments(read[key])
+              : read[key],
+          reason: '$key of entry $i',
+        );
+      }
+      expect(written.keys.toSet().difference(_known), isEmpty);
+    }
+    expect(results.where((r) => r.received), hasLength(7));
+    final refused = results.singleWhere((r) => r.rejected);
+    expect(refused.message, startsWith('Ajoutez une photo'));
+  });
+
+  test('mine', () {
+    final items = [
+      for (final i in json('mine-response')['items'] as List)
+        MineItem.fromJson(i as Map<String, dynamic>),
+    ];
+    expect(items.first.state, 'ACCEPTED');
+    expect(items.first.decidedBy, 'Conducteur Exemple');
+    expect(items.first.files, hasLength(1));
+    expect(
+      [for (final i in items) i.stateLabel],
+      [null, 'Ouvert', 'Reçu', 'Argent en route'],
+    );
+  });
+
+  test('a refusal carries the words of the server', () async {
+    final call = api(
+      (_) async => http.Response.bytes(
+        utf8.encode('{"code":"WRONG_CODE","message":"Code incorrect é"}'),
+        401,
+      ),
+    ).signIn(email: 'a', password: 'b', phoneName: 'c');
+    await expectLater(
+      call,
+      throwsA(
+        isA<HydraRefusal>()
+            .having((e) => e.message, 'message', 'Code incorrect é')
+            .having((e) => e.mustSignIn, 'mustSignIn', isTrue),
+      ),
+    );
+  });
+
+  test('a server that falls is « no answer », never a refusal', () {
+    expect(
+      api((_) async => http.Response('<html>', 502)).signOut('t'),
+      throwsA(isA<HydraUnreachable>()),
+    );
+  });
+}
+
+const _known = {
+  'id', 'projectId', 'kind', 'capturedAt', 'note', 'partyName', 'paperRef', //
+  'quantity', 'uom', 'amount', 'articleId', 'correctsId', 'paperKind',
+  'category', 'blocking', 'files', 'position', 'team', 'boxId',
+};
+
+/// `07:42:00Z` and `07:42:00.000Z` are the same moment.
+Object? _moments(Object? value) => switch (value) {
+  final String s => DateTime.parse(s),
+  final Map<String, dynamic> m => {
+    for (final e in m.entries)
+      e.key: e.key == 'at' ? _moments(e.value) : e.value,
+  },
+  _ => value,
+};

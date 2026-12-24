@@ -15,18 +15,18 @@ Example: « Essai » (a test noted on site). An action is a button that records 
 
 ## App
 1. Copy the JSON example into `contract/examples/`.
-2. `features/test/test_action.dart`: name, icon, colour, right, budget, kind.
-3. View model: draft to `EntryRepository.save`. No other way to save.
-4. View, from the pieces of `core/ui`.
+2. The kind in `core/entries/entry_draft.dart`, and its field if the draft has none for it.
+3. `features/test/test_action.dart`: name, icon, colour, right, budget, kind. `camera: false` opens the form at once (Équipe); `onHome: false` when it opens from another page (Demander de l'argent).
+4. In the same file, its fields, from the pieces of `core/ui`. Each one calls `change` of the shared form. Saving is not your work.
 5. Texts in French and Arabic.
-6. One line in `app/actions.dart`. Home, rights and touch test now know it.
-7. Tests: view model, touches, contract.
+6. One line in `app/actions.dart`. Home, rights, route and touch test now know it.
+7. Tests: touches (the usual case is automatic, add yours), contract.
 8. A line in `LINKS.md` §3.
 
-You should not have to touch `core/sync`, `core/db` or another feature. If you do, stop: say why in the plan, it is probably a missing piece of the base.
+You should not have to touch `core/form`, `core/sync`, `core/db` or another feature. If you do, stop: say why in the plan, it is probably a missing piece of the base.
 
 ## Change an action
-Read `LINKS.md`. Raise the `version` of the kind when a field changes its meaning. Never reuse the name of an old field.
+Read `LINKS.md`. Never change the meaning of a field: add one. Never reuse the name of an old field.
 
 ## Remove an action
 Hide the button first. Keep the reader of its waiting entries for at least two releases: a phone may come back after weeks.

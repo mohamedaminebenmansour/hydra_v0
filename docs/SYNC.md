@@ -5,8 +5,8 @@
 ## 1. Save
 « Envoyer » does this on the phone, in this order:
 1. Files are already in the app's own folder, small and with their SHA-256 (done while the person fills the rest).
-2. One transaction: the entry, its files, one line in `outbox` for each.
-3. The screen says « Enregistré » and closes. Then the sender is called.
+2. One transaction: the entry and its files. Their own line says « waits to be sent »: there is no second list to keep in step.
+3. The screen says « Enregistré » and closes. The sender is called after the 5 seconds of « Annuler »; a position that arrives in that time still joins the entry.
 
 Android can close the app at any moment. A draft is therefore written at each photo, and offered again: « Continuer la saisie de 10:42 ? ».
 
@@ -17,7 +17,8 @@ DRAFT → SAVED → SENT → ACCEPTED
         SAVED → STOPPED (the server cannot take it, reason shown)
 ```
 Words for the person: « Sur le téléphone », « Au bureau », « Accepté », « Refusé », « À revoir ».
-Each file has its own line: `WAITING → SENDING → RECEIVED`. An app closed during `SENDING` comes back to `WAITING`.
+Each file has its own state: `WAITING → RECEIVED`, or `STUCK` (« À revoir »). Nothing says « sending »: an app closed in the middle sends again, and the server knows the id.
+An answer can change at the office until it is used: accepted and refused can become each other. A problem shows the words of its ticket.
 
 ## 3. When it sends
 | Moment | Note |
@@ -34,7 +35,7 @@ and at the hour chosen by the company, a notification on the phone says « 4 sai
 ## 4. Order
 1. All waiting **entries**, in one request of up to 50. The answer is **per entry**: `created`, `duplicate`, `rejected` with the reason. One bad entry never stops the others.
 2. **Voices**, then **photos**, one by one, over the same connection. Later, videos in pieces.
-3. **Changes** since the last cursor: statuses, articles, sites, settings.
+3. **What changed**: my sites, articles, settings; my entries and their answers. The phone gives the mark (`ETag`) of its last copy, the server answers « nothing new » in one line.
 
 The office sees an entry at once, with « 2 photos en route ». A setting of the company can keep photos for Wi-Fi; entries always go at once.
 Text is sent even when a photo cannot be: a photo that fails five times shows « À revoir » and does not hold the line.
@@ -50,18 +51,19 @@ Text is sent even when a photo cannot be: a photo that fails five times shows «
 Two people send the same delivery? Both are kept, and the server tells the office that they look alike.
 
 ## 6. Time and position
-- `capturedAt` comes from the phone. At each contact, the app keeps the server's hour and the phone's internal counter, so a clock changed by hand is seen. More than 10 minutes: marked « heure à vérifier ».
+- `capturedAt` comes from the phone. The phone also says its hour when it sends (`sentAt`): the server measures the gap, and marks « heure à vérifier » above 10 minutes.
 - Position: latitude, longitude, accuracy in metres, moment, and Android's « false position » sign.
 
 ## 7. Sign-in and shared phones
 - First sign-in needs internet. Then the phone is registered and stays signed in: 30 days after the last contact by default, a company setting. The office can revoke it.
+- « Mon argent » asks for the lock of the phone (finger, face or code) and closes when the app leaves the screen. A phone without a lock opens it directly. Gestion will ask for the same.
+- The figures are those of `GET /api/mobile/money`, kept for the hours without internet, with the hour they come from. A server that does not know this address stops nothing else.
 - After the end or a revocation, entries **stay on the phone**, readable, and leave after a new sign-in by the same person.
-- Changing person never deletes or sends the entries of the first. Each line of `outbox` has its owner.
-- « Mon argent » and Gestion ask for the lock of the phone (finger or code). Recording a fact does not.
+- Changing person never deletes or sends the entries of the first. Each entry has its owner.
 
 ## 8. Space
-Photos stay 7 days after they are received, then a small picture remains. Entries stay 90 days. What is not sent is never deleted. Below 500 MB free: a clear warning; the person can still record text.
+Photos stay 7 days after they are received, then a small picture remains. Entries stay 90 days. What is not sent is never deleted. A warning below 500 MB free is left to do.
 
 ## 9. Old versions
-Each kind of entry has a `version`. The server reads old versions; the app ignores fields it does not know.
-The server may say « too old »: the app still **sends** what waits, then asks for the update.
+The app ignores fields it does not know, and a state it does not know is shown « Au bureau ». The server keeps reading what older apps send.
+« Too old » (the app sends what waits, then asks for the update) is left to do, before the first phone outside our hands.
