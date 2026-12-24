@@ -15,6 +15,7 @@ import 'package:hydra_v0/core/session/phone_lock.dart';
 import 'package:hydra_v0/core/session/providers.dart';
 import 'package:hydra_v0/core/session/token_store.dart';
 import 'package:hydra_v0/core/sync/providers.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 
 import 'fakes.dart';
 
@@ -109,6 +110,25 @@ Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 12; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
+}
+
+/// Types a number on the keys of the app: « 48,5 ».
+Future<void> typeNumber(WidgetTester tester, String number) async {
+  for (final key in number.replaceAll(',', '.').split('')) {
+    final button = find.byKey(Key('key-$key'));
+    await tester.ensureVisible(button);
+    await tester.pump();
+    await tester.tap(button);
+  }
+  await settle(tester);
+}
+
+/// Touches the switch of the home page, then the language by its own name.
+Future<void> changeLanguage(WidgetTester tester, String name) async {
+  await tester.tap(find.byIcon(Icons.translate));
+  await settle(tester);
+  await tester.tap(find.text(name));
+  await settle(tester);
 }
 
 /// The « back » of Android.

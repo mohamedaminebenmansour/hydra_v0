@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/capture/captured.dart';
@@ -13,11 +12,14 @@ import '../../core/entries/team_line.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/dates.dart';
+import '../../core/l10n/languages.dart';
 import '../../core/session/providers.dart';
 import '../../core/sync/providers.dart';
 import '../../core/ui/cards.dart';
 import '../../core/ui/photos.dart';
+import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
+import '../../core/ui/steps.dart';
 import '../../core/ui/tokens.dart';
 
 /// Mes envois: every entry has a state, from the phone to the answer (U2).
@@ -29,18 +31,15 @@ class MinePage extends ConsumerWidget {
     final words = L10n.of(context);
     final entries = ref.watch(myEntriesProvider).value ?? const [];
     return Scaffold(
-      appBar: AppBar(title: Text(words.tabMine)),
+      appBar: AppBar(
+        title: PicTitle(pic: Pic.sent, label: words.tabMine),
+      ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(syncProvider.notifier).now(byPerson: true),
         child: entries.isEmpty
             ? ListView(
                 padding: const EdgeInsets.only(top: Hy.picture),
-                children: [
-                  EmptyState(
-                    icon: Icons.outbox_outlined,
-                    text: words.noEntries,
-                  ),
-                ],
+                children: [EmptyState(pic: Pic.sent, text: words.noEntries)],
               )
             : ListView.builder(
                 padding: const EdgeInsets.all(Hy.s4),
@@ -68,45 +67,69 @@ class EntryCard extends ConsumerWidget {
         .where((m) => m.kind == MediaKind.photo && m.path != null)
         .firstOrNull;
     final refused = entry.state == EntryState.refused;
+    final action = _action(ref);
     final title = _title(ref, words);
     final detail = [
       entry.reason,
-      entry.result,
+      // The amount of a request is already in its title.
+      if (entry.draft.kind != EntryKind.money) entry.result,
       // A problem already has its note in its title.
       if (!title.contains(entry.draft.note ?? '')) entry.draft.note,
     ].whereType<String>().firstOrNull;
     return HyCard(
       lineColor: refused ? Hy.bad : Hy.line,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Hy.s3,
         children: [
-          if (photo != null)
-            PhotoThumb(
-              image: photoImage(photo.path),
-              label: words.photo,
-              size: Hy.touch,
-            ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Hy.s1,
-              children: [
-                Text(title, style: text.titleMedium),
-                Text(
-                  _when(words, entry.draft.capturedAt.toLocal()),
-                  style: text.bodySmall,
+          Row(
+            spacing: Hy.s3,
+            children: [
+              if (photo != null)
+                PhotoThumb(
+                  image: photoImage(photo.path),
+                  label: words.photo,
+                  size: Hy.touch,
                 ),
-                if (detail != null) Text(detail),
-                _States(entry: entry),
-                _EntryButtons(entry: entry),
-              ],
-            ),
+              if (action != null)
+                Picture(action.pic, size: Hy.bigIcon, color: action.tone.color),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: text.titleMedium),
+                    Text(
+                      _when(words, entry.draft.capturedAt.toLocal()),
+                      style: text.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
+          if (detail != null) Text(words.own(detail)),
+          StepsTrack(reached: _reached),
+          _States(entry: entry),
+          _EntryButtons(entry: entry, action: action),
         ],
       ),
     );
   }
+
+  /// The form of this kind of entry; a paper and a ticket share theirs.
+  EntryAction? _action(WidgetRef ref) {
+    final kind = entry.draft.kind == EntryKind.paper
+        ? EntryKind.cash
+        : entry.draft.kind;
+    return ref.watch(actionsProvider).where((a) => a.kind == kind).firstOrNull;
+  }
+
+  Reached get _reached => switch (entry.state) {
+    EntryState.saved || EntryState.stopped => Reached.phone,
+    EntryState.sent => Reached.office,
+    EntryState.accepted => Reached.accepted,
+    EntryState.refused => Reached.refused,
+  };
 
   /// « Pose PEHD DN110 · 48 ml », « Ticket · 85 TND », « Livraison ».
   String _title(WidgetRef ref, L10n words) {
@@ -128,14 +151,13 @@ class EntryCard extends ConsumerWidget {
           EntryKind.team => words.team,
           EntryKind.money => words.askMoney,
         };
-    final numbers = NumberFormat.decimalPattern(words.localeName);
     return [
-      name,
-      d.partyName,
+      words.own(name),
+      if (d.partyName case final party?) words.own(party),
       if (d.kind == EntryKind.team)
         words.people((d.quantity ?? d.team.people).round())
       else if (d.quantity != null)
-        '${numbers.format(d.quantity)} ${d.unit ?? ''}'.trim(),
+        words.own('${words.number(d.quantity!)}\u00A0${d.unit ?? ''}'.trim()),
       if (d.amount != null) words.money(d.amount!),
     ].whereType<String>().join(' · ');
   }
@@ -162,19 +184,17 @@ class _States extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = L10n.of(context);
+    // The words of the office are French.
+    final fromOffice = words.localeName == 'fr' ? entry.stateLabel : null;
     final (label, tone, icon) = switch (entry.state) {
       EntryState.saved => (
         words.stateSaved,
         StatusTone.wait,
         Icons.phone_android,
       ),
-      EntryState.sent => (
-        entry.stateLabel ?? words.stateSent,
-        StatusTone.wait,
-        null,
-      ),
+      EntryState.sent => (fromOffice ?? words.stateSent, StatusTone.wait, null),
       EntryState.accepted => (
-        entry.stateLabel ?? words.stateAccepted,
+        fromOffice ?? words.stateAccepted,
         StatusTone.ok,
         null,
       ),
@@ -205,22 +225,15 @@ class _States extends StatelessWidget {
 }
 
 class _EntryButtons extends ConsumerWidget {
-  const _EntryButtons({required this.entry});
+  const _EntryButtons({required this.entry, required this.action});
 
   final Entry entry;
-
-  /// The form of this kind of entry; a paper and a ticket share theirs.
-  EntryAction? _action(WidgetRef ref) {
-    final kind = entry.draft.kind == EntryKind.paper
-        ? EntryKind.cash
-        : entry.draft.kind;
-    return ref.watch(actionsProvider).where((a) => a.kind == kind).firstOrNull;
-  }
+  final EntryAction? action;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = L10n.of(context);
-    final action = _action(ref);
+    final action = this.action;
     final canCorrect =
         entry.state == EntryState.refused || entry.state == EntryState.stopped;
     if (canCorrect && action != null) {

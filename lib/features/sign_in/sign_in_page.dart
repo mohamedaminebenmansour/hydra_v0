@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_localizations.dart';
+import '../../core/session/language.dart';
 import '../../core/sync/providers.dart';
 import '../../core/ui/buttons.dart';
+import '../../core/ui/language_choice.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/tokens.dart';
 import 'sign_in_view_model.dart';
@@ -56,6 +58,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
           child: ListView(
             padding: const EdgeInsets.all(Hy.s4),
             children: [
+              LanguageChoice(onChanged: ref.read(chooseLanguageProvider)),
               const SizedBox(height: Hy.s5),
               Text(
                 words.appName,
@@ -86,6 +89,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     TextField(
       key: const Key('email'),
       controller: _email,
+      textDirection: TextDirection.ltr,
       keyboardType: TextInputType.emailAddress,
       autofillHints: const [AutofillHints.username],
       autocorrect: false,
@@ -96,6 +100,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     TextField(
       key: const Key('password'),
       controller: _password,
+      textDirection: TextDirection.ltr,
       obscureText: _hidden,
       autofillHints: const [AutofillHints.password],
       onSubmitted: (_) => _signIn(),
@@ -116,6 +121,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     child: TextField(
       key: const Key('code'),
       controller: _code,
+      textDirection: TextDirection.ltr,
       autofocus: true,
       keyboardType: TextInputType.number,
       autofillHints: const [AutofillHints.oneTimeCode],

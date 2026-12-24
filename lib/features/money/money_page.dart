@@ -11,12 +11,14 @@ import '../../core/entries/entry_state.dart';
 import '../../core/entries/providers.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/dates.dart';
+import '../../core/l10n/languages.dart';
 import '../../core/session/phone_lock.dart';
 import '../../core/session/providers.dart';
 import '../../core/sync/providers.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/cards.dart';
 import '../../core/ui/status.dart';
+import '../../core/ui/pictures.dart';
 import '../../core/ui/tokens.dart';
 import 'ask_money_action.dart';
 
@@ -65,7 +67,9 @@ class _MoneyPageState extends ConsumerState<MoneyPage> {
   Widget build(BuildContext context) {
     final words = L10n.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(words.tabMoney)),
+      appBar: AppBar(
+        title: PicTitle(pic: Pic.money, label: words.tabMoney),
+      ),
       body: _open ? const _Boxes() : _Locked(onOpen: _unlock),
     );
   }
@@ -145,7 +149,7 @@ class _BoxCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Hy.s2,
         children: [
-          Text(box.name, style: text.bodySmall),
+          Text(words.own(box.name), style: text.bodySmall),
           if (box.left case final left?)
             Text(
               words.money(left),
@@ -171,7 +175,7 @@ class _BoxCard extends ConsumerWidget {
           else if (ref.watch(siteProvider) != null)
             MainButton(
               label: words.ask,
-              icon: Icons.payments_outlined,
+              pic: Pic.money,
               onPressed: () {
                 ref.read(askedBoxProvider.notifier).choose(box.id);
                 unawaited(context.push(askMoneyAction.path));
@@ -196,7 +200,7 @@ class _LineRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = L10n.of(context);
     final text = Theme.of(context).textTheme;
-    final title = line.who ?? line.label ?? words.moneyMove;
+    final title = words.own(line.who ?? line.label ?? words.moneyMove);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Hy.s3),
       child: Row(
@@ -214,7 +218,8 @@ class _LineRow extends StatelessWidget {
                 Text(
                   [
                     words.dayOnly(line.date),
-                    if (line.who != null) ?line.label,
+                    if (line.who != null && line.label != null)
+                      words.own(line.label!),
                     if (line.onTheWay) words.moneyOnTheWay,
                   ].join(' · '),
                   style: text.bodySmall,

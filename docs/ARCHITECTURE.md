@@ -30,7 +30,7 @@ lib/
     session/           person, token, sites, rights, company settings, language
     form/              the shared form: camera, draft, voice, « Envoyer »
     ui/                buttons, cards, photos, status, colours, sizes
-    l10n/              app_fr.arb, app_ar.arb
+    l10n/              app_fr.arb, app_ar.arb, app_en.arb; languages, numbers, dates
   features/
     home/  work/  delivery/  problem/  paper/  team/  money/  outbox/
     sign_in/  me/
@@ -47,7 +47,7 @@ tools/                 guards.dart, also.dart, links.json: a package of its own
 | `app/` | everything | |
 | `features/x/` | `core/` | **another feature**, a plugin, Drift, `dio` or `http` |
 | `core/form/` | the other folders of `core/` except `db` | features |
-| `core/ui/` | Flutter, `l10n` | database, network, features |
+| `core/ui/` | Flutter, `l10n`, `flutter_svg` (`pictures.dart` only) | database, network, features |
 | `core/sync/` | `api`, `db`, `entries`, `capture` (files), `session` | features, `ui` |
 | the rest of `core/` | `core/` below it: exact list in `tools/src/architecture.dart` | features |
 
@@ -80,6 +80,7 @@ No other pattern without a reason in the pull request. No base classes « for la
 | Evening reminder | `flutter_local_notifications`, `timezone` | No server and no exact alarm permission needed | |
 | Network | `connectivity_plus` | Wi-Fi or not, network back | |
 | Secret storage | `flutter_secure_storage` | Token outside the database | |
+| Our drawings | `flutter_svg` | The same SVG files as the website, two colours chosen in the code; published since 2018, 0.9 MB in the Android file | PNG: one file for each size and colour |
 | Lock of the phone | `local_auth` | Before « Mon argent »: finger, face or code | |
 
 Generated code: Drift (in git) and the texts (not in git, made by `flutter pub get`). A new package needs one line in the pull request: maintained since when, size added, what it replaces.
@@ -94,10 +95,10 @@ Generated code: Drift (in git) and the texts (not in git, made by `flutter pub g
 Generated files do not count.
 
 ## 7. What a feature looks like
-An action that records a fact is **one file**: its name, icon, colour, right, touch budget, and the fields it asks beside photo, voice and note.
+An action that records a fact is **one file**: its name, picture, colour, right, touch budget, and the fields it asks beside photo, voice and note.
 ```dart
 final workAction = EntryAction(
-  kind: EntryKind.work, path: '/work', icon: Icons.construction, tone: Tone.work,
+  kind: EntryKind.work, path: '/work', pic: Pic.work, tone: Tone.work,
   right: 'FIELD_CREATE', touches: 3,
   label: (words) => words.work, photoHint: (words) => words.hintWork,
   fields: const WorkFields(),   // article, quantity

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'pictures.dart';
 import 'tokens.dart';
 
 /// White card with a line around: the ground of every piece of a form.
@@ -8,16 +9,18 @@ class HyCard extends StatelessWidget {
     required this.child,
     this.onTap,
     this.lineColor = Hy.line,
+    this.color = Hy.surface,
     super.key,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final Color lineColor;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Hy.surface,
+    color: color,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Hy.radius),
       side: BorderSide(color: lineColor),
@@ -43,9 +46,11 @@ class PickCard extends StatelessWidget {
     required this.value,
     required this.hint,
     required this.onTap,
+    this.pic,
     super.key,
   });
 
+  final Pic? pic;
   final String label;
   final String? value;
 
@@ -59,7 +64,9 @@ class PickCard extends StatelessWidget {
     return HyCard(
       onTap: onTap,
       child: Row(
+        spacing: Hy.s3,
         children: [
+          if (pic case final pic?) Picture(pic, size: Hy.bigIcon),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,61 +82,6 @@ class PickCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// One number, large, with the keyboard of numbers and its unit.
-class NumberCard extends StatefulWidget {
-  const NumberCard({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-    this.unit,
-    this.autofocus = false,
-    super.key,
-  });
-
-  final String label;
-  final num? value;
-  final String? unit;
-  final bool autofocus;
-  final ValueChanged<num?> onChanged;
-
-  @override
-  State<NumberCard> createState() => _NumberCardState();
-}
-
-class _NumberCardState extends State<NumberCard> {
-  late final _text = TextEditingController(
-    text: widget.value?.toString().replaceFirst('.', ',') ?? '',
-  );
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  /// « 48,5 » and « 48.5 » are the same number.
-  void _changed(String typed) =>
-      widget.onChanged(num.tryParse(typed.replaceAll(',', '.').trim()));
-
-  @override
-  Widget build(BuildContext context) => TextField(
-    controller: _text,
-    autofocus: widget.autofocus,
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    onChanged: _changed,
-    style: const TextStyle(
-      fontSize: Hy.number,
-      fontWeight: FontWeight.w700,
-      color: Hy.ink,
-    ),
-    decoration: InputDecoration(
-      labelText: widget.label,
-      suffixText: widget.unit,
-      suffixStyle: const TextStyle(fontSize: Hy.title, color: Hy.ink2),
-    ),
-  );
 }
 
 /// One line of words: supplier, number of the paper, note.
@@ -172,28 +124,34 @@ class _WordsCardState extends State<WordsCard> {
   );
 }
 
-/// Yes or no, touched anywhere on the line.
+/// Yes or no, touched anywhere on the line. Yes is a warning here: red.
 class SwitchCard extends StatelessWidget {
   const SwitchCard({
+    required this.pic,
     required this.label,
     required this.value,
     required this.onChanged,
     super.key,
   });
 
+  final Pic pic;
   final String label;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) => HyCard(
+    lineColor: value ? Hy.bad : Hy.fieldLine,
+    color: value ? Hy.badSoft : Hy.surface,
     onTap: () => onChanged(!value),
     child: Row(
+      spacing: Hy.s3,
       children: [
+        Picture(pic, size: Hy.bigIcon, color: value ? Hy.bad : Hy.ink2),
         Expanded(
           child: Text(label, style: Theme.of(context).textTheme.titleMedium),
         ),
-        Switch(value: value, onChanged: onChanged),
+        Switch(value: value, onChanged: onChanged, activeTrackColor: Hy.bad),
       ],
     ),
   );
@@ -202,6 +160,7 @@ class SwitchCard extends StatelessWidget {
 /// A number changed one by one with the thumb: people of a trade, hours.
 class StepCard extends StatelessWidget {
   const StepCard({
+    required this.pic,
     required this.label,
     required this.value,
     required this.lessLabel,
@@ -212,6 +171,7 @@ class StepCard extends StatelessWidget {
     super.key,
   });
 
+  final Pic pic;
   final String label;
   final String? detail;
   final String value;
@@ -221,54 +181,58 @@ class StepCard extends StatelessWidget {
   final VoidCallback? onMore;
 
   @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Material(
-      color: Hy.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Hy.radius),
-        side: const BorderSide(color: Hy.line),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(width: Hy.s4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: text.titleMedium),
-                if (detail != null) Text(detail!, style: text.bodySmall),
-              ],
-            ),
-          ),
-          _button(Icons.remove, lessLabel, onLess),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: Hy.s5 * 2),
+  Widget build(BuildContext context) => HyCard(
+    child: Row(
+      spacing: Hy.s1,
+      children: [
+        Expanded(child: _name(Theme.of(context).textTheme)),
+        _button(Icons.remove, lessLabel, onLess, Hy.ground, Hy.brand),
+        SizedBox(
+          width: Hy.bigIcon,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
             child: Text(
               value,
-              textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: Hy.title,
+                fontSize: Hy.number,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ),
-          _button(Icons.add, moreLabel, onMore),
-        ],
-      ),
-    );
-  }
-
-  Widget _button(IconData icon, String name, VoidCallback? onPressed) =>
-      IconButton(
-        onPressed: onPressed,
-        tooltip: '$label : $name',
-        iconSize: Hy.icon,
-        color: Hy.brand,
-        constraints: const BoxConstraints.tightFor(
-          width: Hy.touch,
-          height: Hy.touch,
         ),
-        icon: Icon(icon),
-      );
+        _button(Icons.add, moreLabel, onMore, Hy.brand, Hy.onBrand),
+      ],
+    ),
+  );
+
+  Widget _name(TextTheme text) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Picture(pic, size: Hy.bigIcon),
+      Text(label, style: text.titleMedium),
+      if (detail != null) Text(detail!, style: text.bodySmall),
+    ],
+  );
+
+  Widget _button(
+    IconData icon,
+    String name,
+    VoidCallback? onPressed,
+    Color ground,
+    Color color,
+  ) => IconButton.filled(
+    onPressed: onPressed,
+    tooltip: '$label : $name',
+    iconSize: Hy.number,
+    style: IconButton.styleFrom(
+      backgroundColor: ground,
+      foregroundColor: color,
+      side: const BorderSide(color: Hy.fieldLine),
+      fixedSize: const Size.square(Hy.touch),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Hy.radius),
+      ),
+    ),
+    icon: Icon(icon),
+  );
 }

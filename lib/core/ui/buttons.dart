@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'pictures.dart';
 import 'tokens.dart';
 
-/// A button of the home page: icon and word (rule U5).
+/// A button of the home page: picture and word (rule U5).
 class BigTile extends StatelessWidget {
   const BigTile({
-    required this.icon,
+    required this.pic,
     required this.label,
     required this.tone,
     required this.onTap,
@@ -13,47 +14,57 @@ class BigTile extends StatelessWidget {
     super.key,
   });
 
-  final IconData icon;
+  final Pic pic;
   final String label;
   final Tone tone;
   final VoidCallback onTap;
 
-  /// Alone on its line: icon beside the word.
+  /// Alone on its line: picture beside the word.
   final bool wide;
 
   @override
-  Widget build(BuildContext context) {
-    final parts = [
-      Icon(icon, size: Hy.bigIcon, color: Hy.onBrand),
-      const SizedBox.square(dimension: Hy.s3),
-      Flexible(
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: Hy.title,
-            color: Hy.onBrand,
-            fontWeight: FontWeight.w700,
-          ),
+  Widget build(BuildContext context) => Material(
+    color: tone.color,
+    borderRadius: BorderRadius.circular(Hy.radius),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(Hy.s3),
+        child: Flex(
+          direction: wide ? Axis.horizontal : Axis.vertical,
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: wide ? Hy.s5 : Hy.s1,
+          children: [
+            // The picture takes the room that the word leaves.
+            Flexible(
+              child: Picture(
+                pic,
+                size: Hy.hugeIcon,
+                color: Hy.onBrand,
+                light: tone.light,
+                ground: tone.color,
+              ),
+            ),
+            _word(),
+          ],
         ),
       ),
-    ];
-    return Material(
-      color: tone.color,
-      borderRadius: BorderRadius.circular(Hy.radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(Hy.s3),
-          child: Flex(
-            direction: wide ? Axis.horizontal : Axis.vertical,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: parts,
-          ),
-        ),
+    ),
+  );
+
+  Widget _word() {
+    final word = Text(
+      label,
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        fontSize: Hy.title,
+        height: 1.2,
+        color: Hy.onBrand,
+        fontWeight: FontWeight.w700,
       ),
     );
+    return wide ? Flexible(child: word) : FittedBox(child: word);
   }
 }
 
@@ -63,12 +74,18 @@ class MainButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.pic,
+    this.sends = false,
     this.busy = false,
     super.key,
   });
 
   final String label;
   final IconData? icon;
+  final Pic? pic;
+
+  /// Green: the fact leaves the phone. Blue: everything else.
+  final bool sends;
   final bool busy;
   final VoidCallback? onPressed;
 
@@ -77,7 +94,7 @@ class MainButton extends StatelessWidget {
     onPressed: busy ? null : onPressed,
     style: FilledButton.styleFrom(
       minimumSize: const Size.fromHeight(Hy.mainButton),
-      backgroundColor: Hy.brand,
+      backgroundColor: sends ? Hy.ok : Hy.brand,
       foregroundColor: Hy.onBrand,
       textStyle: const TextStyle(
         fontFamily: Hy.font,
@@ -96,6 +113,17 @@ class MainButton extends StatelessWidget {
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (pic case final pic?) ...[
+                Picture(
+                  pic,
+                  size: Hy.title * 1.5,
+                  // Asleep, the button is grey and its word dark.
+                  color: onPressed == null ? Hy.fieldLine : Hy.onBrand,
+                  light: onPressed == null ? Hy.asleep : Hy.okSoft,
+                  ground: sends ? Hy.ok : Hy.brand,
+                ),
+                const SizedBox(width: Hy.s3),
+              ],
               if (icon != null) ...[
                 Icon(icon, size: Hy.icon),
                 const SizedBox(width: Hy.s3),

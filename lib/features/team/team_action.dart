@@ -8,9 +8,11 @@ import '../../core/form/entry_action.dart';
 import '../../core/form/entry_form.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/dates.dart';
+import '../../core/l10n/languages.dart';
 import '../../core/session/providers.dart';
 import '../../core/ui/cards.dart';
 import '../../core/ui/pick_sheet.dart';
+import '../../core/ui/pictures.dart';
 import '../../core/ui/tokens.dart';
 
 /// Équipe: who is present today, by trade. At the office it is the sheet of
@@ -18,7 +20,7 @@ import '../../core/ui/tokens.dart';
 final teamAction = EntryAction(
   kind: EntryKind.team,
   path: '/team',
-  icon: Icons.groups,
+  pic: Pic.team,
   tone: Tone.team,
   right: 'FIELD_CREATE',
   touches: 3,
@@ -56,6 +58,7 @@ class TeamFields extends ConsumerWidget {
         ),
         if (team.isEmpty && last.isNotEmpty)
           PickCard(
+            pic: Pic.team,
             label: words.teamLast,
             value: words.people(_lines(last).people.round()),
             hint: words.teamTake,
@@ -63,9 +66,10 @@ class TeamFields extends ConsumerWidget {
           ),
         for (final row in rows)
           StepCard(
-            label: row.trade,
-            detail: _company(row, last),
-            value: '${row.count}',
+            pic: Pic.labour,
+            label: words.own(row.trade),
+            detail: _company(row, last, words),
+            value: words.number(row.count),
             lessLabel: words.less,
             moreLabel: words.more,
             onLess: row.count == 0
@@ -128,10 +132,13 @@ class TeamFields extends ConsumerWidget {
       ),
   ];
 
-  static String? _company(TeamLine row, List<LastTeam> last) => last
-      .where((l) => l.contractId != null && l.contractId == row.contractId)
-      .firstOrNull
-      ?.company;
+  static String? _company(TeamLine row, List<LastTeam> last, L10n words) {
+    final name = last
+        .where((l) => l.contractId != null && l.contractId == row.contractId)
+        .firstOrNull
+        ?.company;
+    return name == null ? null : words.own(name);
+  }
 
   Future<String?> _askTrade(
     BuildContext context,
@@ -146,7 +153,7 @@ class TeamFields extends ConsumerWidget {
     choices: [
       for (final t in start?.trades ?? const <String>[])
         if (!rows.any((r) => r.trade == t && r.contractId == null))
-          Choice(t, t),
+          Choice(t, words.own(t)),
     ],
   );
 }
@@ -166,9 +173,10 @@ class _Hours extends StatelessWidget {
     void set(num to) =>
         onChanged([for (final l in team) l.copyWith(hours: to)]);
     return StepCard(
+      pic: Pic.clock,
       label: words.teamHours,
       detail: mixed ? words.teamHoursMixed : null,
-      value: '$hours',
+      value: words.number(hours),
       lessLabel: words.less,
       moreLabel: words.more,
       onLess: hours <= 1 ? null : () => set(hours - 1),

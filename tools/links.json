@@ -13,7 +13,7 @@
      "why": "An action has a touch budget, counted by a test."},
 
     {"id": "state-words", "level": "LOOK", "when": ["lib/core/entries/entry_state.dart"], "also": ["lib/features/outbox/**", "lib/core/l10n/*.arb", "docs/SYNC.md"],
-     "why": "Each state has its word, its icon and its colour, in both languages."},
+     "why": "Each state has its word, its icon and its colour, in the three languages."},
     {"id": "save", "level": "LOOK", "when": ["lib/core/entries/**"], "also": ["lib/features/**", "lib/core/sync/**", "test/story/**"],
      "why": "All actions save through here: run the airplane story."},
     {"id": "capture", "level": "LOOK", "when": ["lib/core/capture/**"], "also": ["android/app/src/main/AndroidManifest.xml", "ios/Runner/Info.plist", "docs/PERFORMANCE.md"],
@@ -21,7 +21,7 @@
     {"id": "sync", "level": "LOOK", "when": ["lib/core/sync/**"], "also": ["docs/SYNC.md", "docs/PERFORMANCE.md", "test/story/**"],
      "why": "The order of sending is described, and tested by the airplane story."},
     {"id": "ui", "level": "LOOK", "when": ["lib/core/ui/**"], "also": ["lib/features/**", "docs/DESIGN.md"],
-     "why": "Every screen uses these pieces: large text, Arabic, small screen."},
+     "why": "Every screen uses these pieces: large text, three languages, small screen."},
     {"id": "home", "level": "LOOK", "when": ["lib/app/actions.dart"], "also": ["docs/DESIGN.md", "docs/LINKS.md"],
      "why": "Five buttons at most, each with its budget and what it feeds in HYDRA."},
     {"id": "form", "level": "LOOK", "when": ["lib/core/form/**"], "also": ["lib/features/**", "test/features/**"],

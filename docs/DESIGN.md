@@ -1,6 +1,6 @@
 # Design
 
-> Words of the app are French, with Arabic beside. Colours and meanings come from HYDRA (`hydraManagmnet/frontend/src/styles/_tokens.scss`), so office and site look the same.
+> French, Arabic or English, one at a time: the switch is at the top of the home page and of the sign-in (§5). Colours and meanings come from HYDRA (`hydraManagmnet/frontend/src/styles/_tokens.scss`), so office and site look the same.
 > Drawings: `screens/plan-screens.png`.
 
 ## 1. Eight rules
@@ -12,6 +12,7 @@
 6. **Always an answer**: on the phone, at the office, accepted, refused because.
 7. **No dead end.** No internet, no position, permission refused: the action still ends.
 8. **Five buttons at most on the home page.** A sixth must replace one, or live inside one.
+9. **Understood without reading.** Every choice is a picture with its word, all seen together. A list to read is the last solution (articles, trades). Why: `RESEARCH.md`.
 
 ## 2. Touch budget
 From the home page to « Enregistré ». Typing one number counts as one.
@@ -44,15 +45,40 @@ After sending, the app returns to the home page: ready for the next one.
 ## 4. Words
 Short, those of the site, the same as in the office: Chantier, Article, Quantité, Livraison, Ticket, Caisse.
 Say what happens, not the technique: « 3 en attente · envoi dès le réseau », never « erreur de synchronisation ».
-Left to do: long press on a button plays its name, recorded by a person, for who does not read easily.
+Left to do: a button « listen » that plays the words of the page, recorded by a person (D160: no voice made by a machine). Hidden until the recordings exist.
 
-## 5. Shared pieces, `core/ui`
-`BigTile`, `MainButton`, `ChoiceRow`, `PhotoStrip`, `PickCard` (last used, then « changer ») with `pickOne`, `NumberCard`, `WordsCard`, `SwitchCard`, `StepCard` (one more, one less), `StatusChip`, `NoticeBar`, `EmptyState`. Colours and sizes: `tokens.dart`.
+## 5. Three languages, two directions
+- **Never write « left » or « right »**: `start` and `end`, `EdgeInsetsDirectional`, `AlignmentDirectional`. The page turns over by itself in Arabic.
+- **Does not turn over**: number keys, numbers, e-mail, password. **Turns over**: the road of an entry, arrows, the paper plane (`Pic.followsReading`).
+- **Words of the company** (site, article, supplier, trade, note) are shown with `words.own(…)`: without it « 1.1 — Tuyau » reads « Tuyau — 1.1 » on an Arabic page.
+- **Numbers** with `words.number(…)` and `words.money(…)`: digits 0 to 9 everywhere, comma by language.
+- The office writes its states in French: shown as they are in French, by our own words in the two others.
+- A word that is longer in one language goes to the next line; never a fixed width for a text.
+
+## 6. Shared pieces, `core/ui`
+| Piece | For |
+|---|---|
+| `Picture`, `PicTitle` | Our drawings, `assets/pictures`, the same files as the website |
+| `BigTile` | A button of the home page |
+| `MainButton` | The one big button. Green when the fact leaves the phone |
+| `PicChoice`, `PicTile`, `SquareGrid` | One answer among a few, each a picture |
+| `PhotoSquares` | Photos, « + Photo », « Parler » |
+| `NumberPad` (in a form: `NumberField`) | A number with our own large keys |
+| `StepCard` | One more, one less |
+| `SwitchCard` | A yes that is a warning |
+| `PickCard` with `pickOne` | Last used, then « changer » |
+| `StepsTrack` | Phone, office, answer |
+| `StatusChip`, `NoticeBar`, `EmptyState` | State, message, nothing to show |
+| `LanguageButton`, `LanguageChoice` | The switch |
+| `WordsCard`, `ChoiceRow` | Words to type; a choice without picture |
+
+**A new picture**: 96 × 96, two colours (`#12222D`, `#5B9CC4`), cut-out parts `#F6F8F9`, no letters. An act shows a person or a movement, not a tool alone. File in `assets/pictures`, name in `Pic`.
+ Colours and sizes: `tokens.dart`.
 A screen is made of these. A new piece is proposed in the pull request with its picture.
 
-## 6. Before saying « finished »
+## 7. Before saying « finished »
 - [ ] Touches counted, within the budget
 - [ ] Airplane mode, no position, camera refused
-- [ ] Large text, Arabic, small screen (360 × 640)
+- [ ] Large text, the three languages, small screen (360 × 640)
 - [ ] Outside, with sun
 - [ ] One person who never saw it does it without help

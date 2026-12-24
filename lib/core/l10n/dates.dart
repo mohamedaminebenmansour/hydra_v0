@@ -12,12 +12,20 @@ extension Dates on L10n {
   String dayOnly(DateTime at) =>
       _western(DateFormat.MMMEd(localeName)).format(at);
 
-  /// « 1 250,5 TND »; with [sign], « +300 TND » for money that comes in.
+  /// The digits and the comma of Tunisia, in Arabic too.
+  String number(num value) => NumberFormat.decimalPattern(
+    localeName == 'ar' ? 'fr' : localeName,
+  ).format(value);
+
+  /// Between the units and the decimals, on the number keys.
+  String get comma => localeName == 'en' ? '.' : ',';
+
+  /// « 1 250,5 TND »; with [sign], « +300 TND » for money that comes in. In
+  /// Arabic the marks keep the sign before its number.
   String money(num amount, {bool sign = false}) {
-    final digits = NumberFormat.decimalPattern(
-      localeName == 'ar' ? 'fr' : localeName,
-    ).format(amount);
-    return '${sign && amount > 0 ? '+' : ''}$digits $currency';
+    final digits = '${sign && amount > 0 ? '+' : ''}${number(amount)}';
+    final said = localeName == 'ar' ? '\u2066$digits\u2069' : digits;
+    return '$said $currency';
   }
 
   static DateFormat _western(DateFormat format) =>

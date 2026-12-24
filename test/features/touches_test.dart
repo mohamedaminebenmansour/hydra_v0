@@ -29,6 +29,12 @@ void main() {
     await settle(tester);
   }
 
+  /// A number typed is one touch in the budget.
+  Future<void> number(WidgetTester tester, String typed) async {
+    touches++;
+    await typeNumber(tester, typed);
+  }
+
   Finder shutter() => find.byKey(const Key('shutter'));
   Finder send() => find.widgetWithText(FilledButton, words.send);
 
@@ -44,7 +50,7 @@ void main() {
       await touch(tester, find.text(action.label(words)));
       await touch(tester, shutter());
       if (action.kind == EntryKind.cash) {
-        await type(tester, words.amount, '45,5');
+        await number(tester, '45,5');
       }
       await touch(tester, send());
 
@@ -87,7 +93,7 @@ void main() {
     await touch(tester, find.text(words.tabMoney));
     expect(find.text('420,5 TND'), findsOneWidget);
     await touch(tester, find.text(words.ask));
-    await type(tester, words.amount, '300');
+    await number(tester, '300');
     await touch(tester, send());
     expect(touches, 4);
     expect(find.text(words.moneyAsked('300 TND')), findsOneWidget);
@@ -102,7 +108,7 @@ void main() {
     final phone = await openApp(tester);
     await touch(tester, find.text(words.work));
     await touch(tester, shutter());
-    await type(tester, words.quantity, '48,5');
+    await number(tester, '48,5');
     await touch(tester, send());
     expect(touches, 4);
     expect((await tester.runAsync(() => saved(phone)))!.draft.quantity, 48.5);
@@ -126,11 +132,6 @@ void main() {
     final phone = await openApp(tester);
     await touch(tester, find.text(words.problem));
     await touch(tester, shutter());
-    await tester.scrollUntilVisible(
-      find.text(words.voiceAdd),
-      80,
-      scrollable: find.byType(Scrollable).first,
-    );
     await touch(tester, find.text(words.voiceAdd));
     // « Envoyer » also stops the recording.
     await touch(tester, send());
@@ -146,7 +147,7 @@ void main() {
     await touch(tester, find.text(words.paper));
     await touch(tester, shutter());
     await touch(tester, find.text(words.invoice));
-    await type(tester, words.amount, '1200');
+    await number(tester, '1200');
     await touch(tester, send());
     expect(touches, 5);
     final draft = (await tester.runAsync(() => saved(phone)))!.draft;
@@ -171,7 +172,7 @@ void main() {
     expect(find.text('Photo du mètre ?'), findsOneWidget);
 
     await touch(tester, find.text(words.correct));
-    await type(tester, words.quantity, '80');
+    await number(tester, '80');
     await touch(tester, send());
     expect(touches, 3);
     final all = (await tester.runAsync(

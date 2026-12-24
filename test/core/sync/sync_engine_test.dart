@@ -7,6 +7,7 @@ import 'package:hydra_v0/core/entries/entry_repository.dart';
 import 'package:hydra_v0/core/entries/entry_state.dart';
 import 'package:hydra_v0/core/entries/providers.dart';
 import 'package:hydra_v0/core/session/providers.dart';
+import 'package:hydra_v0/core/session/language.dart';
 import 'package:hydra_v0/core/sync/backoff.dart';
 import 'package:hydra_v0/core/sync/network_port.dart';
 import 'package:hydra_v0/core/sync/providers.dart';
@@ -198,6 +199,7 @@ void main() {
   });
 
   test('the reminder is set while something waits, then removed', () async {
+    await chooseLanguage(phone.db, 'fr');
     await entries.save(workDraft());
     afterUndo();
     phone.network.link = Network.none;

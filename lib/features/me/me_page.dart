@@ -7,6 +7,7 @@ import '../../core/session/language.dart';
 import '../../core/session/providers.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/cards.dart';
+import '../../core/ui/language_choice.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/tokens.dart';
 
@@ -27,11 +28,7 @@ class MePage extends ConsumerWidget {
         children: [
           Text(words.language),
           const SizedBox(height: Hy.s2),
-          ChoiceRow<String>(
-            choices: languages,
-            value: Localizations.localeOf(context).languageCode,
-            onChanged: ref.read(chooseLanguageProvider),
-          ),
+          LanguageChoice(onChanged: ref.read(chooseLanguageProvider)),
           const SizedBox(height: Hy.s5),
           HyCard(child: Text(words.whoSees)),
           const SizedBox(height: Hy.s5),

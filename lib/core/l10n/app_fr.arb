@@ -83,8 +83,8 @@
     }
   },
   "positionNone": "Sans position",
-  "voiceAdd": "Ajouter une voix",
-  "voiceStop": "Toucher pour arrêter · {seconds} s",
+  "voiceAdd": "Parler",
+  "voiceStop": "Arrêter · {seconds} s",
   "@voiceStop": {
     "placeholders": {
       "seconds": {
@@ -92,7 +92,7 @@
       }
     }
   },
-  "voiceAdded": "Voix ajoutée",
+  "voiceAdded": "Voix",
   "voiceRemove": "Enlever la voix",
   "voiceRefused": "Le micro n'est pas autorisé. Écrivez une note, ou autorisez-le dans les réglages.",
   "note": "Note (facultatif)",
@@ -249,5 +249,13 @@
     }
   },
   "moneyMove": "Mouvement",
-  "moneyOnTheWay": "en route"
+  "moneyOnTheWay": "en route",
+  "problemMaterial": "Matériel manquant",
+  "problemMachine": "Panne d'engin",
+  "problemTeam": "Équipe absente",
+  "problemWeather": "Météo",
+  "problemAccess": "Accès, riverains",
+  "problemPlan": "Erreur de plan",
+  "problemOther": "Autre",
+  "erase": "Effacer"
 }

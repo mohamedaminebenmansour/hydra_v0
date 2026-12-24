@@ -6,14 +6,14 @@ import '../../core/form/entry_action.dart';
 import '../../core/form/entry_form.dart';
 import '../../core/form/proposals.dart';
 import '../../core/l10n/app_localizations.dart';
-import '../../core/ui/cards.dart';
+import '../../core/ui/pictures.dart';
 import '../../core/ui/tokens.dart';
 
 /// Travail: what was done, on which article, how much when it was measured.
 final workAction = EntryAction(
   kind: EntryKind.work,
   path: '/work',
-  icon: Icons.construction,
+  pic: Pic.work,
   tone: Tone.work,
   right: 'FIELD_CREATE',
   touches: 3,
@@ -27,20 +27,20 @@ class WorkFields extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final form = entryFormProvider(EntryKind.work);
-    final draft = ref.watch(form).requireValue.draft;
+    final draft = ref
+        .watch(entryFormProvider(EntryKind.work))
+        .requireValue
+        .draft;
     return Column(
       spacing: Hy.s3,
       children: [
         const ArticleField(form: EntryKind.work),
-        NumberCard(
-          key: ValueKey(draft.id),
+        NumberField(
+          form: EntryKind.work,
           label: L10n.of(context).quantity,
-          value: draft.quantity,
           unit: draft.unit,
-          onChanged: (v) => ref
-              .read(form.notifier)
-              .change((d) => d.copyWith(quantity: () => v)),
+          value: (d) => d.quantity,
+          onChanged: (d, v) => d.copyWith(quantity: () => v),
         ),
       ],
     );

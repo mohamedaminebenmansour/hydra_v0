@@ -3,7 +3,7 @@ import 'package:hydra_v0/app/actions.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/capture/ports.dart';
 import 'package:hydra_v0/core/entries/providers.dart';
-import 'package:hydra_v0/core/l10n/app_localizations_ar.dart';
+import 'package:hydra_v0/core/l10n/app_localizations.dart';
 import 'package:hydra_v0/core/l10n/app_localizations_fr.dart';
 import 'package:hydra_v0/core/session/language.dart';
 import 'package:hydra_v0/core/sync/network_port.dart';
@@ -32,11 +32,7 @@ void main() {
     await settle(tester);
     // Nothing said yet: the button explains instead of refusing after.
     expect(find.text(words.nothingYet), findsOneWidget);
-    await tester.enterText(
-      find.widgetWithText(TextField, words.quantity),
-      '12',
-    );
-    await settle(tester);
+    await typeNumber(tester, '12');
     await tester.tap(send());
     await settle(tester);
     expect(find.text(words.saved), findsOneWidget);
@@ -54,12 +50,11 @@ void main() {
     await settle(tester);
     await tester.tap(shutter());
     await settle(tester);
-    await tester.enterText(find.widgetWithText(TextField, words.quantity), '7');
-    await settle(tester);
+    await typeNumber(tester, '7');
     await goBack(tester);
     await tester.tap(find.text(words.work));
     await settle(tester);
-    expect(find.text('7'), findsOneWidget);
+    expect(find.text('7'), findsNWidgets(2), reason: 'the number, the key');
     expect(find.text(words.draftOf('08:00')), findsOneWidget);
     await tester.tap(find.text(words.startAgain));
     await settle(tester);
@@ -142,14 +137,17 @@ void main() {
 
   // An overflow is an error for the test: nothing may leave the screen.
   for (final (name, scale, language) in [
-    ('text one and a half times larger', 1.5, 'fr'),
+    ('French, larger text', 1.5, 'fr'),
     ('Arabic', 1.0, 'ar'),
+    ('Arabic, larger text', 1.5, 'ar'),
+    ('English', 1.0, 'en'),
+    ('English, larger text', 1.5, 'en'),
   ]) {
     testWidgets('every page holds on a small phone: $name', (tester) async {
       final phone = FakePhone();
       await tester.runAsync(() => chooseLanguage(phone.db, language));
       await openApp(tester, phone: phone, textScale: scale);
-      final said = language == 'ar' ? L10nAr() : words;
+      final said = lookupL10n(Locale(language));
       for (final action in entryActions.where((a) => a.onHome)) {
         await tester.tap(find.text(action.label(said)));
         await settle(tester);

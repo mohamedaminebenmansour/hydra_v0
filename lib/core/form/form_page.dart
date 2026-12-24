@@ -12,6 +12,7 @@ import '../l10n/dates.dart';
 import '../ui/buttons.dart';
 import '../ui/cards.dart';
 import '../ui/photos.dart';
+import '../ui/pictures.dart';
 import '../ui/status.dart';
 import '../ui/tokens.dart';
 import 'capture_page.dart';
@@ -109,7 +110,13 @@ class _FormPageState extends ConsumerState<FormPage> {
   Widget _page(EntryForm form) {
     final words = L10n.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(action.label(words))),
+      appBar: AppBar(
+        title: PicTitle(
+          pic: action.pic,
+          label: action.label(words),
+          tone: action.tone,
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(Hy.s4),
         children: [
@@ -117,14 +124,6 @@ class _FormPageState extends ConsumerState<FormPage> {
             if (form.restored) _RestoredBar(form: form, onAgain: _startAgain),
             if (action.camera) _photos(form, words),
             action.fields,
-            if (action.camera)
-              VoiceTile(
-                key: _voice,
-                recorded: form.draft.voice != null,
-                onStart: _form.startVoice,
-                onStop: _form.stopVoice,
-                onRemove: () => _form.removeFile(form.draft.voice!.id),
-              ),
             WordsCard(
               key: ValueKey('note-${form.draft.id}'),
               label: words.note,
@@ -151,13 +150,20 @@ class _FormPageState extends ConsumerState<FormPage> {
 
   Widget _photos(EntryForm form, L10n words) {
     final photos = form.draft.photos.toList();
-    return PhotoStrip(
+    return PhotoSquares(
       images: [for (final p in photos) photoImage(p.path)],
       photoLabel: words.photo,
       addLabel: words.addPhoto,
       removeLabel: words.removePhoto,
       onAdd: form.canAddPhoto ? _openCamera : null,
       onRemove: (i) => _form.removeFile(photos[i].id),
+      last: VoiceTile(
+        key: _voice,
+        recorded: form.draft.voice != null,
+        onStart: _form.startVoice,
+        onStop: _form.stopVoice,
+        onRemove: () => _form.removeFile(form.draft.voice!.id),
+      ),
     );
   }
 
@@ -222,7 +228,8 @@ class _SendBar extends StatelessWidget {
               ),
             MainButton(
               label: words.send,
-              icon: Icons.send,
+              pic: Pic.sent,
+              sends: true,
               busy: busy,
               onPressed: help == null ? onSend : null,
             ),

@@ -31,7 +31,7 @@ Give the rule number in reviews. « Check » says what protects it: **T** a test
 | K1 | Imports follow the table of `ARCHITECTURE.md` §3 | G |
 | K2 | Size limits of `ARCHITECTURE.md` §6 | G |
 | K3 | No plugin outside its adapter in `core/` | G |
-| K4 | No text for the user in the code: `l10n`, French and Arabic keys together | G |
+| K4 | No text for the user in the code: `l10n`, French, Arabic and English keys together | G |
 | K5 | No colour or size number in a feature: `core/ui` | G |
 | K6 | State objects are immutable | R |
 | K7 | An error is shown in words the person can act on, or written in the log. Never swallowed | R |
@@ -48,3 +48,4 @@ Give the rule number in reviews. « Check » says what protects it: **T** a test
 | U4 | Leaving a screen keeps the draft | T |
 | U5 | Icon **and** word. Status by icon, word and colour | R |
 | U6 | Each person sees only their own money | server |
+| U7 | A page works from right to left: `start` and `end`, never left and right; words of the company with `words.own` | T, R |

@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/entries/entry_draft.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/form/entry_form.dart';
+import '../../core/form/proposals.dart';
 import '../../core/l10n/app_localizations.dart';
-import '../../core/ui/buttons.dart';
 import '../../core/ui/cards.dart';
+import '../../core/ui/pic_choice.dart';
+import '../../core/ui/pictures.dart';
 import '../../core/ui/tokens.dart';
 
 /// Papier: a ticket paid with the cash of the site, or a paper for the office.
@@ -14,7 +16,7 @@ import '../../core/ui/tokens.dart';
 final paperAction = EntryAction(
   kind: EntryKind.cash,
   path: '/paper',
-  icon: Icons.receipt_long_outlined,
+  pic: Pic.paper,
   tone: Tone.paper,
   right: 'FIELD_CREATE',
   touches: 4,
@@ -49,23 +51,23 @@ class PaperFields extends ConsumerWidget {
     return Column(
       spacing: Hy.s3,
       children: [
-        ChoiceRow<_Paper>(
+        PicChoice<_Paper>(
           choices: {
-            _Paper.ticket: words.ticket,
-            _Paper.invoice: words.invoice,
-            _Paper.deliveryNote: words.deliveryNote,
+            _Paper.ticket: PicWord(Pic.receipt, words.ticket),
+            _Paper.invoice: PicWord(Pic.invoice, words.invoice),
+            _Paper.deliveryNote: PicWord(Pic.bl, words.deliveryNote),
           },
           value: _Paper.of(draft),
           onChanged: (paper) => change(
             (d) => d.copyWith(kind: paper.kind, paperKind: () => paper.word),
           ),
         ),
-        NumberCard(
-          key: ValueKey('amount-${draft.id}'),
+        NumberField(
+          form: EntryKind.cash,
           label: words.amount,
-          value: draft.amount,
           unit: words.currency,
-          onChanged: (v) => change((d) => d.copyWith(amount: () => v)),
+          value: (d) => d.amount,
+          onChanged: (d, v) => d.copyWith(amount: () => v),
         ),
         WordsCard(
           key: ValueKey('supplier-${draft.id}'),

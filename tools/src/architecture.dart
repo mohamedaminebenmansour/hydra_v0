@@ -6,6 +6,9 @@ const maxFileLines = 400;
 const maxFunctionLines = 60;
 const maxBuildLines = 80;
 
+/// One file of texts for each, with the same keys (rule K4).
+const appLanguages = ['fr', 'ar', 'en'];
+
 /// Packages any part of the app may use.
 const commonPackages = {
   'flutter',
@@ -24,7 +27,8 @@ const featurePackages = {'go_router'};
 /// packages it wraps.
 const coreFolders = <String, ({Set<String> folders, Set<String> packages})>{
   'l10n': (folders: {}, packages: {}),
-  'ui': (folders: {'l10n'}, packages: {}),
+  // Our drawings are SVG files, read in one place: `pictures.dart`.
+  'ui': (folders: {'l10n'}, packages: {'flutter_svg'}),
   'db': (
     folders: {},
     packages: {'drift', 'drift_flutter', 'sqlite3', 'path', 'path_provider'},

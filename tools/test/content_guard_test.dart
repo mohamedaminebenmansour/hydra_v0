@@ -23,14 +23,18 @@ void main() {
     expect(_body("Key('send-button')"), isEmpty);
   });
 
-  test('K4: French and Arabic have the same keys', () {
-    const fr = 'lib/core/l10n/app_fr.arb';
-    const ar = 'lib/core/l10n/app_ar.arb';
-    expect(_rules({fr: '{"send":"Envoyer"}', ar: '{"send":"إرسال"}'}), isEmpty);
-    expect(_rules({fr: '{"send":"Envoyer","ok":"OK"}', ar: '{"send":"a"}'}), [
-      'K4',
-    ]);
-    expect(_rules({fr: '{"@@locale":"fr"}', ar: '{"send":"a"}'}), ['K4']);
+  test('K4: French, Arabic and English say the same things', () {
+    List<String> said(String fr, String ar, String en) => _rules({
+      'lib/core/l10n/app_fr.arb': fr,
+      'lib/core/l10n/app_ar.arb': ar,
+      'lib/core/l10n/app_en.arb': en,
+    });
+    const one = '{"send":"a"}';
+    const two = '{"send":"a","ok":"b"}';
+    expect(said(one, one, one), isEmpty);
+    expect(said(two, one, one), ['K4', 'K4']);
+    expect(said(one, one, two), ['K4', 'K4']);
+    expect(said(one, '{"@@locale":"ar"}', one), ['K4']);
   });
 
   test('K5: colours and text sizes belong to core/ui', () {
