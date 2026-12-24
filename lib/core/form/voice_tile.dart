@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../session/providers.dart';
-import '../ui/cards.dart';
+import '../ui/photos.dart';
+import '../ui/pic_choice.dart';
+import '../ui/pictures.dart';
 import '../ui/tokens.dart';
 
 /// One touch to speak, one to stop: easier than writing with dirty hands.
@@ -33,7 +35,6 @@ class VoiceTileState extends ConsumerState<VoiceTile> {
   Timer? _clock;
   String? _id;
   int _seconds = 0;
-  bool _refused = false;
 
   @override
   void dispose() {
@@ -47,10 +48,14 @@ class VoiceTileState extends ConsumerState<VoiceTile> {
     if (!mounted) return;
     setState(() {
       _id = id;
-      _refused = id == null;
       _seconds = 0;
     });
-    if (id == null) return;
+    if (id == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(L10n.of(context).voiceRefused)));
+      return;
+    }
     final longest = ref.read(settingProvider).voiceSeconds;
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
       setState(() => _seconds++);
@@ -71,49 +76,30 @@ class VoiceTileState extends ConsumerState<VoiceTile> {
   Widget build(BuildContext context) {
     final words = L10n.of(context);
     final recording = _id != null;
-    return HyCard(
-      lineColor: recording ? Hy.bad : Hy.line,
+    final tile = PicTile(
+      pic: recording ? Pic.stop : Pic.mic,
+      picColor: widget.recorded && !recording ? Hy.ok : Hy.bad,
+      label: recording
+          ? words.voiceStop(_seconds)
+          : widget.recorded
+          ? words.voiceAdded
+          : words.voiceAdd,
+      chosen: recording || widget.recorded,
+      tone: recording ? Hy.bad : Hy.ok,
+      soft: recording ? Hy.badSoft : Hy.okSoft,
       onTap: recording
           ? stop
           : widget.recorded
           ? null
           : _start,
-      child: Row(
-        spacing: Hy.s3,
-        children: [
-          Icon(
-            recording
-                ? Icons.stop_circle
-                : widget.recorded
-                ? Icons.check_circle
-                : Icons.mic_none,
-            size: Hy.icon,
-            color: recording
-                ? Hy.bad
-                : widget.recorded
-                ? Hy.ok
-                : Hy.ink,
-          ),
-          Expanded(
-            child: Text(
-              recording
-                  ? words.voiceStop(_seconds)
-                  : widget.recorded
-                  ? words.voiceAdded
-                  : _refused
-                  ? words.voiceRefused
-                  : words.voiceAdd,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          if (widget.recorded && !recording)
-            IconButton(
-              onPressed: widget.onRemove,
-              tooltip: words.voiceRemove,
-              icon: const Icon(Icons.delete_outline, color: Hy.ink2),
-            ),
-        ],
-      ),
+    );
+    if (!widget.recorded || recording) return tile;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        tile,
+        RemoveButton(label: words.voiceRemove, onPressed: widget.onRemove),
+      ],
     );
   }
 }

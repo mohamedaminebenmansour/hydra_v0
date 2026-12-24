@@ -5,15 +5,16 @@ import '../../core/entries/entry_draft.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/form/entry_form.dart';
 import '../../core/l10n/app_localizations.dart';
-import '../../core/ui/buttons.dart';
 import '../../core/ui/cards.dart';
+import '../../core/ui/pic_choice.dart';
+import '../../core/ui/pictures.dart';
 import '../../core/ui/tokens.dart';
 
 /// Livraison: the material or its paper, and what is missing.
 final deliveryAction = EntryAction(
   kind: EntryKind.delivery,
   path: '/delivery',
-  icon: Icons.local_shipping_outlined,
+  pic: Pic.delivery,
   tone: Tone.delivery,
   right: 'FIELD_CREATE',
   touches: 3,
@@ -34,8 +35,12 @@ class DeliveryFields extends ConsumerWidget {
     return Column(
       spacing: Hy.s3,
       children: [
-        ChoiceRow<bool>(
-          choices: {false: words.deliveryAll, true: words.deliveryMissing},
+        PicChoice<bool>(
+          columns: 2,
+          choices: {
+            false: PicWord.good(Pic.allthere, words.deliveryAll),
+            true: PicWord.bad(Pic.lack, words.deliveryMissing),
+          },
           value: draft.missing != null,
           onChanged: (value) =>
               change((d) => d.copyWith(missing: () => value ? '' : null)),

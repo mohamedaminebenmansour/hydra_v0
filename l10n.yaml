@@ -5,3 +5,5 @@ output-localization-file: app_localizations.dart
 output-class: L10n
 nullable-getter: false
 format: true
+# The phone speaks another language: French, not the first of the alphabet.
+preferred-supported-locales: [fr]

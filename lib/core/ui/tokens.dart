@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 abstract final class Hy {
   static const brand = Color(0xFF0369A1);
   static const brandDark = Color(0xFF024871);
+  static const brandSoft = Color(0xFFE6F1F8);
   static const onBrand = Color(0xFFFFFFFF);
   static const ink = Color(0xFF12222D);
   static const ink2 = Color(0xFF516472);
@@ -19,6 +20,10 @@ abstract final class Hy {
   static const waitSoft = Color(0xFFFDF1DD);
   static const bad = Color(0xFFC22525);
   static const badSoft = Color(0xFFFCEBEA);
+
+  // Second colour of our pictures, beside ink; on white when it is asleep.
+  static const picture2 = Color(0xFF5B9CC4);
+  static const asleep = Color(0xFFB4C0C8);
   static const camera = Color(0xFF000000);
 
   /// Said in the styles of the theme and the buttons: they do not inherit it.
@@ -44,17 +49,21 @@ abstract final class Hy {
   static const shutter = 88.0;
   static const icon = 28.0;
   static const bigIcon = 52.0;
+  static const hugeIcon = 96.0;
   static const picture = 120.0;
+  static const square = 104.0;
 }
 
 /// The colour of a button of the home page: one for each, always the same.
+/// [light] is the second colour of its picture.
 enum Tone {
-  work(Color(0xFF0C5C80)),
-  delivery(Color(0xFF17713A)),
-  problem(Color(0xFFB3261E)),
-  paper(Color(0xFF7C4A03)),
-  team(Color(0xFF3D4A9B));
+  work(Color(0xFF0C5C80), Color(0xFF9CC9E0)),
+  delivery(Color(0xFF17713A), Color(0xFFA5DBB9)),
+  problem(Color(0xFFB3261E), Color(0xFFFFFFFF)),
+  paper(Color(0xFF7C4A03), Color(0xFFF1CF9B)),
+  team(Color(0xFF3D4A9B), Color(0xFFBAC2F2));
 
-  const Tone(this.color);
+  const Tone(this.color, this.light);
   final Color color;
+  final Color light;
 }

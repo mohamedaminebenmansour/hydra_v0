@@ -7,11 +7,15 @@ import '../../core/entries/entry.dart';
 import '../../core/entries/providers.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/languages.dart';
+import '../../core/session/language.dart';
 import '../../core/session/providers.dart';
 import '../../core/sync/providers.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/cards.dart';
+import '../../core/ui/language_choice.dart';
 import '../../core/ui/pick_sheet.dart';
+import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/tokens.dart';
 
@@ -27,8 +31,11 @@ class HomePage extends ConsumerWidget {
     final site = ref.watch(siteProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(words.hello(person?.personName.split(' ').first ?? '')),
+        title: Text(
+          words.hello(words.own(person?.personName.split(' ').first ?? '')),
+        ),
         actions: [
+          LanguageButton(onChanged: ref.read(chooseLanguageProvider)),
           IconButton(
             onPressed: () => context.push('/me'),
             tooltip: words.me,
@@ -81,7 +88,7 @@ class _Tiles extends StatelessWidget {
     final words = L10n.of(context);
     Widget tile(EntryAction a, {bool wide = false}) => Expanded(
       child: BigTile(
-        icon: a.icon,
+        pic: a.pic,
         label: a.label(words),
         tone: a.tone,
         wide: wide,
@@ -121,21 +128,30 @@ class _SiteCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = L10n.of(context);
     if (sites.length == 1) {
-      return Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(site.name, style: Theme.of(context).textTheme.titleMedium),
+      return Row(
+        spacing: Hy.s3,
+        children: [
+          const Picture(Pic.site, ground: Hy.ground),
+          Expanded(
+            child: Text(
+              words.own(site.name),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ],
       );
     }
     return PickCard(
+      pic: Pic.site,
       label: words.site,
-      value: site.name,
+      value: words.own(site.name),
       hint: words.changeSite,
       onTap: () async {
         final chosen = await pickOne(
           context,
           title: words.site,
           searchLabel: words.search,
-          choices: [for (final s in sites) Choice(s, s.name)],
+          choices: [for (final s in sites) Choice(s, words.own(s.name))],
         );
         if (chosen != null) {
           await ref.read(siteProvider.notifier).choose(chosen);

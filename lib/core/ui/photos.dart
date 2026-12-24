@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'pic_choice.dart';
+import 'pictures.dart';
 import 'tokens.dart';
 
 /// A photo of the phone, decoded at the size shown (PERFORMANCE.md §4).
@@ -41,17 +43,28 @@ class PhotoThumb extends StatelessWidget {
               errorBuilder: (_, _, _) => const _Gone(),
             ),
           if (onRemove != null)
-            Align(
-              alignment: AlignmentDirectional.topEnd,
-              child: IconButton.filled(
-                onPressed: onRemove,
-                tooltip: removeLabel,
-                style: IconButton.styleFrom(backgroundColor: Hy.ink),
-                icon: const Icon(Icons.close, color: Hy.onBrand),
-              ),
-            ),
+            RemoveButton(label: removeLabel ?? '', onPressed: onRemove!),
         ],
       ),
+    ),
+  );
+}
+
+/// The cross at the corner of a photo or of the voice.
+class RemoveButton extends StatelessWidget {
+  const RemoveButton({required this.label, required this.onPressed, super.key});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.topEnd,
+    child: IconButton.filled(
+      onPressed: onPressed,
+      tooltip: label,
+      style: IconButton.styleFrom(backgroundColor: Hy.ink),
+      icon: const Icon(Icons.close, color: Hy.onBrand),
     ),
   );
 }
@@ -66,15 +79,16 @@ class _Gone extends StatelessWidget {
   );
 }
 
-/// The photos of the entry, then « + Photo ».
-class PhotoStrip extends StatelessWidget {
-  const PhotoStrip({
+/// The photos of the entry, « + Photo », then what [last] adds: the voice.
+class PhotoSquares extends StatelessWidget {
+  const PhotoSquares({
     required this.images,
     required this.photoLabel,
     required this.addLabel,
     required this.removeLabel,
     required this.onAdd,
     required this.onRemove,
+    required this.last,
     super.key,
   });
 
@@ -86,44 +100,21 @@ class PhotoStrip extends StatelessWidget {
   /// Null when the entry holds all the photos it can.
   final VoidCallback? onAdd;
   final ValueChanged<int> onRemove;
+  final Widget last;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: Hy.picture,
-    child: ListView(
-      scrollDirection: Axis.horizontal,
-      children: [
-        for (final (i, image) in images.indexed)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: Hy.s3),
-            child: PhotoThumb(
-              image: image,
-              label: photoLabel,
-              removeLabel: removeLabel,
-              onRemove: () => onRemove(i),
-            ),
-          ),
-        if (onAdd != null)
-          OutlinedButton.icon(
-            onPressed: onAdd,
-            style: OutlinedButton.styleFrom(
-              fixedSize: const Size.square(Hy.picture),
-              padding: const EdgeInsets.all(Hy.s2),
-              foregroundColor: Hy.ink,
-              side: const BorderSide(color: Hy.fieldLine),
-              textStyle: const TextStyle(
-                fontFamily: Hy.font,
-                fontSize: Hy.textSmall,
-                fontWeight: FontWeight.w700,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Hy.radius),
-              ),
-            ),
-            icon: const Icon(Icons.add_a_photo_outlined),
-            label: Text(addLabel),
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => SquareGrid(
+    children: [
+      for (final (i, image) in images.indexed)
+        PhotoThumb(
+          image: image,
+          label: photoLabel,
+          size: Hy.square,
+          removeLabel: removeLabel,
+          onRemove: () => onRemove(i),
+        ),
+      if (onAdd != null) PicTile(pic: Pic.cam, label: addLabel, onTap: onAdd),
+      last,
+    ],
   );
 }

@@ -1,20 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api/models/start_answer.dart';
 import '../../core/entries/entry_draft.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/form/entry_form.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/languages.dart';
 import '../../core/session/providers.dart';
 import '../../core/ui/cards.dart';
-import '../../core/ui/pick_sheet.dart';
+import '../../core/ui/pic_choice.dart';
+import '../../core/ui/pictures.dart';
 import '../../core/ui/tokens.dart';
 
 /// Problème: becomes a « Problème chantier » at the office, with who must act.
 final problemAction = EntryAction(
   kind: EntryKind.problem,
   path: '/problem',
-  icon: Icons.warning_amber_rounded,
+  pic: Pic.problem,
   tone: Tone.problem,
   right: 'TICKET_WRITE',
   touches: 3,
@@ -33,32 +36,36 @@ class ProblemFields extends ConsumerWidget {
     final draft = ref.watch(form).requireValue.draft;
     final change = ref.read(form.notifier).change;
     final kinds = ref.watch(startProvider).value?.problems ?? const [];
-    final kind = kinds.where((k) => k.code == draft.category).firstOrNull;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Hy.s3,
       children: [
-        PickCard(
-          label: words.problemKind,
-          value: kind?.label,
-          hint: kind == null ? words.choose : words.change,
-          onTap: () async {
-            final chosen = await pickOne(
-              context,
-              title: words.problemKind,
-              searchLabel: words.search,
-              choices: [for (final k in kinds) Choice(k.code, k.label)],
-            );
-            if (chosen != null) {
-              change((d) => d.copyWith(category: () => chosen));
-            }
-          },
-        ),
         SwitchCard(
+          pic: Pic.stop,
           label: words.blocking,
           value: draft.blocking,
           onChanged: (v) => change((d) => d.copyWith(blocking: v)),
         ),
+        Text(words.problemKind),
+        PicChoice<String?>(
+          choices: {for (final k in kinds) k.code: _said(words, k)},
+          value: draft.category,
+          onChanged: (code) => change((d) => d.copyWith(category: () => code)),
+        ),
       ],
     );
   }
+
+  /// The kinds of HYDRA in the language of the phone. A kind that this version
+  /// does not know keeps the words of the office.
+  static PicWord _said(L10n words, ProblemKind kind) => switch (kind.code) {
+    'MATERIEL_MANQUANT' => PicWord(Pic.missing, words.problemMaterial),
+    'PANNE_ENGIN' => PicWord(Pic.broken, words.problemMachine),
+    'EQUIPE_ABSENTE' => PicWord(Pic.absent, words.problemTeam),
+    'METEO' => PicWord(Pic.rain, words.problemWeather),
+    'ACCES_TERRAIN' => PicWord(Pic.access, words.problemAccess),
+    'ERREUR_PLAN' => PicWord(Pic.plan, words.problemPlan),
+    'AUTRE' => PicWord(Pic.other, words.problemOther),
+    _ => PicWord(Pic.other, words.own(kind.label)),
+  };
 }

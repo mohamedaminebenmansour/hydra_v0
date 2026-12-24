@@ -120,18 +120,20 @@ Iterable<Problem> _packageProblems(Project project) sync* {
   }
 }
 
+/// Every language says everything: a forgotten text would appear in French.
 Iterable<Problem> _languageProblems(Project project) sync* {
-  final french = project.files['lib/core/l10n/app_fr.arb'];
-  const path = 'lib/core/l10n/app_ar.arb';
-  final arabic = project.files[path];
-  if (french == null && arabic == null) return;
-  final fr = _keys(french);
-  final ar = _keys(arabic);
-  for (final key in fr.difference(ar)) {
-    yield Problem('K4', path, '« $key » has no Arabic text');
-  }
-  for (final key in ar.difference(fr)) {
-    yield Problem('K4', path, '« $key » has no French text');
+  final texts = {
+    for (final code in appLanguages) code: 'lib/core/l10n/app_$code.arb',
+  };
+  final keys = {
+    for (final MapEntry(key: code, value: path) in texts.entries)
+      code: _keys(project.files[path]),
+  };
+  final all = keys.values.expand((k) => k).toSet();
+  for (final MapEntry(key: code, value: path) in texts.entries) {
+    for (final key in all.difference(keys[code]!)) {
+      yield Problem('K4', path, '« $key » is not said in « $code »');
+    }
   }
 }
 

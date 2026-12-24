@@ -24,9 +24,10 @@ final backgroundJobProvider = Provider<BackgroundJob>(
 final reminderProvider = Provider<Reminder>((ref) => PhoneReminder());
 
 /// Given by `app/`: the words are in the language of the person.
-final reminderWordsProvider = Provider<ReminderWords Function(int waiting)>(
-  (ref) => throw UnimplementedError('given by app/start.dart'),
-);
+final reminderWordsProvider =
+    Provider<Future<ReminderWords> Function(int waiting)>(
+      (ref) => throw UnimplementedError('given by app/start.dart'),
+    );
 
 final outboxProvider = Provider<Outbox>(
   (ref) => Outbox(
@@ -122,7 +123,7 @@ class Sync extends Notifier<SyncStatus> {
     if (waiting.total == 0 || hour == null) return reminder.clear();
     await reminder.set(
       nextHour(ref.read(clockProvider)(), hour),
-      ref.read(reminderWordsProvider)(waiting.total),
+      await ref.read(reminderWordsProvider)(waiting.total),
     );
   }
 }

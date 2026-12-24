@@ -36,6 +36,16 @@ Common modules, from most to least frequent: photos, daily report, hours, tasks 
 **Our reading.** People do not refuse the phone, they use WhatsApp all day. They refuse work that serves only somebody else, that is lost, or that is used against them.
 So: less effort, a visible answer, their money, and no surveillance. Many articles « why construction apps fail » say the same, but they are written by sellers and give no figures.
 
+### People who read little, or not French
+In 2024, 17.3 % of people aged 10 and over in Tunisia cannot read, and 21.8 % of the others read Arabic only ([INS](https://www.ins.tn/sites/default/files-ftp3/files/2025-09/PROD-Education-BULLETIN-FR_0.pdf)). No figure for construction.
+| Tested | Result | Rule |
+|---|---|---|
+| The same phone task, 58 people in India who read little ([S](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ToCHI2711_Medhi.pdf)) | Finished with text 0 of 20, voice 13 of 18, pictures 20 of 20. Most read digits | A picture for each choice; numbers stay numbers |
+| Which pictures are understood ([S](https://ocw.mit.edu/courses/mas-965-nextlab-i-designing-mobile-technologies-for-the-next-billion-users-fall-2008/8ccecb3eacd514b7ea0255f5158de907_MITMAS_965F08_medhi2007.pdf)) | Simple drawings beat signs; an act without movement is read as an object | Work = a person digging |
+| Voice message, 80 people aged 60 to 74 ([S](https://pdfs.semanticscholar.org/58a9/dae7c5ce6173c4b919d0f2763ca269c4c83a.pdf)) | 36 % managed; most let go of the button too early | Touch to start, touch to stop |
+
+Small studies, mostly from India: only a test with our people confirms our pictures.
+
 ## 4. Battery, network, screen
 | Fact | Source |
 |---|---|

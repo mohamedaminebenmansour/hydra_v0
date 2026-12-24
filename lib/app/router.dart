@@ -6,6 +6,8 @@ import '../core/form/entry_action.dart';
 import '../core/form/form_page.dart';
 import '../core/l10n/app_localizations.dart';
 import '../core/session/providers.dart';
+import '../core/ui/pictures.dart';
+import '../core/ui/tokens.dart';
 import '../features/home/home_page.dart';
 import '../features/me/me_page.dart';
 import '../features/money/money_page.dart';
@@ -72,20 +74,26 @@ class _Tabs extends ConsumerWidget {
         onDestinationSelected: shell.goBranch,
         destinations: [
           NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
+            icon: _tab(Pic.home, Hy.ink2),
+            selectedIcon: _tab(Pic.home, Hy.brand),
             label: words.tabHome,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.outbox_outlined),
+            icon: _tab(Pic.sent, Hy.ink2),
+            selectedIcon: _tab(Pic.sent, Hy.brand),
             label: words.tabMine,
           ),
           if (boxes.isNotEmpty || shell.currentIndex == 2)
             NavigationDestination(
-              icon: const Icon(Icons.account_balance_wallet_outlined),
+              icon: _tab(Pic.money, Hy.ink2),
+              selectedIcon: _tab(Pic.money, Hy.brand),
               label: words.tabMoney,
             ),
         ],
       ),
     );
   }
+
+  static Widget _tab(Pic pic, Color color) =>
+      Picture(pic, size: Hy.number, color: color);
 }

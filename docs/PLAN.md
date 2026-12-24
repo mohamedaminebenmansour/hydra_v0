@@ -104,5 +104,6 @@ The limits are proposals of the plan, not figures taken from a study.
 | P-01 | Lift D123 and start steps 0 to 4? | **Yes, 24/12/2026** |
 | P-02 | Which three people and which Android phones for the test? | An Android 11 phone with 3 GB of memory is the reference |
 | P-03 | May the site manager see the daily rate of workers? | No: days only. A company setting |
-| P-04 | Are the words of the buttons those said on site? Arabic too? | French first, Arabic file ready, checked by the owner |
+| P-04 | Are the words of the buttons those said on site? | French, Arabic and English since 24/12/2026, one at a time (owner). The Arabic words wait for the owner's reading |
+| P-06 | Who records the voice of the button « listen »? | The button is not there |
 | P-05 | How will the app be installed? | Google Play internal test: up to 100 people, updates by themselves, one payment of 25 USD. Free choice: Google's limited account, 50 phones at most, updates by hand |

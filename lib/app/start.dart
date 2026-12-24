@@ -5,8 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import '../core/db/providers.dart';
 import '../core/form/entry_action.dart';
 import '../core/l10n/app_localizations.dart';
+import '../core/l10n/languages.dart';
 import '../core/session/language.dart';
 import '../core/session/providers.dart';
 import '../core/session/token_store.dart';
@@ -22,8 +24,8 @@ List<Override> appOverrides(SignedIn? person) => [
   firstPersonProvider.overrideWithValue(person),
   actionsProvider.overrideWithValue(entryActions),
   reminderWordsProvider.overrideWith(
-    (ref) => (waiting) {
-      final words = _words(ref.read(languageProvider).value);
+    (ref) => (waiting) async {
+      final words = _words(await chosenLanguage(ref.read(databaseProvider)));
       return ReminderWords(
         title: words.appName,
         body: words.reminderBody(waiting),

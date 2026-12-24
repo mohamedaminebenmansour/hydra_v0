@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../entries/entry_draft.dart';
 import '../l10n/app_localizations.dart';
+import '../ui/pictures.dart';
 import '../ui/tokens.dart';
 
 /// One button of the home page that records a fact (docs/ADD-AN-ACTION.md).
@@ -11,7 +12,7 @@ class EntryAction {
   const EntryAction({
     required this.kind,
     required this.path,
-    required this.icon,
+    required this.pic,
     required this.tone,
     required this.right,
     required this.touches,
@@ -28,7 +29,7 @@ class EntryAction {
   /// Names the form and its draft.
   final EntryKind kind;
   final String path;
-  final IconData icon;
+  final Pic pic;
   final Tone tone;
 
   /// The right of HYDRA. Hiding a button protects nothing: the server refuses.

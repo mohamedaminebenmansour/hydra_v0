@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../db/app_database.dart';
 import '../db/providers.dart';
 
-const languages = {'fr': 'Français', 'ar': 'العربية'};
-
 /// The language chosen on this phone. Null: the one of the phone.
 final languageProvider = StreamProvider<String?>((ref) {
   final db = ref.watch(databaseProvider);
@@ -12,6 +10,11 @@ final languageProvider = StreamProvider<String?>((ref) {
       .watchSingleOrNull()
       .map((row) => row?.body);
 });
+
+/// The same, read once: the background job has no screen that watches it.
+Future<String?> chosenLanguage(AppDatabase db) async => (await (db.select(
+  db.keptRows,
+)..where((k) => k.key.equals('language'))).getSingleOrNull())?.body;
 
 Future<void> chooseLanguage(AppDatabase db, String code) => db
     .into(db.keptRows)

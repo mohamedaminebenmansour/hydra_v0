@@ -11,9 +11,9 @@
 |---|---|---|
 | A field of an entry | `contract/examples/`, `EntryDraft` (what older phones wrote must still be read), `terrain-mobile.md` on the server, `SiteEntryService.NewEntry`, the office screen that shows it, its Excel | ● |
 | A kind of entry | `ADD-AN-ACTION.md`; on the server: list of kinds, what « Accepter » does, rights, history, the page « Saisies de terrain » | ● |
-| A status or its word | State machine and its test, `StatusChip`, both languages, the server list of changes, the words of the office | ● |
+| A status or its word | State machine and its test, `StatusChip`, `StepsTrack`, the three languages, the server list of changes, the words of the office | ● |
 | A right | Which button is shown, **and** the refusal of the server. Hiding a button protects nothing | ● |
-| A limit (files, size, seconds) | App setting, server limit, message in both languages | ● |
+| A limit (files, size, seconds) | App setting, server limit, message in the three languages | ● |
 | Sign-in, length, revocation | Outbox of another person, entries kept after the end, page of the users in HYDRA | |
 | An article is stopped or renamed on the server | Last article used, drafts, list on the phone. An entry already recorded keeps its article | |
 
@@ -24,11 +24,15 @@
 | Saving an entry | All actions, « Corriger », drafts, the airplane story | ● |
 | The shared form (`core/form`) | Every action, « Corriger », touch test | ● |
 | Camera, voice or position | Every action, permission texts for Android and iPhone, `PERFORMANCE.md` | |
-| A shared piece of `core/ui` | Every screen that uses it, large text, Arabic | |
-| The text of a button | Both languages, recorded name, help page, touch test | ● |
+| A shared piece of `core/ui` | Every screen that uses it, large text, the three languages | |
+| The text of a button | The three languages, recorded name, help page, touch test | ● |
 | The home page | Budget of five buttons, rights, both faces | |
 | A setting of the company | Default in the app, server setting, screen « Entreprise », what an old app does | |
 | A package | Its adapter only. If a feature changes too, the adapter was wrong | |
+
+| A picture (`assets/pictures`) | `Pic`, the same drawing on the website | ● |
+| A kind of problem on the server | `problem_action.dart`: its picture and its words in three languages; until then the words of the office and the picture « autre » | |
+| A language | `languages.dart`, its `.arb`, `appLanguages` of the guards, `DESIGN.md` §5 | ● |
 
 ## 3. The chain of one fact
 ```

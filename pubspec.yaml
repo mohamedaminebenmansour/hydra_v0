@@ -22,6 +22,7 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
+  flutter_svg: ^2.6.0
   geolocator: ^14.0.1
   go_router: ^18.2.1
   http: ^1.7.0
@@ -45,3 +46,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/pictures/

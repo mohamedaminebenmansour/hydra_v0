@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'pictures.dart';
 import 'tokens.dart';
 
 enum StatusTone {
@@ -119,9 +120,10 @@ class NoticeBar extends StatelessWidget {
 
 /// Nothing to show: say why, never an empty page (rule 7 of DESIGN.md).
 class EmptyState extends StatelessWidget {
-  const EmptyState({required this.icon, required this.text, super.key});
+  const EmptyState({required this.text, this.icon, this.pic, super.key});
 
-  final IconData icon;
+  final IconData? icon;
+  final Pic? pic;
   final String text;
 
   @override
@@ -132,7 +134,8 @@ class EmptyState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: Hy.s3,
         children: [
-          Icon(icon, size: Hy.bigIcon, color: Hy.fieldLine),
+          if (pic case final pic?) Picture(pic, size: Hy.hugeIcon),
+          if (icon != null) Icon(icon, size: Hy.bigIcon, color: Hy.fieldLine),
           Text(text, textAlign: TextAlign.center),
         ],
       ),

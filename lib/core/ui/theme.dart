@@ -57,6 +57,8 @@ ThemeData hydraTheme() {
     appBarTheme: const AppBarTheme(
       backgroundColor: Hy.ground,
       foregroundColor: Hy.ink,
+      // The same ground when the page scrolls: a grey bar looks switched off.
+      scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
         fontFamily: Hy.font,
         fontSize: Hy.title,
