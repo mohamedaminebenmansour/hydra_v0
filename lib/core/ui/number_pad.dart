@@ -1,6 +1,6 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'number_keys.dart';
 import 'tokens.dart';
 
 /// One number, large, with its own keys under it: the keyboard of the phone is
@@ -64,7 +64,6 @@ class _NumberPadState extends State<NumberPad> {
 
   void _set(String typed) {
     _before = false;
-    HapticFeedback.selectionClick();
     setState(() => _typed = typed);
     widget.onChanged(num.tryParse(typed));
   }
@@ -74,10 +73,12 @@ class _NumberPadState extends State<NumberPad> {
     spacing: Hy.s2,
     children: [
       _shown(context),
-      // A telephone counts from left to right in Arabic too.
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: Column(spacing: Hy.s2, children: _keys()),
+      NumberKeys(
+        comma: widget.comma,
+        eraseLabel: widget.eraseLabel,
+        onKey: _press,
+        onErase: _erase,
+        onClear: () => _set(''),
       ),
     ],
   );
@@ -141,45 +142,4 @@ class _NumberPadState extends State<NumberPad> {
         ),
     ],
   );
-
-  List<Widget> _keys() => [
-    for (final line in const ['123', '456', '789', '.0<'])
-      Row(
-        spacing: Hy.s2,
-        children: [
-          for (final key in line.split('')) Expanded(child: _key(key)),
-        ],
-      ),
-  ];
-
-  Widget _key(String key) {
-    final erase = key == '<';
-    return OutlinedButton(
-      key: Key('key-$key'),
-      onPressed: erase ? _erase : () => _press(key),
-      onLongPress: erase ? () => _set('') : null,
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(Hy.touch),
-        padding: EdgeInsets.zero,
-        backgroundColor: Hy.surface,
-        foregroundColor: Hy.ink,
-        side: const BorderSide(color: Hy.fieldLine),
-        textStyle: const TextStyle(
-          fontFamily: Hy.font,
-          fontSize: Hy.number,
-          fontWeight: FontWeight.w700,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Hy.radius),
-        ),
-      ),
-      child: erase
-          ? Icon(
-              Icons.backspace,
-              size: Hy.icon,
-              semanticLabel: widget.eraseLabel,
-            )
-          : Text(key == '.' ? widget.comma : key),
-    );
-  }
 }

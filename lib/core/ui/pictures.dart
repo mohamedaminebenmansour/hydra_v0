@@ -39,6 +39,8 @@ enum Pic {
   other,
   listen,
   count,
+  scan,
+  digits,
   // Trades and works: the server chooses one by its name (SV12).
   mason,
   pipeman,

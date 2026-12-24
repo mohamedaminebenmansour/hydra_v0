@@ -3,34 +3,50 @@ import 'package:flutter/widgets.dart';
 
 import 'ports.dart';
 
+/// The camera behind the phone, without sound. Asks the permission when needed.
+Future<(CameraAnswer, CameraController?)> openBackCamera(
+  ResolutionPreset size,
+  ImageFormatGroup format,
+) async {
+  CameraController? controller;
+  try {
+    final cameras = await availableCameras();
+    if (cameras.isEmpty) return (CameraAnswer.missing, null);
+    final back = cameras.firstWhere(
+      (c) => c.lensDirection == CameraLensDirection.back,
+      orElse: () => cameras.first,
+    );
+    controller = CameraController(
+      back,
+      size,
+      enableAudio: false,
+      imageFormatGroup: format,
+    );
+    await controller.initialize();
+    return (CameraAnswer.ready, controller);
+  } on CameraException catch (e) {
+    await controller?.dispose();
+    return (
+      e.code.contains('AccessDenied')
+          ? CameraAnswer.refused
+          : CameraAnswer.missing,
+      null,
+    );
+  }
+}
+
 class PhoneCamera implements CameraPort {
   CameraController? _controller;
 
   @override
   Future<CameraAnswer> open() async {
-    try {
-      final cameras = await availableCameras();
-      if (cameras.isEmpty) return CameraAnswer.missing;
-      final back = cameras.firstWhere(
-        (c) => c.lensDirection == CameraLensDirection.back,
-        orElse: () => cameras.first,
-      );
-      await close();
-      final controller = CameraController(
-        back,
-        ResolutionPreset.veryHigh,
-        enableAudio: false,
-        imageFormatGroup: ImageFormatGroup.jpeg,
-      );
-      _controller = controller;
-      await controller.initialize();
-      return CameraAnswer.ready;
-    } on CameraException catch (e) {
-      await close();
-      return e.code.contains('AccessDenied')
-          ? CameraAnswer.refused
-          : CameraAnswer.missing;
-    }
+    await close();
+    final (answer, controller) = await openBackCamera(
+      ResolutionPreset.veryHigh,
+      ImageFormatGroup.jpeg,
+    );
+    _controller = controller;
+    return answer;
   }
 
   @override

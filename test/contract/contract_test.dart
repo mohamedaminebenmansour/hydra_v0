@@ -48,6 +48,21 @@ void main() {
     expect(answer.token, json('sign-in-response')['token']);
   });
 
+  test('sign-in with the code of the office', () async {
+    late http.Request sent;
+    final expected = json('sign-in-code-request');
+    await api((r) async {
+      sent = r;
+      return ok('sign-in-response');
+    }).signInWithCode(
+      officeCode: expected['phoneCode'] as String,
+      code: expected['code'] as String?,
+      phoneName: expected['phoneName'] as String,
+    );
+    expect(jsonDecode(sent.body), expected);
+    expect(sent.url.path, '/api/mobile/sign-in');
+  });
+
   test('sign-in in two steps', () {
     expect(
       api(

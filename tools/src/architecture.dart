@@ -55,6 +55,7 @@ const coreFolders = <String, ({Set<String> folders, Set<String> packages})>{
       'permission_handler',
       'just_audio',
       'record',
+      'zxing2',
     },
   ),
   'entries': (

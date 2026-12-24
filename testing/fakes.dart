@@ -55,6 +55,26 @@ class FakeServer implements HydraApi {
     String? code,
   }) async {
     if (signInError case final e?) throw e;
+    return _enter(code);
+  }
+
+  /// The good code of the office.
+  String officeCode = '48271935';
+
+  @override
+  Future<SignInAnswer> signInWithCode({
+    required String officeCode,
+    required String phoneName,
+    String? code,
+  }) async {
+    if (signInError case final e?) throw e;
+    if (officeCode.replaceFirst('HYDRA-', '') != this.officeCode) {
+      throw const HydraRefusal(401, 'WRONG_PHONE_CODE', 'Ce code…');
+    }
+    return _enter(code);
+  }
+
+  SignInAnswer _enter(String? code) {
     if (needsCode && code == null) throw const CodeNeeded();
     return const SignInAnswer(
       token: 'token',
@@ -162,6 +182,25 @@ class FakeCamera implements CameraPort {
 
   @override
   Future<void> close() async => isOpen = false;
+}
+
+class FakeScanner implements ScannerPort {
+  CameraAnswer answer = CameraAnswer.ready;
+
+  /// The camera sees this text. Null: the camera is closed.
+  ValueChanged<String>? see;
+
+  @override
+  Future<CameraAnswer> open(ValueChanged<String> onFound) async {
+    see = onFound;
+    return answer;
+  }
+
+  @override
+  Widget preview() => const SizedBox(height: 480);
+
+  @override
+  Future<void> close() async => see = null;
 }
 
 class FakeVoice implements VoicePort {

@@ -112,6 +112,8 @@ void main() {
   ) async {
     final phone = FakePhone(person: null);
     await openApp(tester, phone: phone);
+    await tester.tap(find.text(words.withPassword));
+    await settle(tester);
     Finder button() => find.widgetWithText(FilledButton, words.signIn);
     await tester.enterText(find.byKey(const Key('email')), 'chef@exemple.tn');
     await tester.enterText(find.byKey(const Key('password')), 'secret');

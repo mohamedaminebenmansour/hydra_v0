@@ -25,15 +25,24 @@ class HttpHydraApi implements HydraApi {
     required String password,
     required String phoneName,
     String? code,
-  }) async {
+  }) => _signIn({
+    'email': email,
+    'password': password,
+    'code': code,
+    'phoneName': phoneName,
+  });
+
+  @override
+  Future<SignInAnswer> signInWithCode({
+    required String officeCode,
+    required String phoneName,
+    String? code,
+  }) =>
+      _signIn({'phoneCode': officeCode, 'code': code, 'phoneName': phoneName});
+
+  Future<SignInAnswer> _signIn(Map<String, String?> who) async {
     final answer = await _send(
-      _request('POST', '/api/mobile/sign-in')
-        ..body = jsonEncode({
-          'email': email,
-          'password': password,
-          'code': code,
-          'phoneName': phoneName,
-        }),
+      _request('POST', '/api/mobile/sign-in')..body = jsonEncode(who),
     );
     if (answer.statusCode == HttpStatus.accepted) throw const CodeNeeded();
     return SignInAnswer.fromJson(_json(answer));
