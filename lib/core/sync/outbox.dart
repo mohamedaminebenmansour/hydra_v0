@@ -7,7 +7,10 @@ import '../api/models/entry_answers.dart';
 import '../capture/captured.dart';
 import '../db/app_database.dart';
 import '../entries/entry_draft.dart';
+import '../entries/entry_repository.dart';
 import '../entries/entry_state.dart';
+import '../entries/office_answer.dart';
+import 'cleaning.dart';
 import 'backoff.dart';
 
 /// What waits to leave, and what the server answered: only the database.
@@ -159,12 +162,11 @@ class Outbox {
       _db.entryRows,
     )..where((e) => e.id.equals(item.id))).getSingleOrNull();
     if (row != null && row.ownerId != ownerId) return;
-    final body = row == null
-        ? item.json
-        : {
-            ...jsonDecode(row.body) as Map<String, dynamic>,
-            'article': item.json['article'],
-          };
+    final body = {
+      ...row == null ? item.json : jsonDecode(row.body) as Map<String, dynamic>,
+      'article': item.json['article'],
+      'answer': OfficeAnswer.of(item.json),
+    };
     await _db
         .into(_db.entryRows)
         .insertOnConflictUpdate(
@@ -187,6 +189,24 @@ class Outbox {
     for (final id in item.files) {
       await _fileAtServer(id, item.id);
     }
+  }
+
+  /// The refusals of the last days that have a voice, to hear without internet.
+  Future<List<String>> spokenRefusals() async {
+    final rows =
+        await (_db.select(_db.entryRows)..where(
+              (e) =>
+                  e.ownerId.equals(ownerId) &
+                  e.state.equals(EntryState.refused.name) &
+                  e.decidedAt.isBiggerThanValue(
+                    _now().subtract(const Duration(days: Cleaning.photoDays)),
+                  ),
+            ))
+            .get();
+    return [
+      for (final row in rows)
+        if (EntryRepository.toEntry(row, const []).answer.hasVoice) row.id,
+    ];
   }
 
   Future<void> _fileAtServer(String id, String entryId) => _db

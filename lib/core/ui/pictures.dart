@@ -36,12 +36,32 @@ enum Pic {
   rain,
   access,
   plan,
-  other;
+  other,
+  listen,
+  count,
+  // Trades and works: the server chooses one by its name (SV12).
+  mason,
+  pipeman,
+  digger,
+  driver,
+  concrete,
+  layPipe,
+  dig,
+  backfill,
+  manhole,
+  valve,
+  pump,
+  test;
 
   const Pic({this.followsReading = false});
 
   /// Turned over in Arabic: it shows a direction.
   final bool followsReading;
+
+  /// The picture that the server names. One that this version does not know
+  /// becomes [otherwise].
+  static Pic named(String? name, {required Pic otherwise}) =>
+      values.asNameMap()[name] ?? otherwise;
 }
 
 /// A drawing in two colours. The word is always beside it, so a person who

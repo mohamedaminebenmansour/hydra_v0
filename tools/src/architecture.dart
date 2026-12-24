@@ -53,6 +53,7 @@ const coreFolders = <String, ({Set<String> folders, Set<String> packages})>{
       'path',
       'path_provider',
       'permission_handler',
+      'just_audio',
       'record',
     },
   ),

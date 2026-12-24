@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../capture/captured.dart';
 import 'entry_draft.dart';
 import 'entry_state.dart';
+import 'office_answer.dart';
 
 /// An entry as the screens show it.
 @immutable
@@ -17,6 +18,7 @@ class Entry {
     this.result,
     this.decidedBy,
     this.decidedAt,
+    this.answer = const OfficeAnswer(),
   });
 
   /// What was said when it was recorded.
@@ -31,6 +33,7 @@ class Entry {
   final String? result;
   final String? decidedBy;
   final DateTime? decidedAt;
+  final OfficeAnswer answer;
 
   int get filesWaiting =>
       media.where((m) => m.state == MediaState.waiting).length;

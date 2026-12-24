@@ -47,6 +47,7 @@ class FakePhone {
         hydraApiProvider.overrideWithValue(server),
         cameraProvider.overrideWithValue(camera),
         voiceProvider.overrideWithValue(voice),
+        speakerProvider.overrideWithValue(speaker),
         locationProvider.overrideWithValue(location),
         fileStoreProvider.overrideWithValue(files),
         clockProvider.overrideWithValue(clock.now),
@@ -65,6 +66,7 @@ class FakePhone {
   final server = FakeServer();
   final camera = FakeCamera();
   final voice = FakeVoice();
+  final speaker = FakeSpeaker();
   final location = FakeLocation();
   final files = FakeFiles();
   final clock = FakeClock();

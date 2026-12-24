@@ -206,8 +206,8 @@ class EntryDraft {
     return lines.isEmpty ? null : lines.join('\n');
   }
 
-  /// What [toJson] adds and the server never sees.
-  static const ownKeys = {'media', 'own'};
+  /// What the phone adds and the server never sees.
+  static const ownKeys = {'media', 'own', 'answer'};
 
   /// On the phone: the same, with the files and the words as they were typed.
   Map<String, dynamic> toJson() => {

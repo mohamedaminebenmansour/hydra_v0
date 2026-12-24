@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../capture/ports.dart';
 import '../db/app_database.dart';
 import '../entries/entry_state.dart';
+import '../entries/office_answer.dart';
 
 /// Gives the space back (SYNC.md §8). What is not sent is never deleted.
 class Cleaning {
@@ -67,9 +68,14 @@ class Cleaning {
   Future<void> _lostFiles() async {
     final drafts = await _db.select(_db.draftRows).map((d) => d.body).get();
     final used = {...await _db.select(_db.mediaRows).map((m) => m.path).get()};
-    final yesterday = _now().subtract(const Duration(days: 1));
+    final now = _now();
+    final yesterday = now.subtract(const Duration(days: 1));
+    final oldVoices = {
+      ...await _files.olderThan(now.subtract(const Duration(days: photoDays))),
+    };
     for (final path in await _files.olderThan(yesterday)) {
       final id = path.split('/').last.split('.').first;
+      if (OfficeAnswer.isAnswer(path) && !oldVoices.contains(path)) continue;
       if (used.contains(path) || drafts.any((d) => d.contains(id))) continue;
       await _files.delete(path);
     }

@@ -11,6 +11,7 @@ class StartAnswer {
     required this.problems,
     required this.setting,
     this.trades = const [],
+    this.tradeLooks = const {},
   });
 
   factory StartAnswer.fromJson(Map<String, dynamic> json) => StartAnswer(
@@ -22,6 +23,10 @@ class StartAnswer {
         Site.fromJson(s as Map<String, dynamic>),
     ],
     trades: [...(json['trades'] as List? ?? const []).cast<String>()],
+    tradeLooks: {
+      for (final t in json['tradeLooks'] as List? ?? const [])
+        (t as Map<String, dynamic>)['name'] as String: TradeLook.fromJson(t),
+    },
     problems: [
       for (final p in json['problems'] as List)
         ProblemKind(
@@ -39,10 +44,31 @@ class StartAnswer {
 
   /// The trades of the company, for « Équipe ».
   final List<String> trades;
+
+  /// How to show a trade, by its French name. Empty with an older server.
+  final Map<String, TradeLook> tradeLooks;
   final List<ProblemKind> problems;
   final CompanySetting setting;
 
   Site? site(String? id) => sites.where((s) => s.id == id).firstOrNull;
+}
+
+/// A trade for people who do not read, or do not read French.
+@immutable
+class TradeLook {
+  const TradeLook({this.picture, this.arabic, this.english});
+
+  factory TradeLook.fromJson(Map<String, dynamic> json) => TradeLook(
+    picture: json['picture'] as String?,
+    arabic: json['ar'] as String?,
+    english: json['en'] as String?,
+  );
+
+  final String? picture;
+
+  /// Null when neither HYDRA nor the company has a word.
+  final String? arabic;
+  final String? english;
 }
 
 @immutable
@@ -111,6 +137,7 @@ class Article {
     required this.label,
     required this.lot,
     this.unit,
+    this.picture,
   });
 
   factory Article.fromJson(Map<String, dynamic> json) => Article(
@@ -118,12 +145,16 @@ class Article {
     label: json['label'] as String,
     lot: json['lot'] as String? ?? '',
     unit: json['unit'] as String?,
+    picture: json['picture'] as String?,
   );
 
   final String id;
   final String label;
   final String lot;
   final String? unit;
+
+  /// The picture of this work, chosen by the server.
+  final String? picture;
 }
 
 @immutable

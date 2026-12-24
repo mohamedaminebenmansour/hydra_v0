@@ -73,7 +73,8 @@ No other pattern without a reason in the pull request. No base classes « for la
 | Database | `drift` | Transactions, migrations, streams, active | Isar: the original stopped in 2023, the community copy only gets corrections |
 | Navigation | `go_router` | Advised by Flutter | |
 | Camera | `camera` (flutter.dev) | Opens at once, no second confirmation, app is not closed behind it | `image_picker`: opens another app; Android may then close ours |
-| Voice | `record` | AAC in the size we need. No player yet: the office listens | |
+| Voice | `record` | AAC in the size we need | |
+| Voice of the office | `just_audio` | Plays AAC and Opus, what browsers record. The phone never speaks by itself (D160) | |
 | Position | `geolocator` | Already used | |
 | Background | `workmanager` | Uses Android's own scheduler | A permanent service |
 | Weight and proof of a photo | `flutter_image_compress`, `crypto` | The phone's own code, outside the drawing thread; SHA-256 | |

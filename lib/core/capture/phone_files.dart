@@ -72,6 +72,13 @@ class PhoneFiles implements FileStore {
   }
 
   @override
+  Future<void> write(String path, List<int> bytes) =>
+      File(path).writeAsBytes(bytes, flush: true);
+
+  @override
+  Future<bool> has(String path) => File(path).exists();
+
+  @override
   Future<List<String>> olderThan(DateTime limit) async => [
     await for (final f in (await _open()).list())
       if ((await f.stat()).modified.isBefore(limit)) f.path,

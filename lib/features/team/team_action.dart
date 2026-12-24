@@ -6,6 +6,7 @@ import '../../core/entries/entry_draft.dart';
 import '../../core/entries/team_line.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/form/entry_form.dart';
+import '../../core/form/looks.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/dates.dart';
 import '../../core/l10n/languages.dart';
@@ -66,8 +67,8 @@ class TeamFields extends ConsumerWidget {
           ),
         for (final row in rows)
           StepCard(
-            pic: Pic.labour,
-            label: words.own(row.trade),
+            pic: tradePic(start, row.trade),
+            label: words.tradeName(start, row.trade),
             detail: _company(row, last, words),
             value: words.number(row.count),
             lessLabel: words.less,
@@ -153,7 +154,7 @@ class TeamFields extends ConsumerWidget {
     choices: [
       for (final t in start?.trades ?? const <String>[])
         if (!rows.any((r) => r.trade == t && r.contractId == null))
-          Choice(t, words.own(t)),
+          Choice(t, words.tradeName(start, t), null, tradePic(start, t)),
     ],
   );
 }

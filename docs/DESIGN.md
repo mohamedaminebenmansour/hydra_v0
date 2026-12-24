@@ -50,6 +50,8 @@ Left to do: a button « listen » that plays the words of the page, recorded by 
 ## 5. Three languages, two directions
 - **Never write « left » or « right »**: `start` and `end`, `EdgeInsetsDirectional`, `AlignmentDirectional`. The page turns over by itself in Arabic.
 - **Does not turn over**: number keys, numbers, e-mail, password. **Turns over**: the road of an entry, arrows, the paper plane (`Pic.followsReading`).
+- **Trades and articles**: the server gives the picture, and the trade in Arabic and English; the phone gives the kind of work in its language, with the exact French name under it (`looks.dart`). The French name is what is sent.
+- **A refusal** is a picture, words in the language of the person, and the voice of the office when there is one (`RefusalCard`).
 - **Words of the company** (site, article, supplier, trade, note) are shown with `words.own(…)`: without it « 1.1 — Tuyau » reads « Tuyau — 1.1 » on an Arabic page.
 - **Numbers** with `words.number(…)` and `words.money(…)`: digits 0 to 9 everywhere, comma by language.
 - The office writes its states in French: shown as they are in French, by our own words in the two others.
@@ -66,7 +68,7 @@ Left to do: a button « listen » that plays the words of the page, recorded by 
 | `NumberPad` (in a form: `NumberField`) | A number with our own large keys |
 | `StepCard` | One more, one less |
 | `SwitchCard` | A yes that is a warning |
-| `PickCard` with `pickOne` | Last used, then « changer » |
+| `PickCard` with `pickOne` | Last used, then « changer ». A picture on each line when the server gives one |
 | `StepsTrack` | Phone, office, answer |
 | `StatusChip`, `NoticeBar`, `EmptyState` | State, message, nothing to show |
 | `LanguageButton`, `LanguageChoice` | The switch |

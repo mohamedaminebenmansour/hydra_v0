@@ -87,6 +87,13 @@ class HttpHydraApi implements HydraApi {
     await _send(request, _fileTime);
   }
 
+  @override
+  Future<List<int>> officeVoice(String token, String entryId) async =>
+      (await _send(
+        _request('GET', '/api/mobile/answers/$entryId/voice', token: token),
+        _fileTime,
+      )).bodyBytes;
+
   http.Request _request(
     String method,
     String path, {
