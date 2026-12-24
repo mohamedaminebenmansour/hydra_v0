@@ -7,6 +7,7 @@ import '../db/app_database.dart';
 import '../entries/entry_draft.dart';
 import '../session/kept_answers.dart';
 import 'network_port.dart';
+import 'office_voices.dart';
 import 'outbox.dart';
 
 enum SyncResult { done, offline, mustSignIn }
@@ -18,6 +19,7 @@ class SyncEngine {
     required this.api,
     required this.outbox,
     required this.kept,
+    required this.voices,
     required this.network,
     required this.token,
     required this.now,
@@ -27,6 +29,7 @@ class SyncEngine {
   final HydraApi api;
   final Outbox outbox;
   final KeptAnswers kept;
+  final OfficeVoices voices;
   final NetworkPort network;
   final String token;
   final DateTime Function() now;
@@ -48,6 +51,7 @@ class SyncEngine {
         await outbox.applyMine(body);
       }
       await _readMoney();
+      await voices.bring(await outbox.spokenRefusals());
       return SyncResult.done;
     } on HydraUnreachable {
       return SyncResult.offline;

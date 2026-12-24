@@ -24,6 +24,9 @@ abstract interface class HydraApi {
   });
 
   Future<void> sendFile(String token, OutgoingFile file);
+
+  /// What the office said with its voice when it refused this entry.
+  Future<List<int>> officeVoice(String token, String entryId);
 }
 
 enum HydraPage {

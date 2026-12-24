@@ -108,6 +108,26 @@ class FakeServer implements HydraApi {
     files[file.id] = file;
     _leave();
   }
+
+  /// The voices of the office, by entry.
+  final voices = <String, List<int>>{};
+
+  @override
+  Future<List<int>> officeVoice(String token, String entryId) async {
+    _arrive(token);
+    return voices[entryId] ??
+        (throw const HydraRefusal(404, 'VOICE_NOT_FOUND', null));
+  }
+}
+
+class FakeSpeaker implements SpeakerPort {
+  final played = <String>[];
+
+  @override
+  Future<void> play(String path) async => played.add(path);
+
+  @override
+  Future<void> stop() async {}
 }
 
 class FakeNetwork implements NetworkPort {
@@ -177,6 +197,9 @@ class FakeLocation implements LocationPort {
 class FakeFiles implements FileStore {
   final kept = <String>{};
 
+  /// What [olderThan] does not give: written today.
+  final fresh = <String>{};
+
   CapturedFile _keep(String id, MediaKind kind, String path) {
     kept.add(path);
     return CapturedFile(id: id, kind: kind, path: path, sha256: 'sha-$id');
@@ -201,7 +224,18 @@ class FakeFiles implements FileStore {
   Future<void> delete(String path) async => kept.remove(path);
 
   @override
-  Future<List<String>> olderThan(DateTime limit) async => [...kept];
+  Future<void> write(String path, List<int> bytes) async {
+    kept.add(path);
+    fresh.add(path);
+  }
+
+  @override
+  Future<bool> has(String path) async => kept.contains(path);
+
+  @override
+  Future<List<String>> olderThan(DateTime limit) async => [
+    ...kept.difference(fresh),
+  ];
 }
 
 class FakeTokenStore implements TokenStore {

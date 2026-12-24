@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../api/hydra_api.dart';
 import '../api/providers.dart';
 import '../capture/providers.dart';
 import '../db/providers.dart';
@@ -13,6 +14,7 @@ import '../session/providers.dart';
 import 'background_job.dart';
 import 'cleaning.dart';
 import 'network_port.dart';
+import 'office_voices.dart';
 import 'outbox.dart';
 import 'reminder.dart';
 import 'sync_engine.dart';
@@ -83,6 +85,7 @@ class Sync extends Notifier<SyncStatus> {
         api: ref.read(hydraApiProvider),
         outbox: ref.read(outboxProvider),
         kept: kept,
+        voices: _voices(person.token),
         network: ref.read(networkProvider),
         token: person.token,
         now: ref.read(clockProvider),
@@ -103,6 +106,26 @@ class Sync extends Notifier<SyncStatus> {
     state = SyncStatus(offline: result == SyncResult.offline);
     await remind();
     return result;
+  }
+
+  OfficeVoices _voices(String token) => OfficeVoices(
+    ref.read(hydraApiProvider),
+    ref.read(fileStoreProvider),
+    token,
+  );
+
+  /// The file to play, or null when it is not here and the server does not
+  /// answer.
+  Future<String?> officeVoice(String entryId) async {
+    final person = ref.read(sessionProvider);
+    if (person == null) return null;
+    try {
+      return await _voices(person.token).path(entryId);
+    } on HydraUnreachable {
+      return null;
+    } on HydraRefusal {
+      return null;
+    }
   }
 
   Future<void> _clean() => Cleaning(

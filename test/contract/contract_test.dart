@@ -9,6 +9,8 @@ import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/money_answer.dart';
 import 'package:hydra_v0/core/api/models/start_answer.dart';
 import 'package:hydra_v0/core/entries/entry_draft.dart';
+import 'package:hydra_v0/core/form/looks.dart';
+import 'package:hydra_v0/core/ui/pictures.dart';
 
 import '../../testing/phone.dart';
 
@@ -68,16 +70,22 @@ void main() {
     expect(start.problems.single.label, "Panne d'engin");
     expect(start.setting.reminderHour, 18);
     expect(start.trades, ['Maçon', 'Manœuvre']);
+    expect(start.tradeLooks['Maçon']!.english, 'Mason');
+    expect(tradePic(start, 'Maçon'), Pic.mason);
+    expect(workPic(start.sites.single.articles.single), Pic.layPipe);
     expect(start.sites.single.team.single.count, 4);
   });
 
   test('a server from before « Équipe » is still read', () {
-    final old = json('start-response')..remove('trades');
+    final old = json('start-response')
+      ..remove('trades')
+      ..remove('tradeLooks');
     for (final site in old['sites'] as List) {
       (site as Map<String, dynamic>).remove('team');
     }
     final start = StartAnswer.fromJson(old);
     expect(start.trades, isEmpty);
+    expect(tradePic(start, 'Maçon'), Pic.labour);
     expect(start.sites.single.team, isEmpty);
   });
 
@@ -86,6 +94,20 @@ void main() {
     expect((box.id, box.left, box.toReceive), (boxId, 420.5, 300));
     expect(box.lines.single.amount, -45.5);
     expect(HydraPage.money.path, '/api/mobile/money');
+  });
+
+  test('a picture that this version does not know is the general one', () {
+    expect(Pic.named('unicorn', otherwise: Pic.work), Pic.work);
+  });
+
+  test('the voice of the office', () async {
+    late http.Request sent;
+    final sound = await api((r) async {
+      sent = r;
+      return http.Response.bytes([1, 2, 3], 200);
+    }).officeVoice('t', 'e1');
+    expect(sent.url.path, '/api/mobile/answers/e1/voice');
+    expect(sound, [1, 2, 3]);
   });
 
   test('nothing changed since the last time', () async {

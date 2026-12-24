@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../api/models/start_answer.dart';
 import '../entries/entry_draft.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/dates.dart';
@@ -10,6 +11,7 @@ import '../ui/cards.dart';
 import '../ui/number_pad.dart';
 import '../ui/pick_sheet.dart';
 import 'entry_form.dart';
+import 'looks.dart';
 
 /// The article of the last time, always shown: a mistake here changes a bill.
 class ArticleField extends ConsumerWidget {
@@ -27,7 +29,13 @@ class ArticleField extends ConsumerWidget {
     final article = site!.article(state.draft.articleId);
     return PickCard(
       label: words.article,
-      value: article == null ? null : words.own(article.label),
+      pic: article == null ? null : workPic(article),
+      value: article == null
+          ? null
+          : words.workName(article) ?? words.own(article.label),
+      detail: article == null || words.workName(article) == null
+          ? null
+          : words.own(article.label),
       hint: article == null
           ? words.articleChoose
           : state.proposed
@@ -38,10 +46,7 @@ class ArticleField extends ConsumerWidget {
           context,
           title: words.articleChoose,
           searchLabel: words.search,
-          choices: [
-            for (final a in articles)
-              Choice(a, words.own(a.label), words.own(a.lot)),
-          ],
+          choices: [for (final a in articles) _choice(words, a)],
         );
         if (chosen == null) return;
         ref
@@ -55,6 +60,18 @@ class ArticleField extends ConsumerWidget {
       },
     );
   }
+}
+
+/// In another language, the kind of work first and the exact name under it: two
+/// pipes differ by it only.
+Choice<Article> _choice(L10n words, Article a) {
+  final work = words.workName(a);
+  return Choice(
+    a,
+    work ?? words.own(a.label),
+    words.own(work == null ? a.lot : a.label),
+    workPic(a),
+  );
 }
 
 /// The number of an entry, with the keys of the app.

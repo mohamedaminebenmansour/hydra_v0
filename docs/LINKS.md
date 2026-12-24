@@ -30,6 +30,8 @@
 | A setting of the company | Default in the app, server setting, screen « Entreprise », what an old app does | |
 | A package | Its adapter only. If a feature changes too, the adapter was wrong | |
 
+| A reason of refusal on the server (`RefuseReason`) | `refusal_card.dart`: its picture and its words in three languages; until then the words of the office | |
+| A picture name given by the server (`WorkPictures`) | `Pic`, and `looks.dart` for the word of a kind of work; until then the general picture | ● |
 | A picture (`assets/pictures`) | `Pic`, the same drawing on the website | ● |
 | A kind of problem on the server | `problem_action.dart`: its picture and its words in three languages; until then the words of the office and the picture « autre » | |
 | A language | `languages.dart`, its `.arb`, `appLanguages` of the guards, `DESIGN.md` §5 | ● |

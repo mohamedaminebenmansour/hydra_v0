@@ -21,6 +21,7 @@ import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/steps.dart';
 import '../../core/ui/tokens.dart';
+import 'refusal_card.dart';
 
 /// Mes envois: every entry has a state, from the phone to the answer (U2).
 class MinePage extends ConsumerWidget {
@@ -70,7 +71,6 @@ class EntryCard extends ConsumerWidget {
     final action = _action(ref);
     final title = _title(ref, words);
     final detail = [
-      entry.reason,
       // The amount of a request is already in its title.
       if (entry.draft.kind != EntryKind.money) entry.result,
       // A problem already has its note in its title.
@@ -107,7 +107,10 @@ class EntryCard extends ConsumerWidget {
               ),
             ],
           ),
-          if (detail != null) Text(words.own(detail)),
+          if (refused || entry.state == EntryState.stopped)
+            RefusalCard(entry: entry)
+          else if (detail != null)
+            Text(words.own(detail)),
           StepsTrack(reached: _reached),
           _States(entry: entry),
           _EntryButtons(entry: entry, action: action),
@@ -181,11 +184,21 @@ class _States extends StatelessWidget {
 
   final Entry entry;
 
+  /// Where the money that was asked is.
+  String? _step(L10n words) => switch (entry.answer.step) {
+    'DRAFT' => words.moneyGranted,
+    'IN_TRANSIT' => words.moneyComing,
+    'POSTED' => words.moneyGot,
+    'VOID' => words.moneyCancelled,
+    _ => null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final words = L10n.of(context);
-    // The words of the office are French.
-    final fromOffice = words.localeName == 'fr' ? entry.stateLabel : null;
+    // The words of the office are French; its codes are said in any language.
+    final fromOffice =
+        _step(words) ?? (words.localeName == 'fr' ? entry.stateLabel : null);
     final (label, tone, icon) = switch (entry.state) {
       EntryState.saved => (
         words.stateSaved,
@@ -253,11 +266,10 @@ class _EntryButtons extends ConsumerWidget {
   }
 
   Widget _button(String label, IconData icon, VoidCallback onPressed) =>
-      TextButton.icon(
+      FilledButton.icon(
         onPressed: onPressed,
-        style: TextButton.styleFrom(
+        style: FilledButton.styleFrom(
           minimumSize: const Size(Hy.touch, Hy.touch),
-          padding: EdgeInsets.zero,
           textStyle: const TextStyle(
             fontFamily: Hy.font,
             fontSize: Hy.text,

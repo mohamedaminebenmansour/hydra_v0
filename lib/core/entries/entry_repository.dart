@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../capture/captured.dart';
@@ -10,6 +9,7 @@ import '../db/app_database.dart';
 import 'entry.dart';
 import 'entry_draft.dart';
 import 'entry_state.dart';
+import 'office_answer.dart';
 
 /// The one way to save a fact. Reads and writes this phone only.
 class EntryRepository {
@@ -242,7 +242,6 @@ class EntryRepository {
   static EntryDraft _draftOf(EntryRow row) =>
       EntryDraft.fromJson(jsonDecode(row.body) as Map<String, dynamic>);
 
-  @visibleForTesting
   static Entry toEntry(EntryRow row, List<EntryMedia> media) {
     final body = jsonDecode(row.body) as Map<String, dynamic>;
     return Entry(
@@ -255,6 +254,7 @@ class EntryRepository {
       result: row.result,
       decidedBy: row.decidedBy,
       decidedAt: row.decidedAt,
+      answer: OfficeAnswer.fromJson(body['answer'] as Map<String, dynamic>?),
     );
   }
 }

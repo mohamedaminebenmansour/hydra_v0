@@ -47,12 +47,16 @@ class PickCard extends StatelessWidget {
     required this.hint,
     required this.onTap,
     this.pic,
+    this.detail,
     super.key,
   });
 
   final Pic? pic;
   final String label;
   final String? value;
+
+  /// The exact name of the company, under a [value] in another language.
+  final String? detail;
 
   /// « Le même que la dernière fois · changer », or « Choisir ».
   final String hint;
@@ -73,6 +77,7 @@ class PickCard extends StatelessWidget {
               children: [
                 Text(label, style: text.bodySmall),
                 if (value != null) Text(value!, style: text.titleMedium),
+                if (detail != null) Text(detail!),
                 Text(hint, style: text.bodySmall?.copyWith(color: Hy.brand)),
               ],
             ),

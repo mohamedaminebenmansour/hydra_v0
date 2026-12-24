@@ -62,6 +62,8 @@ Two people send the same delivery? Both are kept, and the server tells the offic
 - Changing person never deletes or sends the entries of the first. Each entry has its owner.
 
 ## 8. Space
+**The voice of a refusal** comes with the synchronisation, for the refusals of the last 7 days, and stays 7 days: a refusal is often read where there is no internet. Older, it is asked again on touch. A voice that is missing stops nothing.
+
 Photos stay 7 days after they are received, then a small picture remains. Entries stay 90 days. What is not sent is never deleted. A warning below 500 MB free is left to do.
 
 ## 9. Old versions

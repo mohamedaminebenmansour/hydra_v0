@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'pictures.dart';
 import 'tokens.dart';
 
 class Choice<T> {
-  const Choice(this.value, this.label, [this.detail]);
+  const Choice(this.value, this.label, [this.detail, this.pic]);
   final T value;
   final String label;
   final String? detail;
+  final Pic? pic;
 }
 
 /// A list to choose from, with a search when it is long. With [create], a
@@ -99,6 +101,10 @@ class _PickSheetState<T> extends State<_PickSheet<T>> {
               itemBuilder: (context, i) => ListTile(
                 minTileHeight: Hy.touch,
                 contentPadding: EdgeInsets.zero,
+                leading: switch (found[i].pic) {
+                  final pic? => Picture(pic, size: Hy.bigIcon),
+                  null => null,
+                },
                 title: Text(found[i].label),
                 subtitle: (found[i].detail ?? '').isEmpty
                     ? null

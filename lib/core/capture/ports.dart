@@ -28,6 +28,13 @@ abstract interface class VoicePort {
   Future<void> stop();
 }
 
+/// The voice of the office, played on this phone.
+abstract interface class SpeakerPort {
+  /// Returns at the end of the voice, or when [stop] is called.
+  Future<void> play(String path);
+  Future<void> stop();
+}
+
 abstract interface class LocationPort {
   /// One reading, 10 seconds at most. Null when there is none (rule C2).
   Future<PhonePosition?> read();
@@ -46,6 +53,10 @@ abstract interface class FileStore {
   /// The same file for a correction. Null when it is no longer here.
   Future<CapturedFile?> copy(String id, MediaKind kind, String from);
   Future<void> delete(String path);
+
+  /// A file that the server sent.
+  Future<void> write(String path, List<int> bytes);
+  Future<bool> has(String path);
 
   /// What is on the disk since before [limit].
   Future<List<String>> olderThan(DateTime limit);
