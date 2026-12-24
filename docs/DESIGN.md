@@ -22,8 +22,8 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Livraison** | Livraison, photo, Envoyer | 3; with « il manque » 5 |
 | **Problème** | Problème, photo, Envoyer | 3; with voice 5 |
 | **Papier** | Papier, photo, amount, Envoyer | 4; invoice instead of ticket 5 |
-| **Équipe du jour** | Équipe, « Comme hier », Envoyer | 3, plus one for each change |
-| **Mon argent** | Mon argent | 1 |
+| **Équipe du jour** | Équipe, « Comme la dernière fois », Envoyer | 3, plus one for each change |
+| **Mon argent** | Mon argent | 1, then the lock of the phone |
 | **Demander de l'argent** | Mon argent, Demander, amount, Envoyer | 4 |
 | **Corriger** | Corriger, the change, Envoyer | 3 |
 | **Décider** (step 6) | Card, Accepter | 2 |
@@ -36,7 +36,7 @@ After sending, the app returns to the home page: ready for the next one.
 | Touch | 64 dp or more, 12 dp between two; main button 72 dp |
 | Text | 18 sp, numbers 32 sp. The phone's own larger text must work |
 | Contrast | Near-black on light. **No pale grey text, no pastel button**: in strong light pale colours are the first to become the same |
-| Theme | Light by default, dark by choice in « Moi » |
+| Theme | Light only for now: pale text on dark is lost in the sun |
 | Thumb | Actions in the lower half |
 | Movement | 200 ms or less, only to show where something went |
 | Answer to a touch | Less than 100 ms, with a short vibration |
@@ -44,10 +44,10 @@ After sending, the app returns to the home page: ready for the next one.
 ## 4. Words
 Short, those of the site, the same as in the office: Chantier, Article, Quantité, Livraison, Ticket, Caisse.
 Say what happens, not the technique: « 3 en attente · envoi dès le réseau », never « erreur de synchronisation ».
-Long press on a button plays its name, recorded by a person, for who does not read easily (step 3).
+Left to do: long press on a button plays its name, recorded by a person, for who does not read easily.
 
 ## 5. Shared pieces, `core/ui`
-`BigTile`, `MainButton`, `PhotoStrip`, `VoiceButton`, `NumberPad`, `PickCard` (last used, then « changer »), `StatusChip`, `SyncBar`, `EntryCard`, `EmptyState`.
+`BigTile`, `MainButton`, `ChoiceRow`, `PhotoStrip`, `PickCard` (last used, then « changer ») with `pickOne`, `NumberCard`, `WordsCard`, `SwitchCard`, `StepCard` (one more, one less), `StatusChip`, `NoticeBar`, `EmptyState`. Colours and sizes: `tokens.dart`.
 A screen is made of these. A new piece is proposed in the pull request with its picture.
 
 ## 6. Before saying « finished »

@@ -1,0 +1,253 @@
+{
+  "@@locale": "fr",
+  "appName": "HYDRA Terrain",
+  "tabHome": "Accueil",
+  "tabMine": "Mes envois",
+  "work": "Travail",
+  "delivery": "Livraison",
+  "problem": "Problème",
+  "paper": "Papier",
+  "hello": "Bonjour {name}",
+  "@hello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "site": "Chantier",
+  "changeSite": "Toucher pour changer",
+  "noSite": "Aucun chantier pour vous. Demandez au bureau de vous ajouter à un chantier.",
+  "noAction": "Vous n'avez rien à saisir. Demandez au bureau si ce n'est pas normal.",
+  "loadingSites": "Chargement de vos chantiers…",
+  "needsNetworkOnce": "Il faut internet une première fois pour recevoir vos chantiers.",
+  "retry": "Réessayer",
+  "waitingCount": "{count, plural, one{{count} en attente} other{{count} en attente}} · envoi dès le réseau",
+  "@waitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendNow": "Envoyer",
+  "sending": "Envoi en cours…",
+  "toReviewCount": "{count, plural, one{{count} saisie à revoir} other{{count} saisies à revoir}}",
+  "@toReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "see": "Voir",
+  "signInAgain": "Reconnectez-vous pour envoyer. Vos saisies restent sur le téléphone.",
+  "signIn": "Se connecter",
+  "signInHelp": "Le même compte que HYDRA au bureau. Il faut internet la première fois.",
+  "email": "E-mail",
+  "password": "Mot de passe",
+  "showPassword": "Voir le mot de passe",
+  "code": "Code à 6 chiffres",
+  "codeHelp": "Ouvrez l'application de codes de votre téléphone.",
+  "offlineSignIn": "Pas de réponse de HYDRA. Vérifiez internet, puis réessayez.",
+  "refusedSignIn": "HYDRA n'a pas accepté cette connexion.",
+  "me": "Moi",
+  "language": "Langue",
+  "signOut": "Se déconnecter",
+  "signOutWaiting": "{count, plural, one{{count} envoi attend encore. Il partira} other{{count} envois attendent encore. Ils partiront}} quand vous vous reconnecterez sur ce téléphone.",
+  "@signOutWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whoSees": "Vos saisies, photos, voix et leur position partent au bureau de votre entreprise. Les personnes qui suivent ce chantier les voient. L'application ne suit pas vos déplacements.",
+  "photo": "Photo",
+  "addPhoto": "Photo",
+  "removePhoto": "Enlever la photo",
+  "takePhoto": "Prendre la photo",
+  "light": "Lumière",
+  "withoutPhoto": "Continuer sans photo",
+  "back": "Retour",
+  "cameraRefused": "L'appareil photo n'est pas autorisé. Autorisez-le dans les réglages du téléphone, ou continuez sans photo.",
+  "cameraMissing": "L'appareil photo ne répond pas. Réessayez, ou continuez sans photo.",
+  "cameraSleeping": "Toucher pour rouvrir l'appareil photo",
+  "positionSearch": "Position…",
+  "positionFound": "Position ± {metres} m",
+  "@positionFound": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "positionNone": "Sans position",
+  "voiceAdd": "Ajouter une voix",
+  "voiceStop": "Toucher pour arrêter · {seconds} s",
+  "@voiceStop": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceAdded": "Voix ajoutée",
+  "voiceRemove": "Enlever la voix",
+  "voiceRefused": "Le micro n'est pas autorisé. Écrivez une note, ou autorisez-le dans les réglages.",
+  "note": "Note (facultatif)",
+  "send": "Envoyer",
+  "nothingYet": "Ajoutez une photo, un nombre ou une note.",
+  "saved": "Enregistré sur le téléphone",
+  "undo": "Annuler",
+  "alreadyGone": "Déjà parti au bureau.",
+  "draftOf": "Saisie commencée à {time}",
+  "@draftOf": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startAgain": "Recommencer",
+  "correcting": "Correction : une nouvelle saisie remplace celle qui est refusée.",
+  "article": "Article",
+  "articleChoose": "Choisir l'article",
+  "articleSame": "Le même que la dernière fois · changer",
+  "change": "Changer",
+  "choose": "Choisir",
+  "search": "Chercher",
+  "quantity": "Quantité (si mesurée)",
+  "supplier": "Fournisseur",
+  "deliveryRef": "N° du bon de livraison",
+  "deliveryAll": "Tout est là",
+  "deliveryMissing": "Il manque",
+  "deliveryWhat": "Que manque-t-il ?",
+  "problemKind": "Type de problème",
+  "blocking": "Le travail est arrêté",
+  "ticket": "Ticket",
+  "invoice": "Facture",
+  "deliveryNote": "Bon de livraison",
+  "amount": "Montant",
+  "currency": "TND",
+  "hintWork": "Vue d'ensemble du travail",
+  "hintDelivery": "Le matériel, ou le bon de livraison",
+  "hintProblem": "Ce qui ne va pas",
+  "hintPaper": "Le papier entier, bien éclairé",
+  "stateSaved": "Sur le téléphone",
+  "stateSent": "Au bureau",
+  "stateAccepted": "Accepté",
+  "stateRefused": "Refusé",
+  "stateStopped": "À revoir",
+  "filesWaiting": "{count, plural, one{{count} fichier en route} other{{count} fichiers en route}}",
+  "@filesWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesStuck": "Une photo ou une voix n'est pas partie",
+  "correct": "Corriger",
+  "by": "par {name}",
+  "@by": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noEntries": "Rien d'envoyé pour le moment. Ce que vous enregistrez apparaît ici, avec la réponse du bureau.",
+  "todayAt": "Aujourd'hui {time}",
+  "@todayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "yesterdayAt": "Hier {time}",
+  "@yesterdayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChannel": "Saisies en attente",
+  "reminderBody": "{count, plural, one{{count} envoi n'est pas parti} other{{count} envois ne sont pas partis}}. Ouvrez HYDRA.",
+  "@reminderBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "team": "Équipe",
+  "teamNobody": "Dites qui est présent aujourd'hui.",
+  "teamLast": "Comme la dernière fois",
+  "teamTake": "Toucher pour reprendre cette équipe",
+  "people": "{count, plural, one{{count} personne} other{{count} personnes}}",
+  "@people": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamAdd": "Ajouter un métier",
+  "teamTrade": "Métier",
+  "teamNew": "Ajouter « {name} »",
+  "@teamNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamHours": "Heures de chacun",
+  "teamHoursMixed": "Pas les mêmes pour tous",
+  "less": "Moins",
+  "more": "Plus",
+  "tabMoney": "Mon argent",
+  "askMoney": "Demande d'argent",
+  "ask": "Demander de l'argent",
+  "askMoneyAmount": "Indiquez le montant qu'il vous faut.",
+  "box": "Caisse",
+  "moneyLock": "Vos montants s'ouvrent avec le verrouillage de ce téléphone.",
+  "moneySeen": "Chiffres de HYDRA, {when}",
+  "@moneySeen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyCount": "Comptez d'abord cette caisse dans HYDRA, page « Ma caisse ».",
+  "moneyWaiting": "Tickets pas encore acceptés : {amount}",
+  "@moneyWaiting": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyToReceive": "En route vers vous : {amount}",
+  "@moneyToReceive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyAsked": "Demandé : {amount}, réponse attendue",
+  "@moneyAsked": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyMove": "Mouvement",
+  "moneyOnTheWay": "en route"
+}

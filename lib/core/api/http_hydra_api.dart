@@ -1,0 +1,143 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import 'hydra_api.dart';
+import 'models/entry_answers.dart';
+import 'models/sign_in_answer.dart';
+
+/// One connection, reused: each new one keeps the radio awake (PERFORMANCE §1).
+class HttpHydraApi implements HydraApi {
+  HttpHydraApi(this._server, [http.Client? client])
+    : _http = client ?? http.Client();
+
+  final Uri _server;
+  final http.Client _http;
+
+  static const _answerTime = Duration(seconds: 30);
+  static const _fileTime = Duration(minutes: 3);
+
+  @override
+  Future<SignInAnswer> signIn({
+    required String email,
+    required String password,
+    required String phoneName,
+    String? code,
+  }) async {
+    final answer = await _send(
+      _request('POST', '/api/mobile/sign-in')
+        ..body = jsonEncode({
+          'email': email,
+          'password': password,
+          'code': code,
+          'phoneName': phoneName,
+        }),
+    );
+    if (answer.statusCode == HttpStatus.accepted) throw const CodeNeeded();
+    return SignInAnswer.fromJson(_json(answer));
+  }
+
+  @override
+  Future<void> signOut(String token) =>
+      _send(_request('POST', '/api/mobile/sign-out', token: token));
+
+  @override
+  Future<Fetched?> fetch(String token, HydraPage page, {String? etag}) async {
+    final request = _request('GET', page.path, token: token);
+    if (etag != null) request.headers['If-None-Match'] = etag;
+    final answer = await _send(request);
+    if (answer.statusCode == HttpStatus.notModified) return null;
+    return Fetched(utf8.decode(answer.bodyBytes), answer.headers['etag']);
+  }
+
+  @override
+  Future<List<EntryResult>> sendEntries(
+    String token,
+    List<Map<String, dynamic>> entries, {
+    required DateTime sentAt,
+  }) async {
+    final answer = await _send(
+      _request('POST', '/api/mobile/entries', token: token)
+        ..body = jsonEncode({
+          'sentAt': sentAt.toUtc().toIso8601String(),
+          'entries': entries,
+        }),
+    );
+    return [
+      for (final r in _json(answer)['results'] as List)
+        EntryResult.fromJson(r as Map<String, dynamic>),
+    ];
+  }
+
+  @override
+  Future<void> sendFile(String token, OutgoingFile file) async {
+    final request = _request(
+      'PUT',
+      '/api/mobile/media/${file.id}',
+      token: token,
+      query: {
+        'entryId': file.entryId,
+        'kind': file.kind,
+        'sha256': file.sha256,
+      },
+    )..headers['content-type'] = 'application/octet-stream';
+    request.bodyBytes = await File(file.path).readAsBytes();
+    await _send(request, _fileTime);
+  }
+
+  http.Request _request(
+    String method,
+    String path, {
+    String? token,
+    Map<String, String>? query,
+  }) {
+    final request = http.Request(
+      method,
+      _server.replace(path: path, queryParameters: query),
+    );
+    request.headers['content-type'] = 'application/json; charset=utf-8';
+    if (token != null) request.headers['authorization'] = 'Bearer $token';
+    return request;
+  }
+
+  Future<http.Response> _send(
+    http.Request request, [
+    Duration limit = _answerTime,
+  ]) async {
+    final http.Response answer;
+    try {
+      answer = await http.Response.fromStream(
+        await _http.send(request).timeout(limit),
+      ).timeout(limit);
+    } on IOException catch (e) {
+      throw HydraUnreachable(e);
+    } on TimeoutException catch (e) {
+      throw HydraUnreachable(e);
+    } on http.ClientException catch (e) {
+      throw HydraUnreachable(e);
+    }
+    if (answer.statusCode >= 500) throw HydraUnreachable(answer.statusCode);
+    if (answer.statusCode >= 400) throw _refusal(answer);
+    return answer;
+  }
+
+  static Map<String, dynamic> _json(http.Response answer) =>
+      jsonDecode(utf8.decode(answer.bodyBytes)) as Map<String, dynamic>;
+
+  static HydraRefusal _refusal(http.Response answer) {
+    try {
+      final body = _json(answer);
+      return HydraRefusal(
+        answer.statusCode,
+        body['code'] as String? ?? 'REFUSED',
+        body['message'] as String?,
+      );
+    } on FormatException {
+      return HydraRefusal(answer.statusCode, 'REFUSED', null);
+    } on TypeError {
+      return HydraRefusal(answer.statusCode, 'REFUSED', null);
+    }
+  }
+}

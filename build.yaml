@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          store_date_time_values_as_text: true
+          databases:
+            app_database: lib/core/db/app_database.dart
+          schema_dir: lib/core/db/migrations/
+          test_dir: test/core/db/generated/

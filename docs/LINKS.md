@@ -9,7 +9,7 @@
 ## 1. App and server
 | If you change… | Look at… | |
 |---|---|---|
-| A field of an entry | `contract/examples/`, the version of that kind, the outbox reader for old versions, `terrain-mobile.md` on the server, `SiteEntryService.NewEntry`, the office screen that shows it, its Excel | ● |
+| A field of an entry | `contract/examples/`, `EntryDraft` (what older phones wrote must still be read), `terrain-mobile.md` on the server, `SiteEntryService.NewEntry`, the office screen that shows it, its Excel | ● |
 | A kind of entry | `ADD-AN-ACTION.md`; on the server: list of kinds, what « Accepter » does, rights, history, the page « Saisies de terrain » | ● |
 | A status or its word | State machine and its test, `StatusChip`, both languages, the server list of changes, the words of the office | ● |
 | A right | Which button is shown, **and** the refusal of the server. Hiding a button protects nothing | ● |
@@ -21,7 +21,8 @@
 | If you change… | Look at… | |
 |---|---|---|
 | A table | Migration, test from the version before, cleaning of old data, size of the outbox | ● |
-| Saving an entry | All five actions, « Corriger », drafts, the airplane story | ● |
+| Saving an entry | All actions, « Corriger », drafts, the airplane story | ● |
+| The shared form (`core/form`) | Every action, « Corriger », touch test | ● |
 | Camera, voice or position | Every action, permission texts for Android and iPhone, `PERFORMANCE.md` | |
 | A shared piece of `core/ui` | Every screen that uses it, large text, Arabic | |
 | The text of a button | Both languages, recorded name, help page, touch test | ● |
@@ -41,6 +42,7 @@ photo on site → entry (article, quantity) → office accepts → quantity of t
 | Problème | « Signalement », who must act, delay |
 | Papier: ticket | Cash box, « Mon argent », cost of the site |
 | Papier: invoice, delivery note | The office's list to record. Never a payment by itself |
-| Équipe du jour | Hours and cost by article; step 5: days and money of each worker |
+| Équipe du jour | Sheet of the day: hours and cost by article. Said again, it replaces the people of that day only; step 5: days and money of each worker |
+| Demander de l'argent | « Demandes d'argent » at the office. The answer is an ordinary transfer, received in « Ma caisse »; asking moves nothing |
 
 So a mistake in an article on the phone changes a bill. That is why the office accepts, and why the phone proposes the last article but always shows it.

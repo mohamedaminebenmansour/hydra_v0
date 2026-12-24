@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.hydra.hydra_v0"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // asked by flutter_local_notifications; changes nothing on the phone
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

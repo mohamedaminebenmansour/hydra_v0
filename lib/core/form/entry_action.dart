@@ -1,0 +1,64 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../entries/entry_draft.dart';
+import '../l10n/app_localizations.dart';
+import '../ui/tokens.dart';
+
+/// One button of the home page that records a fact (docs/ADD-AN-ACTION.md).
+@immutable
+class EntryAction {
+  const EntryAction({
+    required this.kind,
+    required this.path,
+    required this.icon,
+    required this.tone,
+    required this.right,
+    required this.touches,
+    required this.label,
+    required this.fields,
+    this.photoHint,
+    this.nothingYet,
+    this.camera = true,
+    this.position = true,
+    this.onHome = true,
+    this.after = '/',
+  });
+
+  /// Names the form and its draft.
+  final EntryKind kind;
+  final String path;
+  final IconData icon;
+  final Tone tone;
+
+  /// The right of HYDRA. Hiding a button protects nothing: the server refuses.
+  final String right;
+
+  /// From the home page to « Enregistré », usual case (DESIGN.md §2).
+  final int touches;
+  final String Function(L10n words) label;
+
+  /// Said under the camera.
+  final String Function(L10n words)? photoHint;
+
+  /// Said above « Envoyer » while it cannot be pressed.
+  final String Function(L10n words)? nothingYet;
+
+  /// False: no photo and no voice, the form opens at once.
+  final bool camera;
+
+  /// False: where the person stands says nothing here, so it is not asked.
+  final bool position;
+
+  /// False: opened from another page. The home page holds five.
+  final bool onHome;
+
+  /// The page shown after « Envoyer ».
+  final String after;
+
+  /// What is asked beside photo, voice and note.
+  final Widget fields;
+}
+
+/// Given by `app/actions.dart`.
+final actionsProvider = Provider<List<EntryAction>>((ref) => const []);

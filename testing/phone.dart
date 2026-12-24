@@ -1,0 +1,126 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hydra_v0/app/app.dart';
+import 'package:hydra_v0/app/start.dart';
+import 'package:hydra_v0/core/api/hydra_api.dart';
+import 'package:hydra_v0/core/api/providers.dart';
+import 'package:hydra_v0/core/capture/providers.dart';
+import 'package:hydra_v0/core/db/app_database.dart';
+import 'package:hydra_v0/core/db/providers.dart';
+import 'package:hydra_v0/core/session/phone_lock.dart';
+import 'package:hydra_v0/core/session/providers.dart';
+import 'package:hydra_v0/core/session/token_store.dart';
+import 'package:hydra_v0/core/sync/providers.dart';
+
+import 'fakes.dart';
+
+const signedIn = SignedIn(
+  personId: 'person',
+  personName: 'Chef Exemple',
+  token: 'token',
+);
+
+const siteId = '00000000-0000-4000-8000-0000000000a1';
+const boxId = '00000000-0000-4000-8000-0000000000c1';
+const articleId = '00000000-0000-4000-8000-0000000000b1';
+
+String example(String name) =>
+    File('contract/examples/$name.json').readAsStringSync();
+
+/// A phone where only the plugins, the server and the clock are false.
+class FakePhone {
+  FakePhone({SignedIn? person = signedIn, AppDatabase? database})
+    : db = database ?? AppDatabase(NativeDatabase.memory()),
+      tokens = FakeTokenStore(person) {
+    server.pages[HydraPage.start] = Fetched(example('start-response'), 'v1');
+    server.pages[HydraPage.money] = Fetched(example('money-response'), 'v1');
+    container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        ...appOverrides(person),
+        databaseProvider.overrideWithValue(db),
+        hydraApiProvider.overrideWithValue(server),
+        cameraProvider.overrideWithValue(camera),
+        voiceProvider.overrideWithValue(voice),
+        locationProvider.overrideWithValue(location),
+        fileStoreProvider.overrideWithValue(files),
+        clockProvider.overrideWithValue(clock.now),
+        tokenStoreProvider.overrideWithValue(tokens),
+        phoneNameProvider.overrideWithValue(() async => 'Téléphone exemple'),
+        networkProvider.overrideWithValue(network),
+        backgroundJobProvider.overrideWithValue(job),
+        reminderProvider.overrideWithValue(reminder),
+        phoneLockProvider.overrideWithValue(lock),
+      ],
+    );
+  }
+
+  final AppDatabase db;
+  final FakeTokenStore tokens;
+  final server = FakeServer();
+  final camera = FakeCamera();
+  final voice = FakeVoice();
+  final location = FakeLocation();
+  final files = FakeFiles();
+  final clock = FakeClock();
+  final network = FakeNetwork();
+  final job = FakeJob();
+  final reminder = FakeReminder();
+  final lock = FakeLock();
+  late final ProviderContainer container;
+
+  Future<void> close() async {
+    container.dispose();
+    await db.close();
+  }
+}
+
+/// Opens the app, on a small phone of 360 × 640 by default.
+Future<FakePhone> openApp(
+  WidgetTester tester, {
+  FakePhone? phone,
+  Size size = const Size(360, 640),
+  double textScale = 1,
+}) async {
+  final it = phone ?? FakePhone();
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  tester.platformDispatcher
+    ..localesTestValue = const [Locale('fr')]
+    ..textScaleFactorTestValue = textScale;
+  addTearDown(() async {
+    tester.view.reset();
+    tester.platformDispatcher.clearAllTestValues();
+  });
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: it.container, child: const HydraApp()),
+  );
+  await settle(tester);
+  return it;
+}
+
+/// Lets the database answer, then the screen draw.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+/// The « back » of Android.
+Future<void> goBack(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await settle(tester);
+}
+
+/// Closes the page, so that no timer or stream stays behind the test.
+Future<void> closeApp(WidgetTester tester, FakePhone phone) async {
+  await tester.pumpWidget(const SizedBox());
+  phone.container.dispose();
+  await tester.pump(const Duration(seconds: 10));
+  await phone.db.close();
+}
