@@ -1,0 +1,45 @@
+# What is linked to what
+
+**Read before changing anything.** Find the line of what you change. Each item on the right is changed too, or the pull request says « not concerned, because… ».
+« Server » is the repository `hydraManagmnet`; there, also run `python tools/hydra/hydra.py also <files>`.
+
+> From step 0, `tools/also <files>` reads this page and GitHub checks the lines marked ●. Add a line when you find a link nobody wrote.
+
+## 1. App and server
+| If you change… | Look at… | |
+|---|---|---|
+| A field of an entry | `contract/examples/`, the version of that kind, the outbox reader for old versions, `terrain-mobile.md` on the server, `SiteEntryService.NewEntry`, the office screen that shows it, its Excel | ● |
+| A kind of entry | `ADD-AN-ACTION.md`; on the server: list of kinds, what « Accepter » does, rights, history, the page « Saisies de terrain » | ● |
+| A status or its word | State machine and its test, `StatusChip`, both languages, the server list of changes, the words of the office | ● |
+| A right | Which button is shown, **and** the refusal of the server. Hiding a button protects nothing | ● |
+| A limit (files, size, seconds) | App setting, server limit, message in both languages | ● |
+| Sign-in, length, revocation | Outbox of another person, entries kept after the end, page of the users in HYDRA | |
+| An article is stopped or renamed on the server | Last article used, drafts, list on the phone. An entry already recorded keeps its article | |
+
+## 2. Inside the app
+| If you change… | Look at… | |
+|---|---|---|
+| A table | Migration, test from the version before, cleaning of old data, size of the outbox | ● |
+| Saving an entry | All five actions, « Corriger », drafts, the airplane story | ● |
+| Camera, voice or position | Every action, permission texts for Android and iPhone, `PERFORMANCE.md` | |
+| A shared piece of `core/ui` | Every screen that uses it, large text, Arabic | |
+| The text of a button | Both languages, recorded name, help page, touch test | ● |
+| The home page | Budget of five buttons, rights, both faces | |
+| A setting of the company | Default in the app, server setting, screen « Entreprise », what an old app does | |
+| A package | Its adapter only. If a feature changes too, the adapter was wrong | |
+
+## 3. The chain of one fact
+```
+photo on site → entry (article, quantity) → office accepts → quantity of the article
+   → subcontractor's attachment and client's bill → money expected → money paid
+```
+| Entry | Feeds in HYDRA, after acceptance |
+|---|---|
+| Travail | Quantity done on the article, sheet of the day, attachment, bill, cost against work |
+| Livraison | Stock, order, comparison with the invoice |
+| Problème | « Signalement », who must act, delay |
+| Papier: ticket | Cash box, « Mon argent », cost of the site |
+| Papier: invoice, delivery note | The office's list to record. Never a payment by itself |
+| Équipe du jour | Hours and cost by article; step 5: days and money of each worker |
+
+So a mistake in an article on the phone changes a bill. That is why the office accepts, and why the phone proposes the last article but always shows it.
