@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hydra_v0/app/actions.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/capture/ports.dart';
+import 'package:hydra_v0/core/entries/entry_repository.dart';
 import 'package:hydra_v0/core/entries/providers.dart';
 import 'package:hydra_v0/core/l10n/app_localizations.dart';
 import 'package:hydra_v0/core/l10n/app_localizations_fr.dart';
@@ -39,6 +40,45 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
     await settle(tester);
     expect(find.text(words.waitingCount(1)), findsOneWidget);
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('phone full: it is said, and nothing is lost after', (
+    tester,
+  ) async {
+    final phone = await openApp(tester);
+    await tester.tap(find.text(words.work));
+    await settle(tester);
+    phone.files.full = true;
+    await tester.tap(shutter());
+    await settle(tester);
+    expect(find.text(words.phoneFull), findsOneWidget);
+    await tester.tap(find.text(words.withoutPhoto));
+    await settle(tester);
+    // The database cannot grow either.
+    await tester.runAsync(
+      () => phone.db.customStatement('PRAGMA query_only = ON'),
+    );
+    await typeNumber(tester, '12');
+    await tester.tap(send());
+    await settle(tester);
+    expect(find.text(words.phoneFull), findsOneWidget);
+    expect(find.text(words.saved), findsNothing);
+
+    // Space again: the same page, the same number, the same button.
+    phone.files.full = false;
+    await tester.runAsync(
+      () => phone.db.customStatement('PRAGMA query_only = OFF'),
+    );
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    await tester.tap(send());
+    await settle(tester);
+    expect(find.text(words.saved), findsOneWidget);
+    phone.clock.add(EntryRepository.undoTime);
+    await tester.pump(const Duration(seconds: 6));
+    await settle(tester);
+    expect(phone.server.entries.values.single['quantity'], 12);
     await closeApp(tester, phone);
   });
 

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../capture/photo_image.dart';
+import '../capture/providers.dart';
 import '../entries/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/dates.dart';
@@ -57,8 +58,23 @@ class _FormPageState extends ConsumerState<FormPage> {
     final messenger = ScaffoldMessenger.of(context);
     final entries = ref.read(entryRepositoryProvider);
     setState(() => _sending = true);
-    await _voice.currentState?.stop();
-    final id = await _form.send();
+    final String id;
+    try {
+      await _voice.currentState?.stop();
+      id = await _form.send();
+    } on Exception catch (e, stack) {
+      final full = await ref.read(fileStoreProvider).isFull();
+      if (!full) {
+        FlutterError.reportError(
+          FlutterErrorDetails(exception: e, stack: stack, library: 'form'),
+        );
+      }
+      messenger.showSnackBar(
+        SnackBar(content: Text(full ? words.phoneFull : words.notSaved)),
+      );
+      if (mounted) setState(() => _sending = false);
+      return;
+    }
     unawaited(HapticFeedback.mediumImpact());
     router.go(action.after);
     messenger

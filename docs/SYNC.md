@@ -34,8 +34,10 @@ and at the hour chosen by the company, a notification on the phone says « 4 sai
 
 ## 4. Order
 1. All waiting **entries**, in one request of up to 50. The answer is **per entry**: `created`, `duplicate`, `rejected` with the reason. One bad entry never stops the others.
-2. **Voices**, then **photos**, one by one, over the same connection. Later, videos in pieces.
-3. **What changed**: my sites, articles, settings; my entries and their answers. The phone gives the mark (`ETag`) of its last copy, the server answers « nothing new » in one line.
+2. **What changed**: my sites, articles, settings; my entries and their answers. The phone gives the mark (`ETag`) of its last copy, the server answers « nothing new » in one line. It is light, so it comes before the photos: on a weak network a refusal must not wait for them.
+3. **Voices**, then **photos**, one by one, over the same connection. Later, videos in pieces.
+
+**The server falls on one request (500)**: only that one waits. A group of entries is then sent one by one. A photo that failed takes its turn after the others; it counts as one of the five tries only when another photo passed, because then the fault is in it. Three failures in a row: it is the server, the phone stops until the next moment of §3.
 
 The office sees an entry at once, with « 2 photos en route ». A setting of the company can keep photos for Wi-Fi; entries always go at once.
 Text is sent even when a photo cannot be: a photo that fails five times shows « À revoir » and does not hold the line.
@@ -64,7 +66,7 @@ Two people send the same delivery? Both are kept, and the server tells the offic
 ## 8. Space
 **The voice of a refusal** comes with the synchronisation, for the refusals of the last 7 days, and stays 7 days: a refusal is often read where there is no internet. Older, it is asked again on touch. A voice that is missing stops nothing.
 
-Photos stay 7 days after they are received, then a small picture remains. Entries stay 90 days. What is not sent is never deleted. A warning below 500 MB free is left to do.
+Photos stay 7 days after they are received, then a small picture remains. Entries stay 90 days. What is not sent is never deleted. **Phone full**: a photo or an entry that cannot be written says « Le téléphone est plein », and the page stays with what was entered. A warning before, below 500 MB free, is left to do.
 
 ## 9. Old versions
 The app ignores fields it does not know, and a state it does not know is shown « Au bureau ». The server keeps reading what older apps send.

@@ -42,6 +42,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   bool _asleep = false;
   bool _torch = false;
   bool _taking = false;
+  bool _full = false;
 
   @override
   void initState() {
@@ -65,6 +66,7 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       _answer = answer;
       _asleep = false;
       _torch = false;
+      _full = false;
     });
     _sleep?.cancel();
     if (answer == CameraAnswer.ready) _sleep = Timer(_awake, _close);
@@ -85,7 +87,13 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       _sleep?.cancel();
       await widget.onTaken(path);
     } on Exception {
-      if (mounted) setState(() => _answer = CameraAnswer.missing);
+      final full = await ref.read(fileStoreProvider).isFull();
+      if (mounted) {
+        setState(() {
+          _full = full;
+          _answer = CameraAnswer.missing;
+        });
+      }
     } finally {
       if (mounted) setState(() => _taking = false);
     }
@@ -134,7 +142,10 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       null => const CircularProgressIndicator(color: Hy.onBrand),
       CameraAnswer.ready => _camera.preview(),
       CameraAnswer.refused => _Message(text: words.cameraRefused, onTap: _open),
-      CameraAnswer.missing => _Message(text: words.cameraMissing, onTap: _open),
+      CameraAnswer.missing => _Message(
+        text: _full ? words.phoneFull : words.cameraMissing,
+        onTap: _open,
+      ),
     };
   }
 }

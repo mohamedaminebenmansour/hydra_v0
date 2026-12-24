@@ -72,6 +72,8 @@
   "back": "Retour",
   "cameraRefused": "L'appareil photo n'est pas autorisé. Autorisez-le dans les réglages du téléphone, ou continuez sans photo.",
   "cameraMissing": "L'appareil photo ne répond pas. Réessayez, ou continuez sans photo.",
+  "phoneFull": "Le téléphone est plein. Effacez des photos ou des vidéos du téléphone, puis réessayez. Ne supprimez pas HYDRA.",
+  "notSaved": "Rien n'est enregistré. Touchez encore « Envoyer ».",
   "cameraSleeping": "Toucher pour rouvrir l'appareil photo",
   "positionSearch": "Position…",
   "positionFound": "Position ± {metres} m",

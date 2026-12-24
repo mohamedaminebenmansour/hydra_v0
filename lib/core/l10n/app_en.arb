@@ -44,6 +44,8 @@
   "back": "Back",
   "cameraRefused": "The camera is not allowed. Allow it in the settings of the phone, or continue without a photo.",
   "cameraMissing": "The camera does not answer. Try again, or continue without a photo.",
+  "phoneFull": "The phone is full. Delete photos or videos from the phone, then try again. Do not remove HYDRA.",
+  "notSaved": "Nothing is saved. Touch « Send » again.",
   "cameraSleeping": "Touch to open the camera again",
   "positionSearch": "Position…",
   "positionFound": "Position ± {metres} m",

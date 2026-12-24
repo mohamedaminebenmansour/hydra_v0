@@ -194,7 +194,7 @@ void main() {
   test('a server that falls is « no answer », never a refusal', () {
     expect(
       api((_) async => http.Response('<html>', 502)).signOut('t'),
-      throwsA(isA<HydraUnreachable>()),
+      throwsA(isA<HydraFailed>()),
     );
   });
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show FileSystemException;
 
 import 'package:flutter/widgets.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
@@ -19,6 +20,9 @@ class FakeServer implements HydraApi {
   final files = <String, OutgoingFile>{};
   final pages = <HydraPage, Fetched>{};
   final refusedFiles = <String>{};
+
+  /// The server falls (500) on these entries and files, by id.
+  final deadly = <String>{};
 
   /// The addresses that a server of before does not know.
   final unknownPages = <HydraPage>{};
@@ -83,6 +87,7 @@ class FakeServer implements HydraApi {
     required DateTime sentAt,
   }) async {
     _arrive(token);
+    if (sent.any((e) => deadly.contains(e['id']))) throw const HydraFailed(500);
     final answers = [
       for (final e in sent) judge(e) ?? _receive(e['id'] as String, e),
     ];
@@ -99,6 +104,7 @@ class FakeServer implements HydraApi {
   @override
   Future<void> sendFile(String token, OutgoingFile file) async {
     _arrive(token);
+    if (deadly.contains(file.id)) throw const HydraFailed(500);
     if (refusedFiles.contains(file.id)) {
       throw const HydraRefusal(400, 'MEDIA_DAMAGED', null);
     }
@@ -197,6 +203,11 @@ class FakeLocation implements LocationPort {
 class FakeFiles implements FileStore {
   final kept = <String>{};
 
+  bool full = false;
+
+  @override
+  Future<bool> isFull() async => full;
+
   /// What [olderThan] does not give: written today.
   final fresh = <String>{};
 
@@ -209,8 +220,9 @@ class FakeFiles implements FileStore {
   Future<String> newPath(String name) async => 'media/$name';
 
   @override
-  Future<CapturedFile> keepPhoto(String id, String rawPath) async =>
-      _keep(id, MediaKind.photo, 'media/$id.jpg');
+  Future<CapturedFile> keepPhoto(String id, String rawPath) async => full
+      ? throw const FileSystemException('No space left on device')
+      : _keep(id, MediaKind.photo, 'media/$id.jpg');
 
   @override
   Future<CapturedFile?> keepVoice(String id, String path) async =>
