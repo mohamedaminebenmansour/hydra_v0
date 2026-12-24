@@ -1,0 +1,32 @@
+# Add an action
+
+Example: « Essai » (a test noted on site). An action is a button that records a fact.
+
+## Before
+- [ ] What does the person get back? Who accepts at the office? What does it become there?
+- [ ] Can it live inside an existing button? The home page holds five.
+- [ ] Touch budget written in `DESIGN.md` §2.
+- [ ] The owner said yes to the screen (a drawing is enough).
+
+## Server first (`hydraManagmnet`, its own pull request)
+1. Spec of the module, right, kind, what « Accepter » does, tests of rights and of the same entry sent twice.
+2. One JSON example in the contract, read by a server test.
+3. Merged and running before the app that uses it.
+
+## App
+1. Copy the JSON example into `contract/examples/`.
+2. `features/test/test_action.dart`: name, icon, colour, right, budget, kind.
+3. View model: draft to `EntryRepository.save`. No other way to save.
+4. View, from the pieces of `core/ui`.
+5. Texts in French and Arabic.
+6. One line in `app/actions.dart`. Home, rights and touch test now know it.
+7. Tests: view model, touches, contract.
+8. A line in `LINKS.md` §3.
+
+You should not have to touch `core/sync`, `core/db` or another feature. If you do, stop: say why in the plan, it is probably a missing piece of the base.
+
+## Change an action
+Read `LINKS.md`. Raise the `version` of the kind when a field changes its meaning. Never reuse the name of an old field.
+
+## Remove an action
+Hide the button first. Keep the reader of its waiting entries for at least two releases: a phone may come back after weeks.
