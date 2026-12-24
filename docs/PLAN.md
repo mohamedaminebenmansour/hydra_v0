@@ -61,7 +61,7 @@ Each step is one or more small pull requests. « Server » means `hydraManagmnet
 | **1 Server door** (done, `hydraManagmnet`) | Phone sign-in that can be revoked, « my sites and articles », receive entries, receive photos, changes since last time, shared JSON examples | The same entry sent ten times is one entry; another company sees nothing |
 | **2 Base of the app** (done) | Local database, sign-in, outbox, camera, voice, position, shared buttons. The old connection is removed | 40 entries and 60 photos in airplane mode all arrive, once |
 | **3 Four actions** (done, not yet on a real phone) | Travail, Livraison, Problème, Papier, and « Mes envois » with accepted, refused, corrected | Each action within its touch budget |
-| **4 Team and my money** | « Équipe du jour » by trade, « Mon argent », « Demander de l'argent » | The figures equal those of HYDRA |
+| **4 Team and my money** (done, not yet on a real phone) | « Équipe du jour » by trade, « Mon argent », « Demander de l'argent » | The figures equal those of HYDRA |
 | **Gate** | One site, three phones, two weeks. See §5 | The numbers of §5 |
 | **5 Workers by name** | List of workers, checkbox, half day, advances, left to pay | One pay period equals the paper |
 | **6 Gestion and video** | Photos, « À décider », four figures; video of 30 s | A decision in 2 touches |

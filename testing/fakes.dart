@@ -6,6 +6,7 @@ import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/sign_in_answer.dart';
 import 'package:hydra_v0/core/capture/captured.dart';
 import 'package:hydra_v0/core/capture/ports.dart';
+import 'package:hydra_v0/core/session/phone_lock.dart';
 import 'package:hydra_v0/core/session/token_store.dart';
 import 'package:hydra_v0/core/sync/background_job.dart';
 import 'package:hydra_v0/core/sync/network_port.dart';
@@ -18,6 +19,9 @@ class FakeServer implements HydraApi {
   final files = <String, OutgoingFile>{};
   final pages = <HydraPage, Fetched>{};
   final refusedFiles = <String>{};
+
+  /// The addresses that a server of before does not know.
+  final unknownPages = <HydraPage>{};
   int calls = 0;
   String? stoppedToken;
   bool needsCode = false;
@@ -65,6 +69,9 @@ class FakeServer implements HydraApi {
   @override
   Future<Fetched?> fetch(String token, HydraPage page, {String? etag}) async {
     _arrive(token);
+    if (unknownPages.contains(page)) {
+      throw const HydraRefusal(404, 'NOT_FOUND', null);
+    }
     final found = pages[page];
     return found == null || found.etag == etag ? null : found;
   }
@@ -227,6 +234,17 @@ class FakeReminder implements Reminder {
 
   @override
   Future<void> clear() async => at = body = null;
+}
+
+class FakeLock implements PhoneLock {
+  bool opens = true;
+  int asked = 0;
+
+  @override
+  Future<bool> open(String reason) async {
+    asked++;
+    return opens;
+  }
 }
 
 /// A clock that the test moves.

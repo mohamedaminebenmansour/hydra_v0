@@ -56,7 +56,8 @@ Two people send the same delivery? Both are kept, and the server tells the offic
 
 ## 7. Sign-in and shared phones
 - First sign-in needs internet. Then the phone is registered and stays signed in: 30 days after the last contact by default, a company setting. The office can revoke it.
-- « Mon argent » and Gestion will ask for the lock of the phone (step 4).
+- « Mon argent » asks for the lock of the phone (finger, face or code) and closes when the app leaves the screen. A phone without a lock opens it directly. Gestion will ask for the same.
+- The figures are those of `GET /api/mobile/money`, kept for the hours without internet, with the hour they come from. A server that does not know this address stops nothing else.
 - After the end or a revocation, entries **stay on the phone**, readable, and leave after a new sign-in by the same person.
 - Changing person never deletes or sends the entries of the first. Each entry has its owner.
 

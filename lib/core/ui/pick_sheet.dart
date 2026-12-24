@@ -9,18 +9,24 @@ class Choice<T> {
   final String? detail;
 }
 
-/// A list to choose from, with a search when it is long.
+/// A list to choose from, with a search when it is long. With [create], a
+/// name that is not in the list can be added.
 Future<T?> pickOne<T>(
   BuildContext context, {
   required String title,
   required String searchLabel,
   required List<Choice<T>> choices,
+  Choice<T> Function(String typed)? create,
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  builder: (_) =>
-      _PickSheet(title: title, searchLabel: searchLabel, choices: choices),
+  builder: (_) => _PickSheet(
+    title: title,
+    searchLabel: searchLabel,
+    choices: choices,
+    create: create,
+  ),
 );
 
 class _PickSheet<T> extends StatefulWidget {
@@ -28,11 +34,15 @@ class _PickSheet<T> extends StatefulWidget {
     required this.title,
     required this.searchLabel,
     required this.choices,
+    this.create,
   });
 
   final String title;
   final String searchLabel;
   final List<Choice<T>> choices;
+
+  /// What was typed becomes a choice, when no choice has this name.
+  final Choice<T> Function(String typed)? create;
 
   @override
   State<_PickSheet<T>> createState() => _PickSheetState<T>();
@@ -50,7 +60,17 @@ class _PickSheetState<T> extends State<_PickSheet<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final found = widget.choices.where(_matches).toList();
+    final create = widget.create;
+    final isNew =
+        create != null &&
+        _typed.length > 1 &&
+        !widget.choices.any(
+          (c) => c.label.toLowerCase() == _typed.toLowerCase(),
+        );
+    final found = [
+      ...widget.choices.where(_matches),
+      if (isNew) create(_typed),
+    ];
     return Padding(
       padding: EdgeInsets.fromLTRB(
         Hy.s4,
@@ -64,7 +84,7 @@ class _PickSheetState<T> extends State<_PickSheet<T>> {
         spacing: Hy.s3,
         children: [
           Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
-          if (widget.choices.length > _longList)
+          if (create != null || widget.choices.length > _longList)
             TextField(
               onChanged: (typed) => setState(() => _typed = typed.trim()),
               decoration: InputDecoration(

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../capture/captured.dart';
+import 'team_line.dart';
 
 /// What the server calls each kind of fact.
 enum EntryKind {
@@ -8,7 +9,9 @@ enum EntryKind {
   delivery('RECEPTION'),
   cash('CASH'),
   paper('PAPER'),
-  problem('PROBLEM');
+  problem('PROBLEM'),
+  team('TEAM'),
+  money('MONEY');
 
   const EntryKind(this.word);
   final String word;
@@ -38,6 +41,8 @@ class EntryDraft {
     this.category,
     this.blocking = false,
     this.missing,
+    this.team = const [],
+    this.boxId,
     this.note,
     this.correctsId,
   });
@@ -63,6 +68,11 @@ class EntryDraft {
     paperKind: json['paperKind'] as String?,
     category: json['category'] as String?,
     blocking: json['blocking'] as bool? ?? false,
+    team: [
+      for (final l in json['team'] as List? ?? const [])
+        TeamLine.fromJson(l as Map<String, dynamic>),
+    ],
+    boxId: json['boxId'] as String?,
     missing: (json['own'] as Map?)?['missing'] as String?,
     note: (json['own'] as Map? ?? json)['note'] as String?,
     correctsId: json['correctsId'] as String?,
@@ -89,6 +99,12 @@ class EntryDraft {
 
   /// Null: all is there. Empty: something is missing, not said yet.
   final String? missing;
+
+  /// Équipe: who is present. The other kinds leave it empty.
+  final List<TeamLine> team;
+
+  /// Demander de l'argent: the box to fill.
+  final String? boxId;
   final String? note;
   final String? correctsId;
 
@@ -99,7 +115,18 @@ class EntryDraft {
 
   /// Nothing said yet: there is nothing to keep.
   bool get isEmpty =>
-      files.isEmpty && quantity == null && amount == null && note == null;
+      files.isEmpty &&
+      quantity == null &&
+      amount == null &&
+      note == null &&
+      team.isEmpty;
+
+  /// What gives the entry its sense is there (rule 4 of DESIGN.md).
+  bool get canSend => switch (kind) {
+    EntryKind.team => team.isNotEmpty,
+    EntryKind.money => (amount ?? 0) > 0 && boxId != null,
+    _ => !isEmpty,
+  };
 
   /// A function that returns null empties a field; no function keeps it.
   EntryDraft copyWith({
@@ -110,6 +137,8 @@ class EntryDraft {
     List<CapturedFile>? files,
     PhonePosition? position,
     bool? blocking,
+    List<TeamLine>? team,
+    String? Function()? boxId,
     String? Function()? articleId,
     num? Function()? quantity,
     String? Function()? unit,
@@ -129,6 +158,8 @@ class EntryDraft {
     files: files ?? this.files,
     position: position ?? this.position,
     blocking: blocking ?? this.blocking,
+    team: team ?? this.team,
+    boxId: boxId == null ? this.boxId : boxId(),
     articleId: articleId == null ? this.articleId : articleId(),
     quantity: quantity == null ? this.quantity : quantity(),
     unit: unit == null ? this.unit : unit(),
@@ -157,6 +188,8 @@ class EntryDraft {
     'paperKind': paperKind,
     'category': category,
     if (kind == EntryKind.problem) 'blocking': blocking,
+    'team': team.isEmpty ? null : [for (final l in team) l.toJson()],
+    'boxId': boxId,
     'note': _noteForOffice,
     'correctsId': correctsId,
     'files': files.length,

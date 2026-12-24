@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Les photos du chantier sont prises dans HYDRA Terrain.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Pour ouvrir « Mon argent ».</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Pour joindre un message vocal à une saisie.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

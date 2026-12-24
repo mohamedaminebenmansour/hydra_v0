@@ -32,8 +32,8 @@ lib/
     ui/                buttons, cards, photos, status, colours, sizes
     l10n/              app_fr.arb, app_ar.arb
   features/
-    home/  work/  delivery/  problem/  paper/  outbox/  sign_in/  me/
-    (step 4) team/  money/
+    home/  work/  delivery/  problem/  paper/  team/  money/  outbox/
+    sign_in/  me/
     (later) workers/  decide/  map/
 test/                  same tree as lib/
 testing/               fakes shared by the tests
@@ -80,6 +80,7 @@ No other pattern without a reason in the pull request. No base classes « for la
 | Evening reminder | `flutter_local_notifications`, `timezone` | No server and no exact alarm permission needed | |
 | Network | `connectivity_plus` | Wi-Fi or not, network back | |
 | Secret storage | `flutter_secure_storage` | Token outside the database | |
+| Lock of the phone | `local_auth` | Before « Mon argent »: finger, face or code | |
 
 Generated code: Drift (in git) and the texts (not in git, made by `flutter pub get`). A new package needs one line in the pull request: maintained since when, size added, what it replaces.
 

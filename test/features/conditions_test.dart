@@ -150,10 +150,10 @@ void main() {
       await tester.runAsync(() => chooseLanguage(phone.db, language));
       await openApp(tester, phone: phone, textScale: scale);
       final said = language == 'ar' ? L10nAr() : words;
-      for (final action in entryActions) {
+      for (final action in entryActions.where((a) => a.onHome)) {
         await tester.tap(find.text(action.label(said)));
         await settle(tester);
-        await tester.tap(shutter());
+        if (action.camera) await tester.tap(shutter());
         await settle(tester);
         expect(find.text(said.send), findsOneWidget);
         await goBack(tester);
@@ -166,6 +166,14 @@ void main() {
       await tester.tap(find.text(said.tabMine));
       await settle(tester);
       expect(find.text(said.noEntries), findsOneWidget);
+      await tester.tap(find.text(said.tabMoney));
+      await settle(tester);
+      await tester.ensureVisible(find.text(said.ask));
+      await settle(tester);
+      await tester.tap(find.text(said.ask));
+      await settle(tester);
+      expect(find.text(said.askMoneyAmount), findsOneWidget);
+      await goBack(tester);
       await closeApp(tester, phone);
     });
   }

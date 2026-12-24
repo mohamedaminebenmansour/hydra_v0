@@ -16,8 +16,21 @@
           "lot": "Lot exemple",
           "unit": "ML"
         }
+      ],
+      "team": [
+        {
+          "trade": "Maçon",
+          "count": 4,
+          "hours": 8,
+          "contractId": null,
+          "company": null
+        }
       ]
     }
+  ],
+  "trades": [
+    "Maçon",
+    "Manœuvre"
   ],
   "problems": [
     {

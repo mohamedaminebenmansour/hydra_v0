@@ -182,5 +182,72 @@
         "type": "int"
       }
     }
-  }
+  },
+  "team": "Équipe",
+  "teamNobody": "Dites qui est présent aujourd'hui.",
+  "teamLast": "Comme la dernière fois",
+  "teamTake": "Toucher pour reprendre cette équipe",
+  "people": "{count, plural, one{{count} personne} other{{count} personnes}}",
+  "@people": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamAdd": "Ajouter un métier",
+  "teamTrade": "Métier",
+  "teamNew": "Ajouter « {name} »",
+  "@teamNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamHours": "Heures de chacun",
+  "teamHoursMixed": "Pas les mêmes pour tous",
+  "less": "Moins",
+  "more": "Plus",
+  "tabMoney": "Mon argent",
+  "askMoney": "Demande d'argent",
+  "ask": "Demander de l'argent",
+  "askMoneyAmount": "Indiquez le montant qu'il vous faut.",
+  "box": "Caisse",
+  "moneyLock": "Vos montants s'ouvrent avec le verrouillage de ce téléphone.",
+  "moneySeen": "Chiffres de HYDRA, {when}",
+  "@moneySeen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyCount": "Comptez d'abord cette caisse dans HYDRA, page « Ma caisse ».",
+  "moneyWaiting": "Tickets pas encore acceptés : {amount}",
+  "@moneyWaiting": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyToReceive": "En route vers vous : {amount}",
+  "@moneyToReceive": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyAsked": "Demandé : {amount}, réponse attendue",
+  "@moneyAsked": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyMove": "Mouvement",
+  "moneyOnTheWay": "en route"
 }

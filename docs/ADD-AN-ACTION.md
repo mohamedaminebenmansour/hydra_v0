@@ -16,7 +16,7 @@ Example: « Essai » (a test noted on site). An action is a button that records 
 ## App
 1. Copy the JSON example into `contract/examples/`.
 2. The kind in `core/entries/entry_draft.dart`, and its field if the draft has none for it.
-3. `features/test/test_action.dart`: name, icon, colour, right, budget, kind.
+3. `features/test/test_action.dart`: name, icon, colour, right, budget, kind. `camera: false` opens the form at once (Équipe); `onHome: false` when it opens from another page (Demander de l'argent).
 4. In the same file, its fields, from the pieces of `core/ui`. Each one calls `change` of the shared form. Saving is not your work.
 5. Texts in French and Arabic.
 6. One line in `app/actions.dart`. Home, rights, route and touch test now know it.

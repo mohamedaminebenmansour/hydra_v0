@@ -22,8 +22,8 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Livraison** | Livraison, photo, Envoyer | 3; with « il manque » 5 |
 | **Problème** | Problème, photo, Envoyer | 3; with voice 5 |
 | **Papier** | Papier, photo, amount, Envoyer | 4; invoice instead of ticket 5 |
-| **Équipe du jour** | Équipe, « Comme hier », Envoyer | 3, plus one for each change |
-| **Mon argent** | Mon argent | 1 |
+| **Équipe du jour** | Équipe, « Comme la dernière fois », Envoyer | 3, plus one for each change |
+| **Mon argent** | Mon argent | 1, then the lock of the phone |
 | **Demander de l'argent** | Mon argent, Demander, amount, Envoyer | 4 |
 | **Corriger** | Corriger, the change, Envoyer | 3 |
 | **Décider** (step 6) | Card, Accepter | 2 |
@@ -47,7 +47,7 @@ Say what happens, not the technique: « 3 en attente · envoi dès le réseau »
 Left to do: long press on a button plays its name, recorded by a person, for who does not read easily.
 
 ## 5. Shared pieces, `core/ui`
-`BigTile`, `MainButton`, `ChoiceRow`, `PhotoStrip`, `PickCard` (last used, then « changer ») with `pickOne`, `NumberCard`, `WordsCard`, `SwitchCard`, `StatusChip`, `NoticeBar`, `EmptyState`. Colours and sizes: `tokens.dart`.
+`BigTile`, `MainButton`, `ChoiceRow`, `PhotoStrip`, `PickCard` (last used, then « changer ») with `pickOne`, `NumberCard`, `WordsCard`, `SwitchCard`, `StepCard` (one more, one less), `StatusChip`, `NoticeBar`, `EmptyState`. Colours and sizes: `tokens.dart`.
 A screen is made of these. A new piece is proposed in the pull request with its picture.
 
 ## 6. Before saying « finished »

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 
 import '../api/hydra_api.dart';
+import '../api/models/money_answer.dart';
 import '../api/models/start_answer.dart';
 import '../db/app_database.dart';
 
@@ -37,6 +38,18 @@ class KeptAnswers {
         ? null
         : StartAnswer.fromJson(jsonDecode(kept.body) as Map<String, dynamic>),
   );
+
+  Stream<MoneyAnswer?> watchMoney() => watch(HydraPage.money).map(
+    (kept) => kept == null
+        ? null
+        : MoneyAnswer.fromJson(jsonDecode(kept.body) as Map<String, dynamic>),
+  );
+
+  /// Asked again and nothing changed: the figures are of now.
+  Future<void> seen(HydraPage page) =>
+      (_db.update(_db.keptRows)..where((k) => k.key.equals(_key(page)))).write(
+        KeptRowsCompanion(at: Value(_now())),
+      );
 
   Stream<KeptRow?> watch(HydraPage page) => (_db.select(
     _db.keptRows,

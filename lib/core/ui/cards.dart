@@ -198,3 +198,77 @@ class SwitchCard extends StatelessWidget {
     ),
   );
 }
+
+/// A number changed one by one with the thumb: people of a trade, hours.
+class StepCard extends StatelessWidget {
+  const StepCard({
+    required this.label,
+    required this.value,
+    required this.lessLabel,
+    required this.moreLabel,
+    required this.onLess,
+    required this.onMore,
+    this.detail,
+    super.key,
+  });
+
+  final String label;
+  final String? detail;
+  final String value;
+  final String lessLabel;
+  final String moreLabel;
+  final VoidCallback? onLess;
+  final VoidCallback? onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Material(
+      color: Hy.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Hy.radius),
+        side: const BorderSide(color: Hy.line),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(width: Hy.s4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: text.titleMedium),
+                if (detail != null) Text(detail!, style: text.bodySmall),
+              ],
+            ),
+          ),
+          _button(Icons.remove, lessLabel, onLess),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: Hy.s5 * 2),
+            child: Text(
+              value,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: Hy.title,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          _button(Icons.add, moreLabel, onMore),
+        ],
+      ),
+    );
+  }
+
+  Widget _button(IconData icon, String name, VoidCallback? onPressed) =>
+      IconButton(
+        onPressed: onPressed,
+        tooltip: '$label : $name',
+        iconSize: Hy.icon,
+        color: Hy.brand,
+        constraints: const BoxConstraints.tightFor(
+          width: Hy.touch,
+          height: Hy.touch,
+        ),
+        icon: Icon(icon),
+      );
+}

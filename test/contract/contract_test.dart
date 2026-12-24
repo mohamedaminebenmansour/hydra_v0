@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/http_hydra_api.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
+import 'package:hydra_v0/core/api/models/money_answer.dart';
 import 'package:hydra_v0/core/api/models/start_answer.dart';
 import 'package:hydra_v0/core/entries/entry_draft.dart';
 
@@ -66,6 +67,25 @@ void main() {
     expect(start.sites.single.articles.single.unit, 'ML');
     expect(start.problems.single.label, "Panne d'engin");
     expect(start.setting.reminderHour, 18);
+    expect(start.trades, ['Maçon', 'Manœuvre']);
+    expect(start.sites.single.team.single.count, 4);
+  });
+
+  test('a server from before « Équipe » is still read', () {
+    final old = json('start-response')..remove('trades');
+    for (final site in old['sites'] as List) {
+      (site as Map<String, dynamic>).remove('team');
+    }
+    final start = StartAnswer.fromJson(old);
+    expect(start.trades, isEmpty);
+    expect(start.sites.single.team, isEmpty);
+  });
+
+  test('money', () {
+    final box = MoneyAnswer.fromJson(json('money-response')).boxes.single;
+    expect((box.id, box.left, box.toReceive), (boxId, 420.5, 300));
+    expect(box.lines.single.amount, -45.5);
+    expect(HydraPage.money.path, '/api/mobile/money');
   });
 
   test('nothing changed since the last time', () async {
@@ -113,9 +133,9 @@ void main() {
       }
       expect(written.keys.toSet().difference(_known), isEmpty);
     }
-    expect(results.where((r) => r.received), hasLength(5));
-    expect(results.last.rejected, isTrue);
-    expect(results.last.message, startsWith('Ajoutez une photo'));
+    expect(results.where((r) => r.received), hasLength(7));
+    final refused = results.singleWhere((r) => r.rejected);
+    expect(refused.message, startsWith('Ajoutez une photo'));
   });
 
   test('mine', () {
@@ -126,7 +146,10 @@ void main() {
     expect(items.first.state, 'ACCEPTED');
     expect(items.first.decidedBy, 'Conducteur Exemple');
     expect(items.first.files, hasLength(1));
-    expect(items.last.stateLabel, 'Ouvert');
+    expect(
+      [for (final i in items) i.stateLabel],
+      [null, 'Ouvert', 'Reçu', 'Argent en route'],
+    );
   });
 
   test('a refusal carries the words of the server', () async {
@@ -157,7 +180,7 @@ void main() {
 const _known = {
   'id', 'projectId', 'kind', 'capturedAt', 'note', 'partyName', 'paperRef', //
   'quantity', 'uom', 'amount', 'articleId', 'correctsId', 'paperKind',
-  'category', 'blocking', 'files', 'position',
+  'category', 'blocking', 'files', 'position', 'team', 'boxId',
 };
 
 /// `07:42:00Z` and `07:42:00.000Z` are the same moment.

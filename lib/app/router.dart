@@ -8,6 +8,7 @@ import '../core/l10n/app_localizations.dart';
 import '../core/session/providers.dart';
 import '../features/home/home_page.dart';
 import '../features/me/me_page.dart';
+import '../features/money/money_page.dart';
 import '../features/outbox/mine_page.dart';
 import '../features/sign_in/sign_in_page.dart';
 
@@ -39,6 +40,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(path: '/mine', builder: (_, _) => const MinePage()),
             ],
           ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/money', builder: (_, _) => const MoneyPage()),
+            ],
+          ),
         ],
       ),
     ],
@@ -49,14 +55,16 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-class _Tabs extends StatelessWidget {
+/// « Mon argent » is shown to who holds a box, and is always the last tab.
+class _Tabs extends ConsumerWidget {
   const _Tabs({required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final words = L10n.of(context);
+    final boxes = ref.watch(moneyProvider).value?.boxes ?? const [];
     return Scaffold(
       body: shell,
       bottomNavigationBar: NavigationBar(
@@ -71,6 +79,11 @@ class _Tabs extends StatelessWidget {
             icon: const Icon(Icons.outbox_outlined),
             label: words.tabMine,
           ),
+          if (boxes.isNotEmpty || shell.currentIndex == 2)
+            NavigationDestination(
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              label: words.tabMoney,
+            ),
         ],
       ),
     );

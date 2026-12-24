@@ -38,7 +38,7 @@ void main() {
 
   setUp(() => touches = 0);
 
-  for (final action in entryActions) {
+  for (final action in entryActions.where((a) => a.camera)) {
     testWidgets('${action.path}: ${action.touches} touches', (tester) async {
       final phone = await openApp(tester);
       await touch(tester, find.text(action.label(words)));
@@ -61,6 +61,42 @@ void main() {
       await closeApp(tester, phone);
     });
   }
+
+  testWidgets('Équipe like the last time: 3, one more person: 4', (
+    tester,
+  ) async {
+    final phone = await openApp(tester);
+    await touch(tester, find.text(words.team));
+    expect(find.text(words.teamNobody), findsOneWidget);
+    await touch(tester, find.text(words.teamTake));
+    expect(find.text('4'), findsOneWidget);
+    await touch(tester, find.byTooltip('Maçon : ${words.more}'));
+    await touch(tester, send());
+    expect(touches, 4);
+    expect(find.text(words.saved), findsOneWidget);
+    final draft = (await tester.runAsync(() => saved(phone)))!.draft;
+    expect(draft.toServer()['team'], [
+      {'trade': 'Maçon', 'count': 5, 'hours': 8},
+    ]);
+    expect(draft.position, isNotNull);
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('Demander de l\'argent: 4', (tester) async {
+    final phone = await openApp(tester);
+    await touch(tester, find.text(words.tabMoney));
+    expect(find.text('420,5 TND'), findsOneWidget);
+    await touch(tester, find.text(words.ask));
+    await type(tester, words.amount, '300');
+    await touch(tester, send());
+    expect(touches, 4);
+    expect(find.text(words.moneyAsked('300 TND')), findsOneWidget);
+    expect(find.text(words.ask), findsNothing, reason: 'one at a time');
+    final draft = (await tester.runAsync(() => saved(phone)))!.draft;
+    expect((draft.kind, draft.boxId), (EntryKind.money, boxId));
+    expect(phone.location.readings, 0);
+    await closeApp(tester, phone);
+  });
 
   testWidgets('Travail with a quantity: 4', (tester) async {
     final phone = await openApp(tester);

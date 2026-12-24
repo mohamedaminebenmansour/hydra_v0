@@ -10,6 +10,7 @@ class StartAnswer {
     required this.sites,
     required this.problems,
     required this.setting,
+    this.trades = const [],
   });
 
   factory StartAnswer.fromJson(Map<String, dynamic> json) => StartAnswer(
@@ -20,6 +21,7 @@ class StartAnswer {
       for (final s in json['sites'] as List)
         Site.fromJson(s as Map<String, dynamic>),
     ],
+    trades: [...(json['trades'] as List? ?? const []).cast<String>()],
     problems: [
       for (final p in json['problems'] as List)
         ProblemKind(
@@ -34,6 +36,9 @@ class StartAnswer {
   final String personName;
   final Set<String> rights;
   final List<Site> sites;
+
+  /// The trades of the company, for « Équipe ».
+  final List<String> trades;
   final List<ProblemKind> problems;
   final CompanySetting setting;
 
@@ -42,7 +47,12 @@ class StartAnswer {
 
 @immutable
 class Site {
-  const Site({required this.id, required this.name, required this.articles});
+  const Site({
+    required this.id,
+    required this.name,
+    required this.articles,
+    this.team = const [],
+  });
 
   factory Site.fromJson(Map<String, dynamic> json) => Site(
     id: json['id'] as String,
@@ -51,13 +61,47 @@ class Site {
       for (final a in json['articles'] as List)
         Article.fromJson(a as Map<String, dynamic>),
     ],
+    team: [
+      for (final l in json['team'] as List? ?? const [])
+        LastTeam.fromJson(l as Map<String, dynamic>),
+    ],
   );
 
   final String id;
   final String name;
   final List<Article> articles;
 
+  /// The people of the last sheet of the day.
+  final List<LastTeam> team;
+
   Article? article(String? id) => articles.where((a) => a.id == id).firstOrNull;
+}
+
+@immutable
+class LastTeam {
+  const LastTeam({
+    required this.trade,
+    required this.count,
+    required this.hours,
+    this.contractId,
+    this.company,
+  });
+
+  factory LastTeam.fromJson(Map<String, dynamic> json) => LastTeam(
+    trade: json['trade'] as String,
+    count: json['count'] as num,
+    hours: json['hours'] as num,
+    contractId: json['contractId'] as String?,
+    company: json['company'] as String?,
+  );
+
+  final String trade;
+  final num count;
+  final num hours;
+
+  /// The subcontractor of these people. Null: ours.
+  final String? contractId;
+  final String? company;
 }
 
 @immutable

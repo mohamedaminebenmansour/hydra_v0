@@ -59,7 +59,7 @@ class _FormPageState extends ConsumerState<FormPage> {
     await _voice.currentState?.stop();
     final id = await _form.send();
     unawaited(HapticFeedback.mediumImpact());
-    router.go('/');
+    router.go(action.after);
     messenger
       ..clearSnackBars()
       ..showSnackBar(
@@ -88,8 +88,8 @@ class _FormPageState extends ConsumerState<FormPage> {
     final form = ref.watch(entryFormProvider(action.kind)).value;
     if (form == null) return const Scaffold();
     if (_camera == null) {
-      _camera = form.draft.isEmpty;
-      if (_camera!) {
+      _camera = action.camera && form.draft.isEmpty;
+      if (action.position && form.draft.isEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) unawaited(_form.findPosition());
         });
@@ -97,7 +97,7 @@ class _FormPageState extends ConsumerState<FormPage> {
     }
     if (_camera!) {
       return CapturePage(
-        hint: action.photoHint(L10n.of(context)),
+        hint: action.photoHint?.call(L10n.of(context)) ?? '',
         form: form,
         onTaken: _taken,
         onLeave: () => setState(() => _camera = false),
@@ -115,15 +115,16 @@ class _FormPageState extends ConsumerState<FormPage> {
         children: [
           for (final part in [
             if (form.restored) _RestoredBar(form: form, onAgain: _startAgain),
-            _photos(form, words),
+            if (action.camera) _photos(form, words),
             action.fields,
-            VoiceTile(
-              key: _voice,
-              recorded: form.draft.voice != null,
-              onStart: _form.startVoice,
-              onStop: _form.stopVoice,
-              onRemove: () => _form.removeFile(form.draft.voice!.id),
-            ),
+            if (action.camera)
+              VoiceTile(
+                key: _voice,
+                recorded: form.draft.voice != null,
+                onStart: _form.startVoice,
+                onStop: _form.stopVoice,
+                onRemove: () => _form.removeFile(form.draft.voice!.id),
+              ),
             WordsCard(
               key: ValueKey('note-${form.draft.id}'),
               label: words.note,
@@ -139,7 +140,9 @@ class _FormPageState extends ConsumerState<FormPage> {
         ],
       ),
       bottomNavigationBar: _SendBar(
-        canSend: form.canSend,
+        help: form.canSend
+            ? null
+            : action.nothingYet?.call(words) ?? words.nothingYet,
         busy: _sending,
         onSend: _send,
       ),
@@ -160,7 +163,7 @@ class _FormPageState extends ConsumerState<FormPage> {
 
   Future<void> _startAgain() async {
     await _form.startAgain();
-    if (mounted) _openCamera();
+    if (mounted && action.camera) _openCamera();
   }
 }
 
@@ -187,12 +190,13 @@ class _RestoredBar extends StatelessWidget {
 
 class _SendBar extends StatelessWidget {
   const _SendBar({
-    required this.canSend,
+    required this.help,
     required this.busy,
     required this.onSend,
   });
 
-  final bool canSend;
+  /// What is missing; null when it can leave.
+  final String? help;
   final bool busy;
   final VoidCallback onSend;
 
@@ -210,9 +214,9 @@ class _SendBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: Hy.s2,
           children: [
-            if (!canSend)
+            if (help case final help?)
               Text(
-                words.nothingYet,
+                help,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -220,7 +224,7 @@ class _SendBar extends StatelessWidget {
               label: words.send,
               icon: Icons.send,
               busy: busy,
-              onPressed: canSend ? onSend : null,
+              onPressed: help == null ? onSend : null,
             ),
           ],
         ),

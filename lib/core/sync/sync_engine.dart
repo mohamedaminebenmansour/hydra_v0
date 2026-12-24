@@ -47,6 +47,7 @@ class SyncEngine {
       if (await _read(HydraPage.mine) case final body?) {
         await outbox.applyMine(body);
       }
+      await _readMoney();
       return SyncResult.done;
     } on HydraUnreachable {
       return SyncResult.offline;
@@ -106,10 +107,22 @@ class SyncEngine {
     }
   }
 
+  /// A server from before « Mon argent » answers 404: the rest still works.
+  Future<void> _readMoney() async {
+    try {
+      await _read(HydraPage.money);
+    } on HydraRefusal catch (e) {
+      if (e.mustSignIn) rethrow;
+    }
+  }
+
   /// The new body, or null when nothing changed.
   Future<String?> _read(HydraPage page) async {
     final answer = await api.fetch(token, page, etag: await kept.etag(page));
-    if (answer == null) return null;
+    if (answer == null) {
+      await kept.seen(page);
+      return null;
+    }
     await kept.keep(page, answer);
     return answer.body;
   }

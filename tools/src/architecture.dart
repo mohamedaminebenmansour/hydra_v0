@@ -32,7 +32,12 @@ const coreFolders = <String, ({Set<String> folders, Set<String> packages})>{
   'api': (folders: {}, packages: {'http'}),
   'session': (
     folders: {'api', 'db'},
-    packages: {'drift', 'flutter_secure_storage', 'device_info_plus'},
+    packages: {
+      'drift',
+      'flutter_secure_storage',
+      'device_info_plus',
+      'local_auth',
+    },
   ),
   'capture': (
     folders: {},

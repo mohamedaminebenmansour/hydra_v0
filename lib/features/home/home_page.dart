@@ -62,7 +62,7 @@ class HomePage extends ConsumerWidget {
     }
     final actions = [
       for (final a in ref.watch(actionsProvider))
-        if (start.rights.contains(a.right)) a,
+        if (a.onHome && start.rights.contains(a.right)) a,
     ];
     return actions.isEmpty
         ? EmptyState(icon: Icons.lock_outline, text: words.noAction)

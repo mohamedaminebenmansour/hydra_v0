@@ -9,6 +9,7 @@ import '../../core/entries/entry.dart';
 import '../../core/entries/entry_draft.dart';
 import '../../core/entries/entry_state.dart';
 import '../../core/entries/providers.dart';
+import '../../core/entries/team_line.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/dates.dart';
@@ -112,7 +113,7 @@ class EntryCard extends ConsumerWidget {
     final d = entry.draft;
     final site = ref.watch(startProvider).value?.site(d.siteId);
     final name =
-        entry.articleLabel ??
+        (d.kind == EntryKind.money ? null : entry.articleLabel) ??
         site?.article(d.articleId)?.label ??
         switch (d.kind) {
           EntryKind.work => words.work,
@@ -124,14 +125,18 @@ class EntryCard extends ConsumerWidget {
             'DELIVERY' => words.deliveryNote,
             _ => words.paper,
           },
+          EntryKind.team => words.team,
+          EntryKind.money => words.askMoney,
         };
     final numbers = NumberFormat.decimalPattern(words.localeName);
     return [
       name,
       d.partyName,
-      if (d.quantity != null)
+      if (d.kind == EntryKind.team)
+        words.people((d.quantity ?? d.team.people).round())
+      else if (d.quantity != null)
         '${numbers.format(d.quantity)} ${d.unit ?? ''}'.trim(),
-      if (d.amount != null) '${numbers.format(d.amount)} ${words.currency}',
+      if (d.amount != null) words.money(d.amount!),
     ].whereType<String>().join(' · ');
   }
 
@@ -168,7 +173,11 @@ class _States extends StatelessWidget {
         StatusTone.wait,
         null,
       ),
-      EntryState.accepted => (words.stateAccepted, StatusTone.ok, null),
+      EntryState.accepted => (
+        entry.stateLabel ?? words.stateAccepted,
+        StatusTone.ok,
+        null,
+      ),
       EntryState.refused => (words.stateRefused, StatusTone.bad, null),
       EntryState.stopped => (
         words.stateStopped,

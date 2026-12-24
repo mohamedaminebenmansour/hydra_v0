@@ -28,7 +28,8 @@ abstract interface class HydraApi {
 
 enum HydraPage {
   start('/api/mobile/start'),
-  mine('/api/mobile/entries');
+  mine('/api/mobile/entries'),
+  money('/api/mobile/money');
 
   const HydraPage(this.path);
   final String path;

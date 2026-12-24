@@ -1,5 +1,6 @@
 package com.hydra.hydra_v0
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+/** A fragment activity: the lock of the phone (« Mon argent ») opens over it. */
+class MainActivity : FlutterFragmentActivity()

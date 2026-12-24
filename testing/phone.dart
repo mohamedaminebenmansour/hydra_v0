@@ -11,6 +11,7 @@ import 'package:hydra_v0/core/api/providers.dart';
 import 'package:hydra_v0/core/capture/providers.dart';
 import 'package:hydra_v0/core/db/app_database.dart';
 import 'package:hydra_v0/core/db/providers.dart';
+import 'package:hydra_v0/core/session/phone_lock.dart';
 import 'package:hydra_v0/core/session/providers.dart';
 import 'package:hydra_v0/core/session/token_store.dart';
 import 'package:hydra_v0/core/sync/providers.dart';
@@ -24,6 +25,7 @@ const signedIn = SignedIn(
 );
 
 const siteId = '00000000-0000-4000-8000-0000000000a1';
+const boxId = '00000000-0000-4000-8000-0000000000c1';
 const articleId = '00000000-0000-4000-8000-0000000000b1';
 
 String example(String name) =>
@@ -35,6 +37,7 @@ class FakePhone {
     : db = database ?? AppDatabase(NativeDatabase.memory()),
       tokens = FakeTokenStore(person) {
     server.pages[HydraPage.start] = Fetched(example('start-response'), 'v1');
+    server.pages[HydraPage.money] = Fetched(example('money-response'), 'v1');
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
@@ -51,6 +54,7 @@ class FakePhone {
         networkProvider.overrideWithValue(network),
         backgroundJobProvider.overrideWithValue(job),
         reminderProvider.overrideWithValue(reminder),
+        phoneLockProvider.overrideWithValue(lock),
       ],
     );
   }
@@ -66,6 +70,7 @@ class FakePhone {
   final network = FakeNetwork();
   final job = FakeJob();
   final reminder = FakeReminder();
+  final lock = FakeLock();
   late final ProviderContainer container;
 
   Future<void> close() async {

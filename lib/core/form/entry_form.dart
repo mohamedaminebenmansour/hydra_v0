@@ -32,7 +32,7 @@ class EntryForm {
   final bool proposed;
   final PositionSearch position;
 
-  bool get canSend => !draft.isEmpty;
+  bool get canSend => draft.canSend;
   bool get canAddPhoto => draft.photos.length < EntryFormNotifier.mostPhotos;
 
   EntryForm copyWith({
@@ -69,7 +69,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
   @override
   Future<EntryForm> build() async {
     final kept = await _entries.readDraft(kind);
-    if (kept != null && !kept.isEmpty) {
+    if (kept != null && !kept.isEmpty && !_isOld(kept)) {
       return EntryForm(
         draft: kept,
         restored: true,
@@ -79,6 +79,16 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
       );
     }
     return _fresh();
+  }
+
+  /// The team of yesterday must not become the team of today. A correction
+  /// keeps its day.
+  bool _isOld(EntryDraft kept) {
+    if (kind != EntryKind.team || kept.correctsId != null) return false;
+    final at = kept.capturedAt.toLocal();
+    final now = ref.read(clockProvider)();
+    return DateTime(at.year, at.month, at.day) !=
+        DateTime(now.year, now.month, now.day);
   }
 
   Future<EntryForm> _fresh() async {

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/hydra_api.dart';
+import '../api/models/money_answer.dart';
 import '../api/models/start_answer.dart';
 import '../api/providers.dart';
 import '../db/app_database.dart';
@@ -82,6 +83,21 @@ final keptAnswersProvider = Provider<KeptAnswers?>((ref) {
 /// Sites, articles, rights and settings, as last given by the server.
 final startProvider = StreamProvider<StartAnswer?>(
   (ref) => ref.watch(keptAnswersProvider)?.watchStart() ?? Stream.value(null),
+);
+
+/// The boxes of this person, as last given by the server.
+final moneyProvider = StreamProvider<MoneyAnswer?>(
+  (ref) => ref.watch(keptAnswersProvider)?.watchMoney() ?? Stream.value(null),
+);
+
+/// When the server last gave these figures, or said that they did not change.
+final moneySeenProvider = StreamProvider<DateTime?>(
+  (ref) =>
+      ref
+          .watch(keptAnswersProvider)
+          ?.watch(HydraPage.money)
+          .map((kept) => kept?.at) ??
+      Stream.value(null),
 );
 
 final settingProvider = Provider<CompanySetting>(

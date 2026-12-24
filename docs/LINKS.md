@@ -42,6 +42,7 @@ photo on site → entry (article, quantity) → office accepts → quantity of t
 | Problème | « Signalement », who must act, delay |
 | Papier: ticket | Cash box, « Mon argent », cost of the site |
 | Papier: invoice, delivery note | The office's list to record. Never a payment by itself |
-| Équipe du jour | Hours and cost by article; step 5: days and money of each worker |
+| Équipe du jour | Sheet of the day: hours and cost by article. Said again, it replaces the people of that day only; step 5: days and money of each worker |
+| Demander de l'argent | « Demandes d'argent » at the office. The answer is an ordinary transfer, received in « Ma caisse »; asking moves nothing |
 
 So a mistake in an article on the phone changes a bill. That is why the office accepts, and why the phone proposes the last article but always shows it.
