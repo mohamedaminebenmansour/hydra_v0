@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/entries/providers.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/session/language.dart';
+import '../../core/session/news_choice.dart';
 import '../../core/session/providers.dart';
+import '../../core/sync/providers.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/cards.dart';
 import '../../core/ui/language_choice.dart';
+import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/tokens.dart';
 
@@ -30,6 +33,23 @@ class MePage extends ConsumerWidget {
           const SizedBox(height: Hy.s2),
           LanguageChoice(onChanged: ref.read(chooseLanguageProvider)),
           const SizedBox(height: Hy.s5),
+          if (ref.watch(startProvider).value?.news != null) ...[
+            SwitchCard(
+              pic: Pic.office,
+              label: words.newsSwitch,
+              warns: false,
+              value: ref.watch(newsChoiceProvider).value ?? false,
+              onChanged: (yes) async {
+                final kept = await ref
+                    .read(syncProvider.notifier)
+                    .chooseNews(yes: yes);
+                if (!kept && context.mounted) {
+                  sayShort(context, words.newsBlocked);
+                }
+              },
+            ),
+            const SizedBox(height: Hy.s5),
+          ],
           HyCard(child: Text(words.whoSees)),
           const SizedBox(height: Hy.s5),
           if (waiting > 0) ...[

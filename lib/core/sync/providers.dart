@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/hydra_api.dart';
@@ -10,10 +10,12 @@ import '../db/providers.dart';
 import '../entries/entry.dart';
 import '../entries/entry_repository.dart';
 import '../entries/providers.dart';
+import '../session/news_choice.dart';
 import '../session/providers.dart';
 import 'background_job.dart';
 import 'cleaning.dart';
 import 'network_port.dart';
+import 'office_news.dart';
 import 'office_voices.dart';
 import 'outbox.dart';
 import 'reminder.dart';
@@ -30,6 +32,18 @@ final reminderWordsProvider =
     Provider<Future<ReminderWords> Function(int waiting)>(
       (ref) => throw UnimplementedError('given by app/start.dart'),
     );
+
+/// The same for the news of the office.
+final newsWordsProvider =
+    Provider<Future<ReminderWords> Function(OfficeNews news)>(
+      (ref) => throw UnimplementedError('given by app/start.dart'),
+    );
+
+/// The person looks at the app: nothing to tell him, he sees it.
+final appVisibleProvider = Provider<bool Function()>(
+  (ref) =>
+      () => WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+);
 
 final outboxProvider = Provider<Outbox>(
   (ref) => Outbox(
@@ -81,7 +95,7 @@ class Sync extends Notifier<SyncStatus> {
     state = SyncStatus(sending: true, offline: state.offline);
     SyncResult? result;
     try {
-      result = await SyncEngine(
+      final engine = SyncEngine(
         api: ref.read(hydraApiProvider),
         outbox: ref.read(outboxProvider),
         kept: kept,
@@ -90,7 +104,9 @@ class Sync extends Notifier<SyncStatus> {
         token: person.token,
         now: ref.read(clockProvider),
         photosOnWifi: ref.read(settingProvider).photosOnWifi,
-      ).run(byPerson: byPerson);
+      );
+      result = await engine.run(byPerson: byPerson);
+      if (ref.mounted) await _tell(engine.news);
       if (!ref.mounted) return result;
       if (result == SyncResult.mustSignIn) {
         await ref.read(sessionProvider.notifier).end();
@@ -133,6 +149,54 @@ class Sync extends Notifier<SyncStatus> {
     ref.read(fileStoreProvider),
     ref.read(clockProvider),
   ).run();
+
+  /// « Une question du bureau vous attend. » (T184): never a name nor an
+  /// amount, at the hours of the company, only for who said yes.
+  Future<void> _tell(List<OfficeNews> news) async {
+    final person = ref.read(personIdProvider);
+    if (person == null) return;
+    final hours = ref.read(startProvider).value?.news;
+    final yes =
+        hours != null && await wantsNews(ref.read(databaseProvider), person);
+    if (!ref.mounted) return;
+    final reminder = ref.read(reminderProvider);
+    if (!yes || ref.read(appVisibleProvider)()) {
+      await reminder.clearNews();
+    } else if (news.isNotEmpty) {
+      news.sort((a, b) => a.index.compareTo(b.index));
+      final now = ref.read(clockProvider)();
+      final at = openingAfter(now, hours);
+      await reminder.news(
+        at == now ? null : at,
+        await ref.read(newsWordsProvider)(news.first),
+      );
+    }
+    if (!ref.mounted) return;
+    final waits = yes && await ref.read(outboxProvider).waitsForOffice();
+    if (!ref.mounted) return;
+    await ref.read(backgroundJobProvider).lookOften(on: waits);
+  }
+
+  /// The yes or the no of this person. False: Android refused.
+  Future<bool> chooseNews({required bool yes}) async {
+    final person = ref.read(personIdProvider);
+    if (person == null) return false;
+    final allowed = !yes || await ref.read(reminderProvider).allowed();
+    await keepNewsChoice(
+      ref.read(databaseProvider),
+      person,
+      yes: yes && allowed,
+    );
+    if (ref.mounted) await _tell(const []);
+    return allowed;
+  }
+
+  /// Nobody is woken at night, so nothing is asked at night.
+  bool get closedNow {
+    final hours = ref.read(startProvider).value?.news;
+    final now = ref.read(clockProvider)();
+    return hours == null || openingAfter(now, hours) != now;
+  }
 
   /// Sets or removes the message of the evening.
   Future<void> remind() async {

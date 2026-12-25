@@ -136,6 +136,7 @@ class SwitchCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onChanged,
+    this.warns = true,
     super.key,
   });
 
@@ -144,19 +145,24 @@ class SwitchCard extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
 
+  /// The yes is a warning: red. Else it is a simple choice.
+  final bool warns;
+
+  Color get _yes => warns ? Hy.bad : Hy.brand;
+
   @override
   Widget build(BuildContext context) => HyCard(
-    lineColor: value ? Hy.bad : Hy.fieldLine,
-    color: value ? Hy.badSoft : Hy.surface,
+    lineColor: value ? _yes : Hy.fieldLine,
+    color: value && warns ? Hy.badSoft : Hy.surface,
     onTap: () => onChanged(!value),
     child: Row(
       spacing: Hy.s3,
       children: [
-        Picture(pic, size: Hy.bigIcon, color: value ? Hy.bad : Hy.ink2),
+        Picture(pic, size: Hy.bigIcon, color: value ? _yes : Hy.ink2),
         Expanded(
           child: Text(label, style: Theme.of(context).textTheme.titleMedium),
         ),
-        Switch(value: value, onChanged: onChanged, activeTrackColor: Hy.bad),
+        Switch(value: value, onChanged: onChanged, activeTrackColor: _yes),
       ],
     ),
   );

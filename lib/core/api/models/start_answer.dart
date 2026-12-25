@@ -14,6 +14,7 @@ class StartAnswer {
     required this.setting,
     this.trades = const [],
     this.tradeLooks = const {},
+    this.news = const NewsHours(),
   });
 
   factory StartAnswer.fromJson(Map<String, dynamic> json) => StartAnswer(
@@ -37,6 +38,10 @@ class StartAnswer {
         ),
     ],
     setting: CompanySetting.fromJson(json['setting'] as Map<String, dynamic>),
+    // A server of before does not say it: the usual hours.
+    news: json.containsKey('news')
+        ? NewsHours.of(json['news'])
+        : const NewsHours(),
   );
 
   final String personId;
@@ -51,6 +56,9 @@ class StartAnswer {
   final Map<String, TradeLook> tradeLooks;
   final List<ProblemKind> problems;
   final CompanySetting setting;
+
+  /// Null: the company wants no notification.
+  final NewsHours? news;
 
   Site? site(String? id) => sites.where((s) => s.id == id).firstOrNull;
 }
@@ -196,4 +204,32 @@ class CompanySetting {
 
   /// Hour of « some entries have not left ». Null: the company wants none.
   final int? reminderHour;
+}
+
+/// When the phone may say « le bureau a répondu » (T184), in minutes of the
+/// day.
+@immutable
+class NewsHours {
+  const NewsHours({this.from = 7 * 60, this.to = 19 * 60, this.sunday = false});
+
+  static NewsHours? of(Object? json) => json is! Map<String, dynamic>
+      ? null
+      : NewsHours(
+          from: _minutes(json['from'], 7 * 60),
+          to: _minutes(json['to'], 19 * 60),
+          sunday: json['sunday'] as bool? ?? false,
+        );
+
+  /// « 07:30 ». A company that ends before it begins cannot exist: the server
+  /// refuses it.
+  static int _minutes(Object? hour, int usual) {
+    final parts = '$hour'.split(':').map(int.tryParse).toList();
+    return parts.length < 2 || parts[0] == null || parts[1] == null
+        ? usual
+        : parts[0]! * 60 + parts[1]!;
+  }
+
+  final int from;
+  final int to;
+  final bool sunday;
 }

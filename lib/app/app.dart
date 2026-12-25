@@ -31,7 +31,14 @@ class _HydraAppState extends ConsumerState<HydraApp> {
     _network = ref.read(networkProvider).changes().listen((network) {
       if (network != Network.none) _sync();
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _sync();
+      unawaited(
+        ref
+            .read(reminderProvider)
+            .listen(() => ref.read(routerProvider).go('/mine')),
+      );
+    });
   }
 
   void _sync() {

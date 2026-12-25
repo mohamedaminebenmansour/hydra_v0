@@ -59,6 +59,7 @@ class FakePhone {
         backgroundJobProvider.overrideWithValue(job),
         reminderProvider.overrideWithValue(reminder),
         phoneLockProvider.overrideWithValue(lock),
+        appVisibleProvider.overrideWithValue(() => visible),
       ],
     );
   }
@@ -78,6 +79,9 @@ class FakePhone {
   final job = FakeJob();
   final reminder = FakeReminder();
   final lock = FakeLock();
+
+  /// The app is in front of the person.
+  bool visible = false;
   late final ProviderContainer container;
 
   Future<void> close() async {

@@ -7,6 +7,7 @@ import '../db/app_database.dart';
 import '../entries/entry_draft.dart';
 import '../session/kept_answers.dart';
 import 'network_port.dart';
+import 'office_news.dart';
 import 'office_voices.dart';
 import 'outbox.dart';
 
@@ -34,6 +35,9 @@ class SyncEngine {
   final String token;
   final DateTime Function() now;
   final bool photosOnWifi;
+
+  /// What the office did since the last time.
+  final news = <OfficeNews>[];
 
   /// After so many failures in a row, it is the server and not one photo.
   static const _failuresInARow = 3;
@@ -179,7 +183,7 @@ class SyncEngine {
 
   Future<void> _readMine() async {
     if (await _read(HydraPage.mine) case final body?) {
-      await outbox.applyMine(body);
+      news.addAll(await outbox.applyMine(body));
     }
   }
 

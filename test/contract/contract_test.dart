@@ -85,6 +85,7 @@ void main() {
     expect(start.sites.single.articles.single.unit, 'ML');
     expect(start.problems.single.label, "Panne d'engin");
     expect(start.setting.reminderHour, 18);
+    expect((start.news!.from, start.news!.to), (7 * 60, 19 * 60));
     expect(start.trades, ['Maçon', 'Manœuvre']);
     expect(start.tradeLooks['Maçon']!.english, 'Mason');
     expect(tradePic(start, 'Maçon'), Pic.mason);

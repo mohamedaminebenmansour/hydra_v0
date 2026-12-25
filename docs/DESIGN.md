@@ -71,7 +71,7 @@ Left to do: a button « listen » that plays the words of the page, recorded by 
 | `NumberPad` (in a form: `NumberField`) | A number with our own large keys |
 | `NumberKeys` | The same keys alone: the code of the office |
 | `StepCard` | One more, one less |
-| `SwitchCard` | A yes that is a warning |
+| `SwitchCard` | A yes that is a warning (red); with `warns: false`, a simple choice |
 | `PickCard` with `pickOne` | Last used, then « changer ». A picture on each line when the server gives one |
 | `StepsTrack` | Phone, office, answer |
 | `StatusChip`, `NoticeBar`, `EmptyState` | State, message, nothing to show |

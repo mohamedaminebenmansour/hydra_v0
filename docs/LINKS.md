@@ -32,6 +32,8 @@
 
 | The code of the office on the server (`PhoneCodes`: `HYDRA-` and 8 digits) | `scan_view.dart`, `office_code.dart` | |
 | What a message became on the server (`VoiceMine`), its subjects (`MATERIAL`, `DANGER`…) | `office_message.dart`, `message_card.dart`, `say_action.dart`; a subject the phone does not know is not shown | |
+| The hours of notices on the server (`PushService.siteHours`, `news` of the start) | `NewsHours`, `openingAfter`; null = the company wants none | ● |
+| What the phone tells by itself (`OfficeNews`) | `newsOf`, its words in three languages, `start.dart`; never a name, an amount or a site | ● |
 | What Android may share into the app (`AndroidManifest.xml`) | `ShareReceiver.kt`, `SharedSound.isSound`, the types that the server takes (`PhoneFile`), rule C1 | ● |
 | A reason of refusal on the server (`RefuseReason`) | `refusal_card.dart`: its picture and its words in three languages; until then the words of the office | |
 | A picture name given by the server (`WorkPictures`) | `Pic`, and `looks.dart` for the word of a kind of work; until then the general picture | ● |

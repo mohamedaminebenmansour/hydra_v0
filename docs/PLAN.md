@@ -63,6 +63,7 @@ Each step is one or more small pull requests. « Server » means `hydraManagmnet
 | **3 Four actions** (done, not yet on a real phone) | Travail, Livraison, Problème, Papier, and « Mes envois » with accepted, refused, corrected | Each action within its touch budget |
 | **4 Team and my money** (done, not yet on a real phone) | « Équipe du jour » by trade, « Mon argent », « Demander de l'argent » | The figures equal those of HYDRA |
 | **4 b Dire** (done, not yet on a real phone; road step 22 of `hydraManagmnet`, T183, D298) | A voice for the office, a voice of WhatsApp shared into the app, a question answered by voice | 20 messages in airplane mode all arrive, once |
+| **4 c Prévenu** (done, not yet on a real phone; road step 23 of `hydraManagmnet`, T184, D299) | « Être prévenu quand le bureau répond ? », asked once on « Mes envois », switch in « Moi » | No server of its own: the phone looks and tells |
 | **Gate** | One site, three phones, two weeks. See §5 | The numbers of §5 |
 | **5 Workers by name** | List of workers, checkbox, half day, advances, left to pay | One pay period equals the paper |
 | **6 Gestion and video** | Photos, « À décider », four figures; video of 30 s | A decision in 2 touches |

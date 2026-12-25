@@ -334,6 +334,12 @@ class FakeJob implements BackgroundJob {
 
   @override
   Future<void> askOnce() async => asked++;
+
+  /// Android looks again by itself.
+  bool looks = false;
+
+  @override
+  Future<void> lookOften({required bool on}) async => looks = on;
 }
 
 class FakeReminder implements Reminder {
@@ -348,6 +354,31 @@ class FakeReminder implements Reminder {
 
   @override
   Future<void> clear() async => at = body = null;
+
+  /// What Android answers to « allow notifications ? ».
+  bool allows = true;
+  int askedAndroid = 0;
+
+  /// The news said, with their hour. Null: at once.
+  final said = <(DateTime?, String)>[];
+  void Function() _touched = () {};
+  void touch() => _touched();
+
+  @override
+  Future<bool> allowed() async {
+    askedAndroid++;
+    return allows;
+  }
+
+  @override
+  Future<void> news(DateTime? at, ReminderWords words) async =>
+      said.add((at, words.body));
+
+  @override
+  Future<void> clearNews() async {}
+
+  @override
+  Future<void> listen(void Function() onNews) async => _touched = onNews;
 }
 
 class FakeLock implements PhoneLock {

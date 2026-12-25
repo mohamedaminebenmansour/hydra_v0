@@ -142,3 +142,7 @@ class EmptyState extends StatelessWidget {
     ),
   );
 }
+
+/// One line at the bottom, for something that needs no touch.
+void sayShort(BuildContext context, String text) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));

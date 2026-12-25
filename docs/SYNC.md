@@ -28,7 +28,9 @@ An answer can change at the office until it is used: accepted and refused can be
 | A background job of Android, once, « when there is network » | Kept by the system after the app closes |
 | The button « Envoyer » of the sync bar | For the person who wants to be sure |
 
-No timer that asks again and again. After a failure: 30 s, 1 min, 2 min, up to 30 min, then the next moment above.
+| A look of Android about every half hour (`news`) | Only for who said yes to « Être prévenu quand le bureau répond ? », only while an entry of the last three days waits for the office, only at the hours of the company (T184) |
+
+No other timer. After a failure: 30 s, 1 min, 2 min, up to 30 min, then the next moment above.
 **Do not promise background sending.** Several brands sold in Tunisia (Samsung, Xiaomi, Oppo) stop background work. Two safeguards: the number waiting is always visible,
 and at the hour chosen by the company, a notification on the phone says « 4 saisies ne sont pas parties. Ouvrez HYDRA. ».
 
@@ -72,6 +74,8 @@ Photos stay 7 days after they are received, then a small picture remains. Entrie
 **The voices of the office about a message** (a question, an answer) come the same way.
 
 **A sound shared by another app** is copied into the app at once, because WhatsApp takes its permission back. It waits as a draft (« Un message partagé attend ») until the person says who spoke. The phone sends its SHA-256 with the entry, before the file: the office then says « La voix est encore sur le téléphone de … », and the same voice from two phones is one message.
+
+**News of the office** (T184, `hydraManagmnet/docs/modules/platform/prevenu.md`). `newsOf` compares each line of the server with what the phone knew: a new question, a refusal, an answer. The phone then shows one notification, without name, amount or site; several = the most urgent. At night it waits for the opening. Nothing when the app is in front of the person, nor for a line this phone never had. A touch opens « Mes envois ».
 
 ## 9. Old versions
 The app ignores fields it does not know, and a state it does not know is shown « Au bureau ». The server keeps reading what older apps send.

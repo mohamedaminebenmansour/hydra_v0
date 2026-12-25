@@ -22,6 +22,7 @@ import '../../core/ui/status.dart';
 import '../../core/ui/steps.dart';
 import '../../core/ui/tokens.dart';
 import 'message_card.dart';
+import 'news_card.dart';
 import 'refusal_card.dart';
 
 /// Mes envois: every entry has a state, from the phone to the answer (U2).
@@ -45,11 +46,13 @@ class MinePage extends ConsumerWidget {
               )
             : ListView.builder(
                 padding: const EdgeInsets.all(Hy.s4),
-                itemCount: entries.length,
-                itemBuilder: (_, i) => Padding(
-                  padding: const EdgeInsets.only(bottom: Hy.s3),
-                  child: EntryCard(entry: entries[i]),
-                ),
+                itemCount: entries.length + 1,
+                itemBuilder: (_, i) => i == 0
+                    ? const NewsCard()
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: Hy.s3),
+                        child: EntryCard(entry: entries[i - 1]),
+                      ),
               ),
       ),
     );

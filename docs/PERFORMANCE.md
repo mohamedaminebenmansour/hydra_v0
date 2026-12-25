@@ -9,7 +9,7 @@
 | Camera | Closed as soon as the photo is taken, and after 60 s without a touch. `camera` does not close by itself when the app goes behind: do it |
 | Position | One reading, high accuracy, 10 s at most (`RULES.md` C2). Never a stream, except on an open map, stopped when leaving it |
 | Network waking up | Send together, reuse the connection. Each small request keeps the radio awake for seconds after it |
-| Background work | One job, only with network. No timer, no permanent service, no lock that keeps the phone awake |
+| Background work | One job, only with network; a second one every half hour, only while a person who asked it waits for an answer of the office, never at night. No other timer, no permanent service, no lock that keeps the phone awake |
 | Drawing | No animation that never ends. No large transparent or blurred layer |
 
 Reading once a position costs little. Following a person all day is what costs, and we do not do it.
