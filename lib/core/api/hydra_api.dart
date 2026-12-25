@@ -90,6 +90,12 @@ class HydraUnreachable implements Exception {
   String toString() => 'HydraUnreachable($cause)';
 }
 
+/// The server answers, but falls on this request (500…). The next one can pass:
+/// what stops here must not stop the rest.
+class HydraFailed extends HydraUnreachable {
+  const HydraFailed(int super.status);
+}
+
 class CodeNeeded implements Exception {
   const CodeNeeded();
 }

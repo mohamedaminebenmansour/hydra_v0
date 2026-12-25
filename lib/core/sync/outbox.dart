@@ -62,6 +62,8 @@ class Outbox {
           )
           ..orderBy([
             OrderingTerm.desc(_db.mediaRows.kind),
+            // A file that failed takes its turn again after the others.
+            OrderingTerm.asc(_db.mediaRows.nextTryAt),
             OrderingTerm.asc(_db.mediaRows.createdAt),
           ]);
     if (!photos) {

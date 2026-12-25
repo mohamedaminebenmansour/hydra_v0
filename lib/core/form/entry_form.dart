@@ -133,9 +133,11 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
 
   void _keep(EntryDraft draft) {
     final entries = _entries;
-    _writing = _writing.then(
-      (_) => draft.isEmpty ? null : entries.saveDraft(draft),
-    );
+    _writing = _writing
+        .then((_) => draft.isEmpty ? null : entries.saveDraft(draft))
+        // One draft not written (phone full) must not refuse « Envoyer » for
+        // ever: that one writes everything again, and says when it cannot.
+        .catchError((Object e) => debugPrint('Draft not written: $e'));
   }
 
   // ---- Capture --------------------------------------------------------------

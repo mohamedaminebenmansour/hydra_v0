@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -13,6 +14,9 @@ class PhoneFiles implements FileStore {
   static const _side = 1920;
   static const _shortSide = 1080;
   static const _quality = 80;
+
+  /// One large photo as the camera makes it, before it is reduced.
+  static const _room = 4 * 1024 * 1024;
 
   Directory? _folder;
 
@@ -36,9 +40,16 @@ class PhoneFiles implements FileStore {
       minHeight: _side,
       quality: _quality,
     );
-    if (small == null) await File(rawPath).copy(path);
-    await delete(rawPath);
-    return _kept(id, MediaKind.photo, path);
+    try {
+      if (small == null) await File(rawPath).copy(path);
+      return await _kept(id, MediaKind.photo, path);
+    } on FileSystemException {
+      // Half a photo proves nothing, and holds the last space.
+      await delete(path);
+      rethrow;
+    } finally {
+      await delete(rawPath);
+    }
   }
 
   @override
@@ -74,6 +85,21 @@ class PhoneFiles implements FileStore {
   @override
   Future<void> write(String path, List<int> bytes) =>
       File(path).writeAsBytes(bytes, flush: true);
+
+  /// Android gives no simple figure: writing is the only sure answer. Asked
+  /// only after a failure.
+  @override
+  Future<bool> isFull() async {
+    final path = await newPath('space');
+    try {
+      await write(path, Uint8List(_room));
+      return false;
+    } on FileSystemException {
+      return true;
+    } finally {
+      await delete(path);
+    }
+  }
 
   @override
   Future<bool> has(String path) => File(path).exists();
