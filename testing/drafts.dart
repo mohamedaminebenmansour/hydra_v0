@@ -1,6 +1,8 @@
+import 'package:hydra_v0/core/api/models/speaker.dart';
 import 'package:hydra_v0/core/capture/captured.dart';
 import 'package:hydra_v0/core/entries/entry_draft.dart';
 import 'package:hydra_v0/core/entries/entry_repository.dart';
+import 'package:hydra_v0/core/entries/message_facts.dart';
 
 import 'phone.dart';
 
@@ -29,3 +31,31 @@ EntryDraft workDraft({
   quantity: quantity,
   files: [for (var i = 0; i < photos; i++) photo()],
 );
+
+/// « Dire », or a voice shared: one sound.
+EntryDraft sayDraft({
+  String? id,
+  EntryKind kind = EntryKind.message,
+  DateTime? at,
+  String? repliesTo,
+}) {
+  final voice = EntryRepository.newId();
+  return EntryDraft(
+    id: id ?? EntryRepository.newId(),
+    kind: kind,
+    siteId: siteId,
+    capturedAt: at ?? DateTime(2026, 12, 24, 8),
+    files: [
+      CapturedFile(
+        id: voice,
+        kind: MediaKind.voice,
+        path: 'media/$voice.m4a',
+        sha256: 'sha-$voice',
+      ),
+    ],
+    said: MessageFacts(
+      speaker: kind == EntryKind.shared ? const Speaker(name: 'Voisin') : null,
+      repliesTo: repliesTo,
+    ),
+  );
+}

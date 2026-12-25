@@ -29,31 +29,37 @@ class BigTile extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(Hy.s3),
-        child: Flex(
-          direction: wide ? Axis.horizontal : Axis.vertical,
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: wide ? Hy.s5 : Hy.s1,
-          children: [
-            // The picture takes the room that the word leaves.
-            Flexible(
-              child: Picture(
-                pic,
-                size: Hy.hugeIcon,
-                color: Hy.onBrand,
-                light: tone.light,
-                ground: tone.color,
-              ),
-            ),
-            _word(),
-          ],
-        ),
+      child: LayoutBuilder(
+        builder: (context, box) =>
+            _content(beside: wide || box.maxHeight < Hy.touch * 1.5),
       ),
     ),
   );
 
-  Widget _word() {
+  /// On a low screen the picture goes beside the word: it stays big enough.
+  Widget _content({required bool beside}) => Padding(
+    padding: EdgeInsets.all(beside ? Hy.s2 : Hy.s3),
+    child: Flex(
+      direction: beside ? Axis.horizontal : Axis.vertical,
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: beside ? (wide ? Hy.s5 : Hy.s3) : Hy.s1,
+      children: [
+        // The picture takes the room that the word leaves.
+        Flexible(
+          child: Picture(
+            pic,
+            size: Hy.hugeIcon,
+            color: Hy.onBrand,
+            light: tone.light,
+            ground: tone.color,
+          ),
+        ),
+        _word(beside: beside),
+      ],
+    ),
+  );
+
+  Widget _word({required bool beside}) {
     final word = Text(
       label,
       textAlign: TextAlign.center,
@@ -64,7 +70,9 @@ class BigTile extends StatelessWidget {
         fontWeight: FontWeight.w700,
       ),
     );
-    return wide ? Flexible(child: word) : FittedBox(child: word);
+    return beside
+        ? Flexible(child: FittedBox(child: word))
+        : FittedBox(child: word);
   }
 }
 

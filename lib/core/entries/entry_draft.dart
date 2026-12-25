@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../capture/captured.dart';
+import 'message_facts.dart';
 import 'team_line.dart';
 
 /// What the server calls each kind of fact.
@@ -11,10 +12,25 @@ enum EntryKind {
   paper('PAPER'),
   problem('PROBLEM'),
   team('TEAM'),
-  money('MONEY');
+  money('MONEY'),
+
+  /// « Dire ».
+  message('MESSAGE'),
+
+  /// A voice of WhatsApp, said by somebody else and shared into the app.
+  shared('SHARED'),
+
+  /// The answer to a question of the office.
+  reply('REPLY');
 
   const EntryKind(this.word);
+
+  /// Its name on this phone.
   final String word;
+
+  /// The three kinds of message are one for the server.
+  bool get isMessage => this == message || this == shared || this == reply;
+  String get sentAs => isMessage ? message.word : word;
 
   static EntryKind? ofWord(String word) =>
       values.where((k) => k.word == word).firstOrNull;
@@ -45,11 +61,14 @@ class EntryDraft {
     this.boxId,
     this.note,
     this.correctsId,
+    this.said = const MessageFacts(),
   });
 
   factory EntryDraft.fromJson(Map<String, dynamic> json) => EntryDraft(
     id: json['id'] as String,
-    kind: EntryKind.ofWord(json['kind'] as String)!,
+    kind: EntryKind.ofWord(
+      (json['own'] as Map?)?['kind'] as String? ?? json['kind'] as String,
+    )!,
     siteId: json['projectId'] as String,
     capturedAt: DateTime.parse(json['capturedAt'] as String),
     files: [
@@ -76,6 +95,9 @@ class EntryDraft {
     missing: (json['own'] as Map?)?['missing'] as String?,
     note: (json['own'] as Map? ?? json)['note'] as String?,
     correctsId: json['correctsId'] as String?,
+    said: MessageFacts.fromJson(
+      (json['own'] as Map?)?['said'] as Map<String, dynamic>?,
+    ),
   );
 
   /// Made on the phone at the first photo (rule A1).
@@ -108,10 +130,16 @@ class EntryDraft {
   final String? note;
   final String? correctsId;
 
+  /// Messages only.
+  final MessageFacts said;
+
   Iterable<CapturedFile> get photos =>
       files.where((f) => f.kind == MediaKind.photo);
   CapturedFile? get voice =>
       files.where((f) => f.kind == MediaKind.voice).firstOrNull;
+
+  Iterable<CapturedFile> get voices =>
+      files.where((f) => f.kind == MediaKind.voice);
 
   /// Nothing said yet: there is nothing to keep.
   bool get isEmpty =>
@@ -124,6 +152,7 @@ class EntryDraft {
   /// What gives the entry its sense is there (rule 4 of DESIGN.md).
   bool get canSend => switch (kind) {
     EntryKind.team => team.isNotEmpty,
+    EntryKind.shared => voices.isNotEmpty && said.speaker != null,
     EntryKind.money => (amount ?? 0) > 0 && boxId != null,
     _ => !isEmpty,
   };
@@ -138,6 +167,7 @@ class EntryDraft {
     PhonePosition? position,
     bool? blocking,
     List<TeamLine>? team,
+    MessageFacts? said,
     String? Function()? boxId,
     String? Function()? articleId,
     num? Function()? quantity,
@@ -159,6 +189,7 @@ class EntryDraft {
     position: position ?? this.position,
     blocking: blocking ?? this.blocking,
     team: team ?? this.team,
+    said: said ?? this.said,
     boxId: boxId == null ? this.boxId : boxId(),
     articleId: articleId == null ? this.articleId : articleId(),
     quantity: quantity == null ? this.quantity : quantity(),
@@ -177,7 +208,7 @@ class EntryDraft {
   Map<String, dynamic> toServer() => {
     'id': id,
     'projectId': siteId,
-    'kind': kind.word,
+    'kind': kind.sentAs,
     'capturedAt': capturedAt.toUtc().toIso8601String(),
     'articleId': articleId,
     'quantity': quantity,
@@ -194,7 +225,17 @@ class EntryDraft {
     'correctsId': correctsId,
     'files': files.length,
     'position': position?.toJson(),
+    if (kind.isMessage) ..._messageForServer,
   }..removeWhere((_, value) => value == null);
+
+  Map<String, dynamic> get _messageForServer => {
+    'source': kind == EntryKind.shared ? 'WHATSAPP' : 'SAID',
+    'speaker': said.speaker?.toServer(),
+    'saidFrom': said.dayFromFile ? 'FILE' : null,
+    'repliesTo': said.repliesTo,
+    // Known before they arrive: the same voice from two phones is one message.
+    'prints': [for (final v in voices) v.sha256],
+  };
 
   /// The office reads French and has one text for an entry: what is missing
   /// comes first, whatever the language of the phone.
@@ -213,6 +254,11 @@ class EntryDraft {
   Map<String, dynamic> toJson() => {
     ...toServer(),
     'media': [for (final f in files) f.toJson()],
-    'own': {'note': note, 'missing': missing},
+    'own': {
+      'note': note,
+      'missing': missing,
+      if (kind.isMessage) 'kind': kind.word,
+      if (kind.isMessage) 'said': said.toJson(),
+    },
   };
 }

@@ -119,7 +119,7 @@ A page that only reads (`home`, `outbox`, `money`) watches a provider of `core/`
 | Each action | Widget test that **counts the touches** and compares with the budget |
 | Contract | Each file of `contract/examples/` is read and written by the app, and by a server test |
 | Database change | Opens a saved copy of the version before |
-| Airplane story | 40 entries, 60 photos, cut in the middle, app killed: all arrive once |
+| Airplane story | 40 entries, 60 photos, then 20 messages; cut in the middle, app killed: all arrive once |
 | Real phone | By hand before each release: list in `PERFORMANCE.md` §5 |
 
 ## 9. The prototype

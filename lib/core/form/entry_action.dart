@@ -21,8 +21,10 @@ class EntryAction {
     this.photoHint,
     this.nothingYet,
     this.camera = true,
+    this.voice = false,
     this.position = true,
     this.onHome = true,
+    this.daily = false,
     this.after = '/',
   });
 
@@ -48,11 +50,18 @@ class EntryAction {
   /// False: no photo and no voice, the form opens at once.
   final bool camera;
 
+  /// « Dire »: the form opens at once on a large microphone; a photo stays one
+  /// touch away.
+  final bool voice;
+
   /// False: where the person stands says nothing here, so it is not asked.
   final bool position;
 
   /// False: opened from another page. The home page holds five.
   final bool onHome;
+
+  /// Said once a day: a line under the five big buttons, still one touch.
+  final bool daily;
 
   /// The page shown after « Envoyer ».
   final String after;

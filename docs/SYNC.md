@@ -69,6 +69,10 @@ Two people send the same delivery? Both are kept, and the server tells the offic
 
 Photos stay 7 days after they are received, then a small picture remains. Entries stay 90 days. What is not sent is never deleted. **Phone full**: a photo or an entry that cannot be written says « Le téléphone est plein », and the page stays with what was entered. A warning before, below 500 MB free, is left to do.
 
+**The voices of the office about a message** (a question, an answer) come the same way.
+
+**A sound shared by another app** is copied into the app at once, because WhatsApp takes its permission back. It waits as a draft (« Un message partagé attend ») until the person says who spoke. The phone sends its SHA-256 with the entry, before the file: the office then says « La voix est encore sur le téléphone de … », and the same voice from two phones is one message.
+
 ## 9. Old versions
 The app ignores fields it does not know, and a state it does not know is shown « Au bureau ». The server keeps reading what older apps send.
 « Too old » (the app sends what waits, then asks for the update) is left to do, before the first phone outside our hands.

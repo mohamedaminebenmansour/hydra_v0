@@ -11,7 +11,7 @@
 5. **No « are you sure? »**. « Annuler » stays 5 seconds after sending.
 6. **Always an answer**: on the phone, at the office, accepted, refused because.
 7. **No dead end.** No internet, no position, permission refused: the action still ends.
-8. **Five buttons at most on the home page.** A sixth must replace one, or live inside one.
+8. **Five buttons at most on the home page.** A sixth must replace one, or live inside one. « Équipe », said once a day, is a line under the five (`EntryAction.daily`); « Dire » took its place.
 9. **Understood without reading.** Every choice is a picture with its word, all seen together. A list to read is the last solution (articles, trades). Why: `RESEARCH.md`.
 
 ## 2. Touch budget
@@ -23,6 +23,9 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Livraison** | Livraison, photo, Envoyer | 3; with « il manque » 5 |
 | **Problème** | Problème, photo, Envoyer | 3; with voice 5 |
 | **Papier** | Papier, photo, amount, Envoyer | 4; invoice instead of ticket 5 |
+| **Dire** | Dire, speak, Envoyer | 3; with « Danger » 4 |
+| **A voice of WhatsApp** | Partager, HYDRA (outside the app), then: who spoke, the name, Envoyer | 3 |
+| **Répondre** to a question | Répondre, speak, Envoyer | 3 |
 | **Équipe du jour** | Équipe, « Comme la dernière fois », Envoyer | 3, plus one for each change |
 | **Mon argent** | Mon argent | 1, then the lock of the phone |
 | **Demander de l'argent** | Mon argent, Demander, amount, Envoyer | 4 |
@@ -61,7 +64,7 @@ Left to do: a button « listen » that plays the words of the page, recorded by 
 | Piece | For |
 |---|---|
 | `Picture`, `PicTitle` | Our drawings, `assets/pictures`, the same files as the website |
-| `BigTile` | A button of the home page |
+| `BigTile` | A button of the home page. On a low screen its picture goes beside the word |
 | `MainButton` | The one big button. Green when the fact leaves the phone |
 | `PicChoice`, `PicTile`, `SquareGrid` | One answer among a few, each a picture |
 | `PhotoSquares` | Photos, « + Photo », « Parler » |

@@ -48,6 +48,7 @@ class FakePhone {
         cameraProvider.overrideWithValue(camera),
         scannerProvider.overrideWithValue(scanner),
         voiceProvider.overrideWithValue(voice),
+        shareProvider.overrideWithValue(share),
         speakerProvider.overrideWithValue(speaker),
         locationProvider.overrideWithValue(location),
         fileStoreProvider.overrideWithValue(files),
@@ -69,6 +70,7 @@ class FakePhone {
   final scanner = FakeScanner();
   final voice = FakeVoice();
   final speaker = FakeSpeaker();
+  final share = FakeShare();
   final location = FakeLocation();
   final files = FakeFiles();
   final clock = FakeClock();

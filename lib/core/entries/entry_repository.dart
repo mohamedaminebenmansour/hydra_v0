@@ -9,6 +9,7 @@ import '../db/app_database.dart';
 import 'entry.dart';
 import 'entry_draft.dart';
 import 'entry_state.dart';
+import 'message_facts.dart';
 import 'office_answer.dart';
 
 /// The one way to save a fact. Reads and writes this phone only.
@@ -143,6 +144,30 @@ class EntryRepository {
         ),
       );
 
+  /// Sounds shared by another app. They join those shared before and not sent:
+  /// nothing is lost, and who spoke is asked again.
+  Future<void> addShared(
+    List<CapturedFile> sounds, {
+    required String siteId,
+    required DateTime? saidAt,
+  }) async {
+    final draft =
+        await readDraft(EntryKind.shared) ??
+        EntryDraft(
+          id: newId(),
+          kind: EntryKind.shared,
+          siteId: siteId,
+          capturedAt: saidAt ?? _now(),
+          said: MessageFacts(dayFromFile: saidAt != null),
+        );
+    await saveDraft(
+      draft.copyWith(
+        files: [...draft.files, ...sounds],
+        said: draft.said.by(null),
+      ),
+    );
+  }
+
   Future<EntryDraft?> readDraft(EntryKind kind) async {
     final row = await (_db.select(
       _db.draftRows,
@@ -150,6 +175,11 @@ class EntryRepository {
     if (row == null) return null;
     return EntryDraft.fromJson(jsonDecode(row.body) as Map<String, dynamic>);
   }
+
+  Stream<bool> watchHasDraft(EntryKind kind) =>
+      (_db.select(_db.draftRows)..where((d) => d.id.equals(_draftId(kind))))
+          .watch()
+          .map((r) => r.isNotEmpty);
 
   /// The person starts again: the files of the draft go too.
   Future<void> dropDraft(EntryKind kind) async {

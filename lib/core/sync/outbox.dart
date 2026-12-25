@@ -86,7 +86,14 @@ class Outbox {
     if (answer?.received ?? false) {
       return _setEntry(
         row.id,
-        EntryRowsCompanion(state: Value(EntryState.sent.name)),
+        // The office gives no answer to an answer: received, it is finished.
+        EntryRowsCompanion(
+          state: Value(
+            row.kind == EntryKind.reply.word
+                ? EntryState.accepted.name
+                : EntryState.sent.name,
+          ),
+        ),
       );
     }
     if (answer?.rejected ?? false) {
@@ -175,7 +182,7 @@ class Outbox {
           EntryRowsCompanion.insert(
             id: item.id,
             ownerId: ownerId,
-            kind: item.kind,
+            kind: row?.kind ?? item.kind,
             siteId: item.projectId,
             capturedAt: row?.capturedAt ?? item.capturedAt,
             state: EntryState.ofServer(item.state).name,
@@ -193,22 +200,33 @@ class Outbox {
     }
   }
 
-  /// The refusals of the last days that have a voice, to hear without internet.
-  Future<List<String>> spokenRefusals() async {
+  /// The voices of the office of the last days, to hear without internet: a
+  /// refusal, a question, an answer.
+  Future<List<String>> officeVoices() async {
     final rows =
         await (_db.select(_db.entryRows)..where(
               (e) =>
                   e.ownerId.equals(ownerId) &
-                  e.state.equals(EntryState.refused.name) &
-                  e.decidedAt.isBiggerThanValue(
-                    _now().subtract(const Duration(days: Cleaning.photoDays)),
-                  ),
+                  (e.state.equals(EntryState.refused.name) |
+                      e.kind.isIn([
+                        EntryKind.message.word,
+                        EntryKind.shared.word,
+                      ])) &
+                  (e.decidedAt.isNull() |
+                      e.decidedAt.isBiggerThanValue(
+                        _now().subtract(
+                          const Duration(days: Cleaning.photoDays),
+                        ),
+                      )),
             ))
             .get();
-    return [
-      for (final row in rows)
-        if (EntryRepository.toEntry(row, const []).answer.hasVoice) row.id,
-    ];
+    final voices = <String>[];
+    for (final row in rows) {
+      final answer = EntryRepository.toEntry(row, const []).answer;
+      if (answer.hasVoice) voices.add(row.id);
+      voices.addAll(answer.message?.voices ?? const []);
+    }
+    return voices;
   }
 
   Future<void> _fileAtServer(String id, String entryId) => _db

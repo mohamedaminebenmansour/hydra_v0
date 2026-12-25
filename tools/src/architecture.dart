@@ -59,7 +59,7 @@ const coreFolders = <String, ({Set<String> folders, Set<String> packages})>{
     },
   ),
   'entries': (
-    folders: {'capture', 'db', 'session'},
+    folders: {'api', 'capture', 'db', 'session'},
     packages: {'drift', 'uuid'},
   ),
   'sync': (

@@ -54,6 +54,22 @@ void main() {
     expect(_rules({manifest: 'ACCESS_BACKGROUND_LOCATION'}), ['C4']);
   });
 
+  test('C1: another app may share a sound, nothing else', () {
+    const manifest = 'android/app/src/main/AndroidManifest.xml';
+    String takes(String type) =>
+        '<intent-filter>\n<data android:mimeType="$type"/>\n</intent-filter>';
+    expect(_rules({manifest: takes('audio/*')}), isEmpty);
+    expect(_rules({manifest: takes('image/*')}), ['C1']);
+    expect(_rules({manifest: takes('*/*')}), ['C1']);
+    // What the app asks of others is not what it takes from them.
+    expect(
+      _rules({
+        manifest: '<intent><data android:mimeType="text/plain"/></intent>',
+      }),
+      isEmpty,
+    );
+  });
+
   test('C1: the gallery package may leave, not come back', () {
     const with_ = {'pubspec.yaml': 'dependencies:\n  image_picker: ^1.0.0\n'};
     expect(_rules(with_), ['C1']);

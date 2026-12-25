@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'captured.dart';
 import 'ports.dart';
+import 'shared_sound.dart';
 
 /// PERFORMANCE.md §3: a photo is 1920 px on its long side, JPEG 80.
 class PhoneFiles implements FileStore {
@@ -57,6 +58,22 @@ class PhoneFiles implements FileStore {
     final file = File(path);
     if (!file.existsSync() || await file.length() == 0) return null;
     return _kept(id, MediaKind.voice, path);
+  }
+
+  @override
+  Future<CapturedFile?> keepShared(String id, String path) async {
+    final file = File(path);
+    final head = Uint8List.fromList(
+      await file.openRead(0, 16).expand((bytes) => bytes).toList(),
+    );
+    try {
+      if (!SharedSound.isSound(head)) return null;
+      final kept = await newPath('$id.audio');
+      await file.copy(kept);
+      return await _kept(id, MediaKind.voice, kept);
+    } finally {
+      await delete(path);
+    }
   }
 
   @override

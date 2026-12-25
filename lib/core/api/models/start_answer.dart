@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'speaker.dart';
+
 /// `GET /api/mobile/start`: what the app needs to work without internet.
 @immutable
 class StartAnswer {
@@ -78,6 +80,7 @@ class Site {
     required this.name,
     required this.articles,
     this.team = const [],
+    this.speakers = const [],
   });
 
   factory Site.fromJson(Map<String, dynamic> json) => Site(
@@ -91,6 +94,10 @@ class Site {
       for (final l in json['team'] as List? ?? const [])
         LastTeam.fromJson(l as Map<String, dynamic>),
     ],
+    speakers: [
+      for (final s in json['speakers'] as List? ?? const [])
+        Speaker.fromJson(s as Map<String, dynamic>),
+    ],
   );
 
   final String id;
@@ -99,6 +106,10 @@ class Site {
 
   /// The people of the last sheet of the day.
   final List<LastTeam> team;
+
+  /// Who may have said a voice shared from this phone. Empty with an older
+  /// server: a name is typed.
+  final List<Speaker> speakers;
 
   Article? article(String? id) => articles.where((a) => a.id == id).firstOrNull;
 }

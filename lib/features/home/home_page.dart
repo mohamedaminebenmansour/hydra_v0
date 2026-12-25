@@ -54,6 +54,13 @@ class HomePage extends ConsumerWidget {
           spacing: Hy.s3,
           children: [
             const SyncBar(),
+            if (ref.watch(sharedWaitsProvider).value ?? false)
+              NoticeBar(
+                tone: StatusTone.wait,
+                text: words.sharedWaits,
+                action: words.see,
+                onAction: () => context.push('/shared'),
+              ),
             if (site != null) _SiteCard(site: site, sites: start!.sites),
             Expanded(child: _body(ref, words, start, site)),
           ],
@@ -71,9 +78,18 @@ class HomePage extends ConsumerWidget {
       for (final a in ref.watch(actionsProvider))
         if (a.onHome && start.rights.contains(a.right)) a,
     ];
-    return actions.isEmpty
-        ? EmptyState(icon: Icons.lock_outline, text: words.noAction)
-        : _Tiles(actions: actions);
+    if (actions.isEmpty) {
+      return EmptyState(icon: Icons.lock_outline, text: words.noAction);
+    }
+    return Column(
+      spacing: Hy.s3,
+      children: [
+        Expanded(child: _Tiles(actions: [...actions.where((a) => !a.daily)])),
+        for (final a in actions)
+          if (a.daily) _DailyLine(action: a),
+        const SizedBox(height: Hy.s1),
+      ],
+    );
   }
 }
 
@@ -112,10 +128,35 @@ class _Tiles extends StatelessWidget {
               ),
             ),
           ),
-        const SizedBox(height: Hy.s1),
       ],
     );
   }
+}
+
+/// What is said once a day, under the five.
+class _DailyLine extends StatelessWidget {
+  const _DailyLine({required this.action});
+
+  final EntryAction action;
+
+  @override
+  Widget build(BuildContext context) => HyCard(
+    lineColor: Hy.fieldLine,
+    onTap: () => context.push(action.path),
+    child: Row(
+      spacing: Hy.s3,
+      children: [
+        Picture(action.pic, size: Hy.icon, color: action.tone.color),
+        Expanded(
+          child: Text(
+            action.label(L10n.of(context)),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        const Icon(Icons.chevron_right, size: Hy.icon, color: Hy.ink2),
+      ],
+    ),
+  );
 }
 
 class _SiteCard extends ConsumerWidget {

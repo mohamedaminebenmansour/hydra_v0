@@ -170,7 +170,7 @@ class SyncEngine {
       }
     }
     try {
-      await voices.bring(await outbox.spokenRefusals());
+      await voices.bring(await outbox.officeVoices());
     } on HydraFailed catch (e) {
       cause ??= e;
     }

@@ -33,7 +33,7 @@ A decision is **never** queued without internet: somebody else may have decided 
 | Sends by itself | Now | After each save, when the network returns, when the app opens. Some phone brands stop background work, so the app always shows what is not sent yet |
 | Good photo for the owner | Now | 1,920 px instead of 640; first the whole view, then the detail |
 | Position and time on each photo | Now | One reading per entry, while the person frames the photo. Never blocks |
-| No photo from the gallery | Now | Camera inside the app only. It stops easy cheating, not all cheating: a second person still accepts |
+| No photo from the gallery | Now | Camera inside the app only (a **sound** may be shared since « Dire »). It stops easy cheating, not all cheating: a second person still accepts |
 | Photo of invoices and papers | Now | Button « Papier »: ticket, invoice, delivery note, other. The office reads it |
 | Voice | Now | Attached to any entry, 60 seconds by default, a company setting |
 | Architecture and documents for any AI | Now | This folder. Step 0 makes GitHub refuse what breaks the rules |
@@ -62,6 +62,7 @@ Each step is one or more small pull requests. « Server » means `hydraManagmnet
 | **2 Base of the app** (done) | Local database, sign-in, outbox, camera, voice, position, shared buttons. The old connection is removed | 40 entries and 60 photos in airplane mode all arrive, once |
 | **3 Four actions** (done, not yet on a real phone) | Travail, Livraison, Problème, Papier, and « Mes envois » with accepted, refused, corrected | Each action within its touch budget |
 | **4 Team and my money** (done, not yet on a real phone) | « Équipe du jour » by trade, « Mon argent », « Demander de l'argent » | The figures equal those of HYDRA |
+| **4 b Dire** (done, not yet on a real phone; road step 22 of `hydraManagmnet`, T183, D298) | A voice for the office, a voice of WhatsApp shared into the app, a question answered by voice | 20 messages in airplane mode all arrive, once |
 | **Gate** | One site, three phones, two weeks. See §5 | The numbers of §5 |
 | **5 Workers by name** | List of workers, checkbox, half day, advances, left to pay | One pay period equals the paper |
 | **6 Gestion and video** | Photos, « À décider », four figures; video of 30 s | A decision in 2 touches |
@@ -92,7 +93,7 @@ The limits are proposals of the plan, not figures taken from a study.
 | Sending in pieces | For every file (`MOBILE-APP` SYN-04) | Only for video, step 6. A photo of 500 KB is simply sent again |
 | Addresses of the server | `/api/sync/…` (`37` §6) | `/api/mobile/…` (`terrain-mobile` §10) |
 | Client generated from the contract | Yes (`MOBILE-APP` §7) | No: small handwritten client, and the **same JSON examples tested on both sides** |
-| Home | Bottom bar with ⊕ (`MOBILE-APP` §6), 6 buttons (`38`) | Five buttons, three tabs |
+| Home | Bottom bar with ⊕ (`MOBILE-APP` §6), 6 buttons (`38`) | Five buttons, one line for the day, three tabs |
 | Photo | 640 px (`DESIGN-RULES` §2) | 1,920 px, quality 80 |
 | Voice | 15 s in the code, 60 s, 3 min | 60 s by default, a setting |
 | Decide on the phone | « Web decides » (`37`), « yes » (`MOBILE-APP`) | Both: not in the first version; step 6, with internet only |

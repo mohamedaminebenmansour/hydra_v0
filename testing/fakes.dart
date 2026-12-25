@@ -7,6 +7,7 @@ import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/sign_in_answer.dart';
 import 'package:hydra_v0/core/capture/captured.dart';
 import 'package:hydra_v0/core/capture/ports.dart';
+import 'package:hydra_v0/core/capture/shared_sound.dart';
 import 'package:hydra_v0/core/session/phone_lock.dart';
 import 'package:hydra_v0/core/session/token_store.dart';
 import 'package:hydra_v0/core/sync/background_job.dart';
@@ -239,6 +240,27 @@ class FakeLocation implements LocationPort {
   }
 }
 
+class FakeShare implements SharePort {
+  final waiting = <SharedSound>[];
+  void Function() _arrived = () {};
+
+  /// WhatsApp gives this file while the app is open.
+  void give(String name, {int size = 1000}) {
+    waiting.add(SharedSound(path: 'cache/$name', name: name, size: size));
+    _arrived();
+  }
+
+  @override
+  Future<List<SharedSound>> take() async {
+    final all = [...waiting];
+    waiting.clear();
+    return all;
+  }
+
+  @override
+  void onArrival(void Function() arrived) => _arrived = arrived;
+}
+
 class FakeFiles implements FileStore {
   final kept = <String>{};
 
@@ -266,6 +288,13 @@ class FakeFiles implements FileStore {
   @override
   Future<CapturedFile?> keepVoice(String id, String path) async =>
       _keep(id, MediaKind.voice, path);
+
+  /// A name that ends with .pdf is not a sound.
+  @override
+  Future<CapturedFile?> keepShared(String id, String path) async =>
+      path.endsWith('.pdf')
+      ? null
+      : _keep(id, MediaKind.voice, 'media/$id.audio');
 
   @override
   Future<CapturedFile?> copy(String id, MediaKind kind, String from) async =>

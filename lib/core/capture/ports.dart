@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'captured.dart';
+import 'shared_sound.dart';
 
 /// Our camera inside the app. There is no way in for a picture of the gallery
 /// (rule C1).
@@ -49,6 +50,15 @@ abstract interface class LocationPort {
   Future<PhonePosition?> read();
 }
 
+/// What another app gives with « Partager »: sounds only (rule C1).
+abstract interface class SharePort {
+  /// Gives each sound one time.
+  Future<List<SharedSound>> take();
+
+  /// Something was shared while the app is open.
+  void onArrival(void Function() arrived);
+}
+
 /// The files of the app: small, named by their id, with their SHA-256.
 abstract interface class FileStore {
   Future<String> newPath(String name);
@@ -58,6 +68,9 @@ abstract interface class FileStore {
 
   /// Null when the recording is empty.
   Future<CapturedFile?> keepVoice(String id, String path);
+
+  /// A sound shared by another app, moved here. Null when it is not a sound.
+  Future<CapturedFile?> keepShared(String id, String path);
 
   /// The same file for a correction. Null when it is no longer here.
   Future<CapturedFile?> copy(String id, MediaKind kind, String from);

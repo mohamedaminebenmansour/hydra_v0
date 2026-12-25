@@ -53,7 +53,9 @@ enum Pic {
   manhole,
   valve,
   pump,
-  test;
+  test,
+  say,
+  danger;
 
   const Pic({this.followsReading = false});
 

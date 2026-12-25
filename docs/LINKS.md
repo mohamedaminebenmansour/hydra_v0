@@ -31,6 +31,8 @@
 | A package | Its adapter only. If a feature changes too, the adapter was wrong | |
 
 | The code of the office on the server (`PhoneCodes`: `HYDRA-` and 8 digits) | `scan_view.dart`, `office_code.dart` | |
+| What a message became on the server (`VoiceMine`), its subjects (`MATERIAL`, `DANGER`…) | `office_message.dart`, `message_card.dart`, `say_action.dart`; a subject the phone does not know is not shown | |
+| What Android may share into the app (`AndroidManifest.xml`) | `ShareReceiver.kt`, `SharedSound.isSound`, the types that the server takes (`PhoneFile`), rule C1 | ● |
 | A reason of refusal on the server (`RefuseReason`) | `refusal_card.dart`: its picture and its words in three languages; until then the words of the office | |
 | A picture name given by the server (`WorkPictures`) | `Pic`, and `looks.dart` for the word of a kind of work; until then the general picture | ● |
 | A picture (`assets/pictures`) | `Pic`, the same drawing on the website | ● |
@@ -49,6 +51,7 @@ photo on site → entry (article, quantity) → office accepts → quantity of t
 | Problème | « Signalement », who must act, delay |
 | Papier: ticket | Cash box, « Mon argent », cost of the site |
 | Papier: invoice, delivery note | The office's list to record. Never a payment by itself |
+| Dire, a voice shared, « Répondre » | « À écouter » at the office. A person listens and makes a request, a problem, or an answer. Alone it changes nothing |
 | Équipe du jour | Sheet of the day: hours and cost by article. Said again, it replaces the people of that day only; step 5: days and money of each worker |
 | Demander de l'argent | « Demandes d'argent » at the office. The answer is an ordinary transfer, received in « Ma caisse »; asking moves nothing |
 
