@@ -46,6 +46,7 @@ class FakePhone {
         databaseProvider.overrideWithValue(db),
         hydraApiProvider.overrideWithValue(server),
         cameraProvider.overrideWithValue(camera),
+        scannerProvider.overrideWithValue(scanner),
         voiceProvider.overrideWithValue(voice),
         speakerProvider.overrideWithValue(speaker),
         locationProvider.overrideWithValue(location),
@@ -65,6 +66,7 @@ class FakePhone {
   final FakeTokenStore tokens;
   final server = FakeServer();
   final camera = FakeCamera();
+  final scanner = FakeScanner();
   final voice = FakeVoice();
   final speaker = FakeSpeaker();
   final location = FakeLocation();

@@ -20,6 +20,15 @@ abstract interface class CameraPort {
   Future<void> close();
 }
 
+/// Looks for the image of the office with the camera, to sign in. Keeps no
+/// picture.
+abstract interface class ScannerPort {
+  /// Calls [onFound] with the text of each image seen, until [close].
+  Future<CameraAnswer> open(ValueChanged<String> onFound);
+  Widget preview();
+  Future<void> close();
+}
+
 enum CameraAnswer { ready, refused, missing }
 
 abstract interface class VoicePort {

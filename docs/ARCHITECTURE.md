@@ -74,6 +74,7 @@ No other pattern without a reason in the pull request. No base classes « for la
 | Navigation | `go_router` | Advised by Flutter | |
 | Camera | `camera` (flutter.dev) | Opens at once, no second confirmation, app is not closed behind it | `image_picker`: opens another app; Android may then close ours |
 | Voice | `record` | AAC in the size we need | |
+| Code of the office | `zxing2` | An ordinary algorithm in Dart on the pictures of `camera`. Not `mobile_scanner`: on Android it reads with a learned model (D160) | |
 | Voice of the office | `just_audio` | Plays AAC and Opus, what browsers record. The phone never speaks by itself (D160) | |
 | Position | `geolocator` | Already used | |
 | Background | `workmanager` | Uses Android's own scheduler | A permanent service |

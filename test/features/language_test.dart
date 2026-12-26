@@ -48,7 +48,7 @@ void main() {
     final phone = await openApp(tester, phone: FakePhone(person: null));
     await tester.tap(find.text('العربية'));
     await settle(tester);
-    expect(find.widgetWithText(FilledButton, ar.signIn), findsOneWidget);
+    expect(find.text(ar.scanCode), findsOneWidget);
     await closeApp(tester, phone);
   });
 

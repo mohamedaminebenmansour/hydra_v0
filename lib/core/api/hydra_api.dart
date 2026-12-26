@@ -11,6 +11,13 @@ abstract interface class HydraApi {
     String? code,
   });
 
+  /// With the code shown by the office: the text of its image, or its digits.
+  Future<SignInAnswer> signInWithCode({
+    required String officeCode,
+    required String phoneName,
+    String? code,
+  });
+
   Future<void> signOut(String token);
 
   /// The answer of one address, or null when nothing changed since [etag].

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/hydra_api.dart';
 import '../api/models/money_answer.dart';
+import '../api/models/sign_in_answer.dart';
 import '../api/models/start_answer.dart';
 import '../api/providers.dart';
 import '../db/app_database.dart';
@@ -24,23 +25,36 @@ class Session extends Notifier<SignedIn?> {
   SignedIn? build() => ref.watch(firstPersonProvider);
 
   /// Throws what [HydraApi.signIn] throws: the screen says it in words.
-  Future<void> signIn(String email, String password, String? code) async {
-    final answer = await ref
+  Future<void> signIn(String email, String password, String? code) async =>
+      _enter(
+        await ref
+            .read(hydraApiProvider)
+            .signIn(
+              email: email.trim(),
+              password: password,
+              code: code,
+              phoneName: await ref.read(phoneNameProvider)(),
+            ),
+      );
+
+  /// The same, with the code shown by the office.
+  Future<void> signInWithCode(String officeCode, String? code) async => _enter(
+    await ref
         .read(hydraApiProvider)
-        .signIn(
-          email: email.trim(),
-          password: password,
+        .signInWithCode(
+          officeCode: officeCode,
           code: code,
           phoneName: await ref.read(phoneNameProvider)(),
-        );
-    await _set(
-      SignedIn(
-        personId: answer.personId,
-        personName: answer.personName,
-        token: answer.token,
-      ),
-    );
-  }
+        ),
+  );
+
+  Future<void> _enter(SignInAnswer answer) => _set(
+    SignedIn(
+      personId: answer.personId,
+      personName: answer.personName,
+      token: answer.token,
+    ),
+  );
 
   /// The server refused the token: nothing on the phone is lost.
   Future<void> end() async {

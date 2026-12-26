@@ -66,6 +66,7 @@ Left to do: a button « listen » that plays the words of the page, recorded by 
 | `PicChoice`, `PicTile`, `SquareGrid` | One answer among a few, each a picture |
 | `PhotoSquares` | Photos, « + Photo », « Parler » |
 | `NumberPad` (in a form: `NumberField`) | A number with our own large keys |
+| `NumberKeys` | The same keys alone: the code of the office |
 | `StepCard` | One more, one less |
 | `SwitchCard` | A yes that is a warning |
 | `PickCard` with `pickOne` | Last used, then « changer ». A picture on each line when the server gives one |
