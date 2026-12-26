@@ -12,6 +12,7 @@ List<Problem> checkContent(Project project) => [
   for (final file in project.sources)
     if (Project.isNewTree(file.key)) ..._sourceProblems(file.key, file.value),
   ..._permissionProblems(project),
+  ..._sharingProblems(project),
   ..._packageProblems(project),
   ..._languageProblems(project),
 ];
@@ -104,6 +105,20 @@ Iterable<Problem> _permissionProblems(Project project) sync* {
     if (!path.endsWith('.xml') && !path.endsWith('.plist')) continue;
     for (final name in refusedPermissions.where(text.contains)) {
       yield Problem('C4', path, '$name: no position in the background');
+    }
+  }
+}
+
+/// « Partager » gives sounds only: a shared photo would be the gallery.
+Iterable<Problem> _sharingProblems(Project project) sync* {
+  final receives = RegExp('<intent-filter.*?</intent-filter>', dotAll: true);
+  final type = RegExp('mimeType="([^"]*)"');
+  for (final MapEntry(key: path, value: text) in project.files.entries) {
+    if (!path.endsWith('AndroidManifest.xml')) continue;
+    final filters = receives.allMatches(text).map((m) => m[0]).join();
+    for (final found in type.allMatches(filters)) {
+      if (found[1]!.startsWith('audio/')) continue;
+      yield Problem('C1', path, '${found[1]}: only a sound may be shared');
     }
   }
 }

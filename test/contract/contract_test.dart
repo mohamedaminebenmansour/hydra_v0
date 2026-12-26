@@ -9,6 +9,7 @@ import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/money_answer.dart';
 import 'package:hydra_v0/core/api/models/start_answer.dart';
 import 'package:hydra_v0/core/entries/entry_draft.dart';
+import 'package:hydra_v0/core/entries/office_message.dart';
 import 'package:hydra_v0/core/form/looks.dart';
 import 'package:hydra_v0/core/ui/pictures.dart';
 
@@ -84,6 +85,7 @@ void main() {
     expect(start.sites.single.articles.single.unit, 'ML');
     expect(start.problems.single.label, "Panne d'engin");
     expect(start.setting.reminderHour, 18);
+    expect((start.news!.from, start.news!.to), (7 * 60, 19 * 60));
     expect(start.trades, ['Maçon', 'Manœuvre']);
     expect(start.tradeLooks['Maçon']!.english, 'Mason');
     expect(tradePic(start, 'Maçon'), Pic.mason);
@@ -140,7 +142,7 @@ void main() {
     final expected = json('entries-request');
     final entries = [
       for (final e in expected['entries'] as List)
-        EntryDraft.fromJson(e as Map<String, dynamic>),
+        EntryDraft.fromJson(_onPhone(e as Map<String, dynamic>)),
     ];
     late Map<String, dynamic> sent;
     final results =
@@ -170,7 +172,10 @@ void main() {
       }
       expect(written.keys.toSet().difference(_known), isEmpty);
     }
-    expect(results.where((r) => r.received), hasLength(7));
+    expect(
+      results.where((r) => r.received),
+      hasLength((expected['entries'] as List).length - 1),
+    );
     final refused = results.singleWhere((r) => r.rejected);
     expect(refused.message, startsWith('Ajoutez une photo'));
   });
@@ -185,8 +190,33 @@ void main() {
     expect(items.first.files, hasLength(1));
     expect(
       [for (final i in items) i.stateLabel],
-      [null, 'Ouvert', 'Reçu', 'Argent en route'],
+      [null, 'Ouvert', 'Reçu', 'Argent en route', null, null],
     );
+    final [asked, answered] = [
+      for (final i in items) ?OfficeMessage.of(i.json['message']),
+    ];
+    expect(asked.heard, isTrue);
+    expect(asked.asked!.words, 'Quel diamètre ?');
+    expect(asked.voices, ['00000000-0000-4000-8000-000000000039']);
+    expect(answered.answer!.words, 'Livré demain à 8 h');
+    expect(answered.became.single.title, '6 u Coude');
+    expect(answered.became.single.isProblem, isFalse);
+  });
+
+  test('who may have spoken on a chantier', () {
+    final site = StartAnswer.fromJson(json('start-response')).sites.single;
+    expect(
+      [for (final s in site.speakers) s.label],
+      [
+        'Conducteur Exemple',
+        'Sous-traitant Exemple',
+        'Le chef (Sous-traitant Exemple)',
+      ],
+    );
+    final [account, company, person] = site.speakers;
+    expect(account.toServer(), {'userId': account.userId});
+    expect(company.toServer(), {'partyId': company.partyId});
+    expect(person.toServer(), {'partyId': company.partyId, 'name': 'Le chef'});
   });
 
   test('a refusal carries the words of the server', () async {
@@ -217,7 +247,29 @@ void main() {
 const _known = {
   'id', 'projectId', 'kind', 'capturedAt', 'note', 'partyName', 'paperRef', //
   'quantity', 'uom', 'amount', 'articleId', 'correctsId', 'paperKind',
-  'category', 'blocking', 'files', 'position', 'team', 'boxId',
+  'category', 'blocking', 'files', 'position', 'team', 'boxId', 'source',
+  'speaker', 'saidFrom', 'repliesTo', 'prints',
+};
+
+/// The example as this phone keeps it: a message has its sounds, and says if
+/// it was spoken here or shared.
+Map<String, dynamic> _onPhone(Map<String, dynamic> e) => {
+  ...e,
+  if (e['kind'] == 'MESSAGE') ...{
+    'media': [
+      for (final (i, print) in (e['prints'] as List).indexed)
+        {'id': 'f$i', 'kind': 'voice', 'path': 'f$i', 'sha256': print},
+    ],
+    'own': {
+      'note': e['note'],
+      'kind': e['source'] == 'WHATSAPP' ? 'SHARED' : 'MESSAGE',
+      'said': {
+        'speaker': e['speaker'],
+        'dayFromFile': e['saidFrom'] == 'FILE',
+        'repliesTo': e['repliesTo'],
+      },
+    },
+  },
 };
 
 /// `07:42:00Z` and `07:42:00.000Z` are the same moment.

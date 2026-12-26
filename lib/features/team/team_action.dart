@@ -26,6 +26,7 @@ final teamAction = EntryAction(
   right: 'FIELD_CREATE',
   touches: 3,
   camera: false,
+  daily: true,
   label: (words) => words.team,
   nothingYet: (words) => words.teamNobody,
   fields: const TeamFields(),

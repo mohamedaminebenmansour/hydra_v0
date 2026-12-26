@@ -14,6 +14,7 @@ import '../core/session/providers.dart';
 import '../core/session/token_store.dart';
 import '../core/sync/background_job.dart';
 import '../core/sync/providers.dart';
+import '../core/sync/office_news.dart';
 import '../core/sync/reminder.dart';
 import '../core/sync/sync_engine.dart';
 import 'actions.dart';
@@ -30,6 +31,20 @@ List<Override> appOverrides(SignedIn? person) => [
         title: words.appName,
         body: words.reminderBody(waiting),
         channel: words.reminderChannel,
+      );
+    },
+  ),
+  newsWordsProvider.overrideWith(
+    (ref) => (news) async {
+      final words = _words(await chosenLanguage(ref.read(databaseProvider)));
+      return ReminderWords(
+        title: words.appName,
+        body: switch (news) {
+          OfficeNews.question => words.newsQuestion,
+          OfficeNews.refused => words.newsRefused,
+          OfficeNews.answer => words.newsAnswer,
+        },
+        channel: words.newsChannel,
       );
     },
   ),
@@ -53,18 +68,21 @@ Future<void> start() async {
 
 /// Called by Android without the app, when there is network.
 @pragma('vm:entry-point')
-void sendInBackground() => PhoneBackgroundJob.answer(() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  final person = await SecureTokenStore().read();
-  if (person == null || person.ended) return true;
-  final container = ProviderContainer(overrides: appOverrides(person));
-  try {
-    // The setting « photos on Wi-Fi » must be known before sending.
-    container.listen(startProvider, (_, _) {});
-    await container.read(startProvider.future);
-    final result = await container.read(syncProvider.notifier).now();
-    return result != SyncResult.offline;
-  } finally {
-    container.dispose();
-  }
-});
+void sendInBackground() =>
+    PhoneBackgroundJob.answer(({required looking}) async {
+      WidgetsFlutterBinding.ensureInitialized();
+      final person = await SecureTokenStore().read();
+      if (person == null || person.ended) return true;
+      final container = ProviderContainer(overrides: appOverrides(person));
+      try {
+        // The setting « photos on Wi-Fi » must be known before sending.
+        container.listen(startProvider, (_, _) {});
+        await container.read(startProvider.future);
+        final sync = container.read(syncProvider.notifier);
+        if (looking && sync.closedNow) return true;
+        final result = await sync.now();
+        return result != SyncResult.offline;
+      } finally {
+        container.dispose();
+      }
+    });

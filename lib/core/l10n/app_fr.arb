@@ -292,5 +292,52 @@
   "moneyGranted": "Accordé",
   "moneyComing": "Argent en route",
   "moneyGot": "Argent reçu",
-  "moneyCancelled": "Envoi annulé"
+  "moneyCancelled": "Envoi annulé",
+  "say": "Dire",
+  "sayPress": "Appuyez et parlez",
+  "sayNothing": "Appuyez sur le micro et parlez.",
+  "sayKind": "De quoi il s'agit, si vous voulez",
+  "sayMaterial": "Matériel",
+  "sayMachine": "Engin",
+  "sayPeople": "Personnes",
+  "sayDanger": "Danger",
+  "sharedTitle": "Message reçu",
+  "sharedWho": "Qui a parlé ?",
+  "sharedWaits": "Un message partagé attend : dites qui a parlé",
+  "sharedName": "Chercher ou écrire un nom",
+  "sharedListen": "Écouter le message",
+  "sharedTooLong": "Ce message est trop long : 2 Mo au plus. Demandez-le en plusieurs morceaux.",
+  "sharedNotASound": "Ce fichier n'est pas un message vocal.",
+  "sharedTooMany": "Six messages au plus en une fois. Envoyez ceux-ci, puis partagez les autres.",
+  "newsQuestion": "Une question du bureau vous attend.",
+  "newsRefused": "Une de vos saisies a été refusée.",
+  "newsAnswer": "Le bureau vous a répondu.",
+  "newsChannel": "Réponses du bureau",
+  "newsAsk": "Être prévenu quand le bureau répond ?",
+  "newsYes": "Oui",
+  "newsNo": "Non",
+  "newsSwitch": "Me prévenir quand le bureau répond",
+  "newsBlocked": "Android bloque les notifications. Permettez-les dans les réglages du téléphone.",
+  "reply": "Répondre",
+  "replyMine": "Ma réponse",
+  "replyGone": "Réponse envoyée",
+  "replySaved": "Votre réponse partira avec le réseau",
+  "messageAsked": "On vous demande une précision",
+  "messageQuestion": "Écouter la question",
+  "messageSent": "Envoyé",
+  "messageHeard": "Écouté",
+  "messageHeardBy": "Écouté par {name}",
+  "@messageHeardBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "soundErased": "Son supprimé, après le délai choisi par l'entreprise",
+  "messageDone": "Traité",
+  "messageClosed": "Fermé sans suite",
+  "becameDone": "Fait",
+  "becameRefused": "Refusé",
+  "becameWaiting": "En cours"
 }

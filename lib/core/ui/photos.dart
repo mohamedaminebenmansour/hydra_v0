@@ -88,7 +88,7 @@ class PhotoSquares extends StatelessWidget {
     required this.removeLabel,
     required this.onAdd,
     required this.onRemove,
-    required this.last,
+    this.last,
     super.key,
   });
 
@@ -100,7 +100,7 @@ class PhotoSquares extends StatelessWidget {
   /// Null when the entry holds all the photos it can.
   final VoidCallback? onAdd;
   final ValueChanged<int> onRemove;
-  final Widget last;
+  final Widget? last;
 
   @override
   Widget build(BuildContext context) => SquareGrid(
@@ -114,7 +114,7 @@ class PhotoSquares extends StatelessWidget {
           onRemove: () => onRemove(i),
         ),
       if (onAdd != null) PicTile(pic: Pic.cam, label: addLabel, onTap: onAdd),
-      last,
+      ?last,
     ],
   );
 }

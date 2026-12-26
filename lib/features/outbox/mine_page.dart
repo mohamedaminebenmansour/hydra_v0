@@ -21,6 +21,8 @@ import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/steps.dart';
 import '../../core/ui/tokens.dart';
+import 'message_card.dart';
+import 'news_card.dart';
 import 'refusal_card.dart';
 
 /// Mes envois: every entry has a state, from the phone to the answer (U2).
@@ -44,11 +46,13 @@ class MinePage extends ConsumerWidget {
               )
             : ListView.builder(
                 padding: const EdgeInsets.all(Hy.s4),
-                itemCount: entries.length,
-                itemBuilder: (_, i) => Padding(
-                  padding: const EdgeInsets.only(bottom: Hy.s3),
-                  child: EntryCard(entry: entries[i]),
-                ),
+                itemCount: entries.length + 1,
+                itemBuilder: (_, i) => i == 0
+                    ? const NewsCard()
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: Hy.s3),
+                        child: EntryCard(entry: entries[i - 1]),
+                      ),
               ),
       ),
     );
@@ -111,6 +115,7 @@ class EntryCard extends ConsumerWidget {
             RefusalCard(entry: entry)
           else if (detail != null)
             Text(words.own(detail)),
+          if (entry.draft.kind.isMessage) MessageCard(entry: entry),
           StepsTrack(reached: _reached),
           _States(entry: entry),
           _EntryButtons(entry: entry, action: action),
@@ -153,10 +158,13 @@ class EntryCard extends ConsumerWidget {
           },
           EntryKind.team => words.team,
           EntryKind.money => words.askMoney,
+          EntryKind.message || EntryKind.shared => words.say,
+          EntryKind.reply => words.replyMine,
         };
     return [
       words.own(name),
-      if (d.partyName case final party?) words.own(party),
+      if (d.partyName ?? d.said.speaker?.label case final party?)
+        words.own(party),
       if (d.kind == EntryKind.team)
         words.people((d.quantity ?? d.team.people).round())
       else if (d.quantity != null)
@@ -193,12 +201,41 @@ class _States extends StatelessWidget {
     _ => null,
   };
 
+  /// A message is not accepted or refused: it is heard, then something is made
+  /// of it.
+  String? _message(L10n words) {
+    if (entry.draft.kind == EntryKind.reply) {
+      return entry.state == EntryState.accepted ? words.replyGone : null;
+    }
+    final message = entry.answer.message;
+    if (message == null ||
+        (entry.state == EntryState.sent &&
+            !message.heard &&
+            message.asked == null)) {
+      return entry.state == EntryState.sent && entry.draft.kind.isMessage
+          ? words.messageSent
+          : null;
+    }
+    return switch (entry.state) {
+      EntryState.accepted => words.messageDone,
+      EntryState.refused => words.messageClosed,
+      EntryState.sent when message.asked != null => words.messageAsked,
+      EntryState.sent => switch (message.heardBy) {
+        final name? => words.messageHeardBy(words.own(name)),
+        null => words.messageHeard,
+      },
+      _ => null,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final words = L10n.of(context);
     // The words of the office are French; its codes are said in any language.
     final fromOffice =
-        _step(words) ?? (words.localeName == 'fr' ? entry.stateLabel : null);
+        _message(words) ??
+        _step(words) ??
+        (words.localeName == 'fr' ? entry.stateLabel : null);
     final (label, tone, icon) = switch (entry.state) {
       EntryState.saved => (
         words.stateSaved,
@@ -211,7 +248,11 @@ class _States extends StatelessWidget {
         StatusTone.ok,
         null,
       ),
-      EntryState.refused => (words.stateRefused, StatusTone.bad, null),
+      EntryState.refused => (
+        _message(words) ?? words.stateRefused,
+        StatusTone.bad,
+        null,
+      ),
       EntryState.stopped => (
         words.stateStopped,
         StatusTone.bad,
@@ -247,8 +288,10 @@ class _EntryButtons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = L10n.of(context);
     final action = this.action;
+    // A message closed by the office is said again, not corrected.
     final canCorrect =
-        entry.state == EntryState.refused || entry.state == EntryState.stopped;
+        (entry.state == EntryState.refused && !entry.draft.kind.isMessage) ||
+        entry.state == EntryState.stopped;
     if (canCorrect && action != null) {
       return _button(words.correct, Icons.edit, () async {
         final router = GoRouter.of(context);

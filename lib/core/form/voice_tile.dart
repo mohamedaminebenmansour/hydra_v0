@@ -17,6 +17,8 @@ class VoiceTile extends ConsumerStatefulWidget {
     required this.onStart,
     required this.onStop,
     required this.onRemove,
+    this.onSpeaking,
+    this.big = false,
     super.key,
   });
 
@@ -26,18 +28,32 @@ class VoiceTile extends ConsumerStatefulWidget {
   final Future<String?> Function() onStart;
   final Future<void> Function(String id) onStop;
   final VoidCallback onRemove;
+  final ValueChanged<bool>? onSpeaking;
+
+  /// The first thing of the page: « Dire ».
+  final bool big;
 
   @override
   ConsumerState<VoiceTile> createState() => VoiceTileState();
 }
 
 class VoiceTileState extends ConsumerState<VoiceTile> {
+  late final AppLifecycleListener _life;
   Timer? _clock;
   String? _id;
   int _seconds = 0;
 
+  /// A call, another app, the app closed while somebody speaks: Android gives
+  /// silence to an app that is not seen. What was said is kept.
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onHide: () => unawaited(stop()));
+  }
+
   @override
   void dispose() {
+    _life.dispose();
     _clock?.cancel();
     if (_id case final id?) unawaited(widget.onStop(id));
     super.dispose();
@@ -50,6 +66,7 @@ class VoiceTileState extends ConsumerState<VoiceTile> {
       _id = id;
       _seconds = 0;
     });
+    widget.onSpeaking?.call(id != null);
     if (id == null) {
       ScaffoldMessenger.of(
         context,
@@ -70,6 +87,7 @@ class VoiceTileState extends ConsumerState<VoiceTile> {
     if (id == null) return;
     setState(() => _id = null);
     await widget.onStop(id);
+    if (mounted) widget.onSpeaking?.call(false);
   }
 
   @override
@@ -83,9 +101,12 @@ class VoiceTileState extends ConsumerState<VoiceTile> {
           ? words.voiceStop(_seconds)
           : widget.recorded
           ? words.voiceAdded
+          : widget.big
+          ? words.sayPress
           : words.voiceAdd,
       chosen: recording || widget.recorded,
       tone: recording ? Hy.bad : Hy.ok,
+      size: widget.big ? Hy.picture : Hy.bigIcon,
       soft: recording ? Hy.badSoft : Hy.okSoft,
       onTap: recording
           ? stop

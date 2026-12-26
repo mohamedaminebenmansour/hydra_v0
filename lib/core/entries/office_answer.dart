@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'office_message.dart';
+
 /// What the office said, in codes: the phone says it in the language of the
 /// person (SV13). Empty with a server of before.
 @immutable
@@ -9,6 +11,8 @@ class OfficeAnswer {
     this.reasonCode,
     this.reasonNote,
     this.hasVoice = false,
+    this.voiceErased = false,
+    this.message,
   });
 
   factory OfficeAnswer.fromJson(Map<String, dynamic>? json) => OfficeAnswer(
@@ -16,6 +20,8 @@ class OfficeAnswer {
     reasonCode: json?['reasonCode'] as String?,
     reasonNote: json?['reasonNote'] as String?,
     hasVoice: json?['reasonVoice'] as bool? ?? false,
+    voiceErased: json?['reasonVoiceErased'] as bool? ?? false,
+    message: OfficeMessage.of(json?['message']),
   );
 
   /// Where the money is: `DRAFT`, `IN_TRANSIT`, `POSTED` or `VOID`.
@@ -26,7 +32,20 @@ class OfficeAnswer {
   final String? reasonNote;
   final bool hasVoice;
 
-  static const _keys = ['step', 'reasonCode', 'reasonNote', 'reasonVoice'];
+  /// The office spoke; the delay of the company deleted the sound (T197).
+  final bool voiceErased;
+
+  /// Messages only (T183).
+  final OfficeMessage? message;
+
+  static const _keys = [
+    'step',
+    'reasonCode',
+    'reasonNote',
+    'reasonVoice',
+    'reasonVoiceErased',
+    'message',
+  ];
 
   /// The part of a line of the server that is kept with the entry.
   static Map<String, dynamic> of(Map<String, dynamic> line) => {

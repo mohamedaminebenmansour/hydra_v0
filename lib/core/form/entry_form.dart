@@ -8,6 +8,7 @@ import '../capture/ports.dart';
 import '../capture/providers.dart';
 import '../entries/entry_draft.dart';
 import '../entries/entry_repository.dart';
+import '../entries/message_facts.dart';
 import '../entries/providers.dart';
 import '../session/providers.dart';
 import '../sync/providers.dart';
@@ -81,9 +82,12 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
     return _fresh();
   }
 
-  /// The team of yesterday must not become the team of today. A correction
-  /// keeps its day.
+  /// The answer to another question, or the team of yesterday: it must not
+  /// become the team of today. A correction keeps its day.
   bool _isOld(EntryDraft kept) {
+    if (kind == EntryKind.reply) {
+      return kept.said.repliesTo != ref.read(askedMessageProvider);
+    }
     if (kind != EntryKind.team || kept.correctsId != null) return false;
     final at = kept.capturedAt.toLocal();
     final now = ref.read(clockProvider)();
@@ -93,7 +97,9 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
 
   Future<EntryForm> _fresh() async {
     final site = ref.read(siteProvider);
-    final last = site == null ? null : await _entries.last(kind, site.id);
+    final last = site == null || kind.isMessage
+        ? null
+        : await _entries.last(kind, site.id);
     // An article stopped at the office is no longer proposed.
     final article = site?.article(last?.articleId);
     return EntryForm(
@@ -106,6 +112,11 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
         articleId: article?.id,
         unit: article?.unit,
         category: kind == EntryKind.problem ? _usualProblem(last) : null,
+        said: MessageFacts(
+          repliesTo: kind == EntryKind.reply
+              ? ref.read(askedMessageProvider)
+              : null,
+        ),
       ),
     );
   }
@@ -159,18 +170,27 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
 
   Future<void> addPhoto(String rawPath) async {
     final now = ref.read(clockProvider)();
+    final entries = _entries;
+    final draft = state.requireValue.draft;
     final file = await _files.keepPhoto(EntryRepository.newId(), rawPath);
-    if (!ref.mounted) return;
-    _addFile(file, now);
+    await _keepFile(file, now, entries, draft);
   }
 
-  void _addFile(CapturedFile file, DateTime at) => change(
-    (d) => d.copyWith(
+  /// The page may close while the photo is written or the microphone stops:
+  /// the file still joins the draft, which waits under the same button.
+  Future<void> _keepFile(
+    CapturedFile file,
+    DateTime at,
+    EntryRepository entries,
+    EntryDraft before,
+  ) async {
+    EntryDraft added(EntryDraft d) => d.copyWith(
       files: [...d.files, file],
       // The fact happened at the first photo, not when the page opened.
       capturedAt: d.files.isEmpty ? at : d.capturedAt,
-    ),
-  );
+    );
+    ref.mounted ? change(added) : await entries.saveDraft(added(before));
+  }
 
   /// The file goes with the next cleaning: a draft may still name it.
   void removeFile(String id) =>
@@ -190,9 +210,11 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
     final voice = ref.read(voiceProvider);
     final files = _files;
     final now = ref.read(clockProvider)();
+    final entries = _entries;
+    final draft = state.requireValue.draft;
     await voice.stop();
     final file = await files.keepVoice(id, await files.newPath('$id.m4a'));
-    if (file != null && ref.mounted) _addFile(file, now);
+    if (file != null) await _keepFile(file, now, entries, draft);
   }
 
   // ---- The end --------------------------------------------------------------

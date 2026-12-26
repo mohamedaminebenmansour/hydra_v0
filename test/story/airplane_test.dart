@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/db/app_database.dart';
+import 'package:hydra_v0/core/entries/entry_draft.dart';
 import 'package:hydra_v0/core/entries/entry_state.dart';
 import 'package:hydra_v0/core/entries/providers.dart';
 import 'package:hydra_v0/core/sync/network_port.dart';
@@ -18,70 +19,86 @@ import '../../testing/phone.dart';
 /// network that cuts, answers that are lost, an app closed in the middle. All
 /// arrives, once.
 void main() {
-  test('40 entries and 60 photos arrive once', () async {
-    final folder = await Directory.systemTemp.createTemp('airplane');
-    addTearDown(() => folder.delete(recursive: true));
-    final file = File('${folder.path}/phone.db');
-    FakePhone open() => FakePhone(database: AppDatabase(NativeDatabase(file)));
-
-    var phone = open();
-    phone.network.link = Network.none;
-    final drafts = [
+  test(
+    '40 entries and 60 photos arrive once',
+    () => _oneDay([
       for (var i = 0; i < 40; i++)
         workDraft(photos: i.isEven ? 2 : 1, at: DateTime(2026, 12, 24, 8, i)),
-    ];
-    for (final draft in drafts) {
-      await phone.container.read(entryRepositoryProvider).save(draft);
-    }
-    expect(
-      await phone.container.read(syncProvider.notifier).now(),
-      SyncResult.offline,
-    );
+    ]),
+  );
 
-    // The same chance each time: a failure can be played again.
-    final chance = Random(7);
-    final server = phone.server;
-    server.onCall = (_) {
-      server.loseAnswer = chance.nextInt(4) == 0;
-      if (chance.nextInt(5) == 0) throw const HydraUnreachable('cut');
-    };
-    var openings = 0;
-    while (server.files.length < 60 || openings < 3) {
-      expect(++openings, lessThan(200), reason: 'it never ends');
-      // The app is closed, then opened again: only the file remains.
-      final time = phone.clock.time;
-      await phone.close();
-      phone = open()..clock.time = time.add(const Duration(minutes: 31));
-      phone.server
-        ..entries.addAll(server.entries)
-        ..files.addAll(server.files)
-        ..onCall = (call) {
-          phone.server.loseAnswer = chance.nextInt(4) == 0;
-          if (chance.nextInt(5) == 0) throw const HydraUnreachable('cut');
-        };
-      await phone.container.read(syncProvider.notifier).now();
-      server.entries.addAll(phone.server.entries);
-      server.files.addAll(phone.server.files);
-    }
+  test(
+    '20 messages said without network arrive once',
+    () => _oneDay([
+      for (var i = 0; i < 20; i++)
+        sayDraft(
+          kind: i % 5 == 0 ? EntryKind.shared : EntryKind.message,
+          at: DateTime(2026, 12, 24, 8, i),
+        ),
+    ]),
+  );
+}
 
-    phone.server
-      ..onCall = ((_) {})
-      ..loseAnswer = false;
-    phone.clock.add(const Duration(hours: 1));
-    await phone.container.read(syncProvider.notifier).now();
+Future<void> _oneDay(List<EntryDraft> drafts) async {
+  final folder = await Directory.systemTemp.createTemp('airplane');
+  addTearDown(() => folder.delete(recursive: true));
+  final file = File('${folder.path}/phone.db');
+  FakePhone open() => FakePhone(database: AppDatabase(NativeDatabase(file)));
 
-    expect(server.entries.keys.toSet(), {for (final d in drafts) d.id});
-    expect(server.files.keys.toSet(), {
-      for (final d in drafts)
-        for (final f in d.files) f.id,
-    });
-    final mine = await phone.container
-        .read(entryRepositoryProvider)
-        .watchMine()
-        .first;
-    expect(mine, hasLength(40));
-    expect(mine.every((e) => e.state == EntryState.sent), isTrue);
-    expect(mine.every((e) => e.filesWaiting == 0), isTrue);
+  var phone = open();
+  phone.network.link = Network.none;
+  final files = drafts.expand((d) => d.files).length;
+  for (final draft in drafts) {
+    await phone.container.read(entryRepositoryProvider).save(draft);
+  }
+  expect(
+    await phone.container.read(syncProvider.notifier).now(),
+    SyncResult.offline,
+  );
+
+  // The same chance each time: a failure can be played again.
+  final chance = Random(7);
+  final server = phone.server;
+  server.onCall = (_) {
+    server.loseAnswer = chance.nextInt(4) == 0;
+    if (chance.nextInt(5) == 0) throw const HydraUnreachable('cut');
+  };
+  var openings = 0;
+  while (server.files.length < files || openings < 3) {
+    expect(++openings, lessThan(200), reason: 'it never ends');
+    // The app is closed, then opened again: only the file remains.
+    final time = phone.clock.time;
     await phone.close();
+    phone = open()..clock.time = time.add(const Duration(minutes: 31));
+    phone.server
+      ..entries.addAll(server.entries)
+      ..files.addAll(server.files)
+      ..onCall = (call) {
+        phone.server.loseAnswer = chance.nextInt(4) == 0;
+        if (chance.nextInt(5) == 0) throw const HydraUnreachable('cut');
+      };
+    await phone.container.read(syncProvider.notifier).now();
+    server.entries.addAll(phone.server.entries);
+    server.files.addAll(phone.server.files);
+  }
+
+  phone.server
+    ..onCall = ((_) {})
+    ..loseAnswer = false;
+  phone.clock.add(const Duration(hours: 1));
+  await phone.container.read(syncProvider.notifier).now();
+
+  expect(server.entries.keys.toSet(), {for (final d in drafts) d.id});
+  expect(server.files.keys.toSet(), {
+    for (final d in drafts)
+      for (final f in d.files) f.id,
   });
+  final mine = await phone.container
+      .read(entryRepositoryProvider)
+      .watchMine()
+      .first;
+  expect(mine, hasLength(drafts.length));
+  expect(mine.every((e) => e.state == EntryState.sent), isTrue);
+  expect(mine.every((e) => e.filesWaiting == 0), isTrue);
+  await phone.close();
 }

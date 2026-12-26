@@ -34,9 +34,13 @@ String example(String name) =>
 
 /// A phone where only the plugins, the server and the clock are false.
 class FakePhone {
-  FakePhone({SignedIn? person = signedIn, AppDatabase? database})
-    : db = database ?? AppDatabase(NativeDatabase.memory()),
-      tokens = FakeTokenStore(person) {
+  /// [shareIn]: the switch of « Partager », off as in the product.
+  FakePhone({
+    SignedIn? person = signedIn,
+    AppDatabase? database,
+    bool shareIn = false,
+  }) : db = database ?? AppDatabase(NativeDatabase.memory()),
+       tokens = FakeTokenStore(person) {
     server.pages[HydraPage.start] = Fetched(example('start-response'), 'v1');
     server.pages[HydraPage.money] = Fetched(example('money-response'), 'v1');
     container = ProviderContainer(
@@ -48,6 +52,8 @@ class FakePhone {
         cameraProvider.overrideWithValue(camera),
         scannerProvider.overrideWithValue(scanner),
         voiceProvider.overrideWithValue(voice),
+        shareProvider.overrideWithValue(share),
+        shareInProvider.overrideWithValue(shareIn),
         speakerProvider.overrideWithValue(speaker),
         locationProvider.overrideWithValue(location),
         fileStoreProvider.overrideWithValue(files),
@@ -58,6 +64,7 @@ class FakePhone {
         backgroundJobProvider.overrideWithValue(job),
         reminderProvider.overrideWithValue(reminder),
         phoneLockProvider.overrideWithValue(lock),
+        appVisibleProvider.overrideWithValue(() => visible),
       ],
     );
   }
@@ -69,6 +76,7 @@ class FakePhone {
   final scanner = FakeScanner();
   final voice = FakeVoice();
   final speaker = FakeSpeaker();
+  final share = FakeShare();
   final location = FakeLocation();
   final files = FakeFiles();
   final clock = FakeClock();
@@ -76,6 +84,9 @@ class FakePhone {
   final job = FakeJob();
   final reminder = FakeReminder();
   final lock = FakeLock();
+
+  /// The app is in front of the person.
+  bool visible = false;
   late final ProviderContainer container;
 
   Future<void> close() async {

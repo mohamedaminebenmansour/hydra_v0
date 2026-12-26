@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../capture/photo_image.dart';
 import '../capture/providers.dart';
+import '../entries/entry_draft.dart';
 import '../entries/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/dates.dart';
@@ -38,9 +39,15 @@ class _FormPageState extends ConsumerState<FormPage> {
   bool? _camera;
   bool _sending = false;
 
+  /// The person speaks: « Envoyer » stops the microphone, then sends.
+  bool _speaking = false;
+
   EntryAction get action => widget.action;
   EntryFormNotifier get _form =>
       ref.read(entryFormProvider(action.kind).notifier);
+
+  bool get _sendable =>
+      ref.read(entryFormProvider(action.kind)).value?.canSend ?? false;
 
   void _openCamera() {
     setState(() => _camera = true);
@@ -61,6 +68,11 @@ class _FormPageState extends ConsumerState<FormPage> {
     final String id;
     try {
       await _voice.currentState?.stop();
+      // The microphone gave nothing: there is nothing to send.
+      if (!mounted || !_sendable) {
+        if (mounted) setState(() => _sending = false);
+        return;
+      }
       id = await _form.send();
     } on Exception catch (e, stack) {
       final full = await ref.read(fileStoreProvider).isFull();
@@ -137,9 +149,13 @@ class _FormPageState extends ConsumerState<FormPage> {
         padding: const EdgeInsets.all(Hy.s4),
         children: [
           for (final part in [
-            if (form.restored) _RestoredBar(form: form, onAgain: _startAgain),
+            // A shared voice always begins as a draft: nothing was left behind.
+            if (form.restored && action.kind != EntryKind.shared)
+              _RestoredBar(form: form, onAgain: _startAgain),
+            if (action.voice) _voiceTile(form),
             if (action.camera) _photos(form, words),
             action.fields,
+            if (action.voice) _photos(form, words),
             WordsCard(
               key: ValueKey('note-${form.draft.id}'),
               label: words.note,
@@ -155,7 +171,7 @@ class _FormPageState extends ConsumerState<FormPage> {
         ],
       ),
       bottomNavigationBar: _SendBar(
-        help: form.canSend
+        help: form.canSend || _speaking
             ? null
             : action.nothingYet?.call(words) ?? words.nothingYet,
         busy: _sending,
@@ -173,15 +189,19 @@ class _FormPageState extends ConsumerState<FormPage> {
       removeLabel: words.removePhoto,
       onAdd: form.canAddPhoto ? _openCamera : null,
       onRemove: (i) => _form.removeFile(photos[i].id),
-      last: VoiceTile(
-        key: _voice,
-        recorded: form.draft.voice != null,
-        onStart: _form.startVoice,
-        onStop: _form.stopVoice,
-        onRemove: () => _form.removeFile(form.draft.voice!.id),
-      ),
+      last: action.voice ? null : _voiceTile(form),
     );
   }
+
+  Widget _voiceTile(EntryForm form) => VoiceTile(
+    key: _voice,
+    big: action.voice,
+    recorded: form.draft.voice != null,
+    onStart: _form.startVoice,
+    onStop: _form.stopVoice,
+    onRemove: () => _form.removeFile(form.draft.voice!.id),
+    onSpeaking: (speaks) => setState(() => _speaking = speaks),
+  );
 
   Future<void> _startAgain() async {
     await _form.startAgain();

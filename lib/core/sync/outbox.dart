@@ -12,6 +12,7 @@ import '../entries/entry_state.dart';
 import '../entries/office_answer.dart';
 import 'cleaning.dart';
 import 'backoff.dart';
+import 'office_news.dart';
 
 /// What waits to leave, and what the server answered: only the database.
 class Outbox {
@@ -86,7 +87,14 @@ class Outbox {
     if (answer?.received ?? false) {
       return _setEntry(
         row.id,
-        EntryRowsCompanion(state: Value(EntryState.sent.name)),
+        // The office gives no answer to an answer: received, it is finished.
+        EntryRowsCompanion(
+          state: Value(
+            row.kind == EntryKind.reply.word
+                ? EntryState.accepted.name
+                : EntryState.sent.name,
+          ),
+        ),
       );
     }
     if (answer?.rejected ?? false) {
@@ -151,19 +159,27 @@ class Outbox {
           );
 
   /// The answers of the office. The server is right for them (SYNC.md §5).
-  Future<void> applyMine(String body) => _db.transaction(() async {
+  /// What is new for the person is given back.
+  Future<List<OfficeNews>> applyMine(String body) => _db.transaction(() async {
     final items = (jsonDecode(body) as Map<String, dynamic>)['items'] as List;
+    final news = <OfficeNews>[];
     for (final json in items) {
       final item = MineItem.fromJson(json as Map<String, dynamic>);
-      if (EntryKind.ofWord(item.kind) != null) await _apply(item);
+      if (EntryKind.ofWord(item.kind) == null) continue;
+      if (await _apply(item) case final n?) news.add(n);
     }
+    return news;
   });
 
-  Future<void> _apply(MineItem item) async {
+  Future<OfficeNews?> _apply(MineItem item) async {
     final row = await (_db.select(
       _db.entryRows,
     )..where((e) => e.id.equals(item.id))).getSingleOrNull();
-    if (row != null && row.ownerId != ownerId) return;
+    if (row != null && row.ownerId != ownerId) return null;
+    final news = newsOf(
+      row == null ? null : EntryRepository.toEntry(row, const []),
+      item,
+    );
     final body = {
       ...row == null ? item.json : jsonDecode(row.body) as Map<String, dynamic>,
       'article': item.json['article'],
@@ -175,7 +191,7 @@ class Outbox {
           EntryRowsCompanion.insert(
             id: item.id,
             ownerId: ownerId,
-            kind: item.kind,
+            kind: row?.kind ?? item.kind,
             siteId: item.projectId,
             capturedAt: row?.capturedAt ?? item.capturedAt,
             state: EntryState.ofServer(item.state).name,
@@ -191,24 +207,54 @@ class Outbox {
     for (final id in item.files) {
       await _fileAtServer(id, item.id);
     }
+    return news;
   }
 
-  /// The refusals of the last days that have a voice, to hear without internet.
-  Future<List<String>> spokenRefusals() async {
+  /// Something that the office may still answer: worth asking again while the
+  /// app is closed. Older than three days, it is no more a matter of minutes.
+  Future<bool> waitsForOffice() async {
+    final since = _now().subtract(const Duration(days: 3));
+    final row =
+        await (_db.select(_db.entryRows)
+              ..where(
+                (e) =>
+                    e.ownerId.equals(ownerId) &
+                    e.state.equals(EntryState.sent.name) &
+                    e.kind.equals(EntryKind.team.word).not() &
+                    e.capturedAt.isBiggerThanValue(since),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  }
+
+  /// The voices of the office of the last days, to hear without internet: a
+  /// refusal, a question, an answer.
+  Future<List<String>> officeVoices() async {
     final rows =
         await (_db.select(_db.entryRows)..where(
               (e) =>
                   e.ownerId.equals(ownerId) &
-                  e.state.equals(EntryState.refused.name) &
-                  e.decidedAt.isBiggerThanValue(
-                    _now().subtract(const Duration(days: Cleaning.photoDays)),
-                  ),
+                  (e.state.equals(EntryState.refused.name) |
+                      e.kind.isIn([
+                        EntryKind.message.word,
+                        EntryKind.shared.word,
+                      ])) &
+                  (e.decidedAt.isNull() |
+                      e.decidedAt.isBiggerThanValue(
+                        _now().subtract(
+                          const Duration(days: Cleaning.photoDays),
+                        ),
+                      )),
             ))
             .get();
-    return [
-      for (final row in rows)
-        if (EntryRepository.toEntry(row, const []).answer.hasVoice) row.id,
-    ];
+    final voices = <String>[];
+    for (final row in rows) {
+      final answer = EntryRepository.toEntry(row, const []).answer;
+      if (answer.hasVoice) voices.add(row.id);
+      voices.addAll(answer.message?.voices ?? const []);
+    }
+    return voices;
   }
 
   Future<void> _fileAtServer(String id, String entryId) => _db

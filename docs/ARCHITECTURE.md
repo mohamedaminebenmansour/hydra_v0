@@ -41,6 +41,8 @@ contract/examples/     JSON shared with the server tests
 tools/                 guards.dart, also.dart, links.json: a package of its own
 ```
 
+**One switch: `HYDRA_SHARE_IN`** (T197, D304), off by default. Off, HYDRA is absent from « Partager » of Android: the filter is on the alias `.ShareDoor` of the manifest, disabled at the build, and `shareInProvider` reads nothing. A sound that already waits as a draft is still shown, and can be sent. On: `flutter build apk --dart-define=HYDRA_SHARE_IN=true`; `android/app/build.gradle.kts` reads the same word, so the two cannot differ.
+
 ## 3. Who may use whom
 | From | May import | May not import |
 |---|---|---|
@@ -119,7 +121,7 @@ A page that only reads (`home`, `outbox`, `money`) watches a provider of `core/`
 | Each action | Widget test that **counts the touches** and compares with the budget |
 | Contract | Each file of `contract/examples/` is read and written by the app, and by a server test |
 | Database change | Opens a saved copy of the version before |
-| Airplane story | 40 entries, 60 photos, cut in the middle, app killed: all arrive once |
+| Airplane story | 40 entries, 60 photos, then 20 messages; cut in the middle, app killed: all arrive once |
 | Real phone | By hand before each release: list in `PERFORMANCE.md` §5 |
 
 ## 9. The prototype
