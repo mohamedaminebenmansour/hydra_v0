@@ -35,24 +35,29 @@ class SyncEngine {
   final DateTime Function() now;
   final bool photosOnWifi;
 
+  /// After so many failures in a row, it is the server and not one photo.
+  static const _failuresInARow = 3;
+
   /// [byPerson]: « Envoyer » was pressed, so nothing waits for its turn, and
   /// photos leave even without Wi-Fi.
+  ///
+  /// The answers of the office are light: they come before the photos.
   Future<SyncResult> run({bool byPerson = false}) async {
     final link = await network.now();
     if (link == Network.none) return SyncResult.offline;
     try {
       await _sendEntries(all: byPerson);
+      final problem = await _readAnswers();
+      if (problem != null && problem.nothingRead) return SyncResult.offline;
       await _sendFiles(
         all: byPerson,
         photos: byPerson || !photosOnWifi || link == Network.wifi,
       );
-      await _read(HydraPage.start);
-      if (await _read(HydraPage.mine) case final body?) {
-        await outbox.applyMine(body);
-      }
-      await _readMoney();
-      await voices.bring(await outbox.spokenRefusals());
-      return SyncResult.done;
+      return switch (problem?.cause) {
+        null => SyncResult.done,
+        HydraUnreachable() => SyncResult.offline,
+        final refusal => throw refusal,
+      };
     } on HydraUnreachable {
       return SyncResult.offline;
     } on HydraRefusal catch (e) {
@@ -65,22 +70,42 @@ class SyncEngine {
     while (true) {
       final rows = await outbox.dueEntries(all: all);
       if (rows.isEmpty) return;
-      final answers = await _ask(rows);
-      for (final row in rows) {
-        await outbox.entryAnswered(row, answers[row.id]);
-      }
+      final received = await _sendTogether(rows);
       // An entry that must wait would come back at once with « all ».
-      if (rows.length < Outbox.entriesAtOnce) return;
-      if (!rows.any((r) => answers[r.id]?.received ?? false)) return;
+      if (rows.length < Outbox.entriesAtOnce || received == 0) return;
     }
   }
 
-  Future<Map<String?, EntryResult>> _ask(List<EntryRow> rows) async {
+  /// How many the server has. When it falls on the group, each entry goes
+  /// alone: the one that makes it fall must not hold the others.
+  Future<int> _sendTogether(List<EntryRow> rows) async {
     try {
-      final answers = await api.sendEntries(token, [
-        for (final row in rows) _toServer(row),
-      ], sentAt: now());
-      return {for (final a in answers) a.id: a};
+      return await _ask(rows);
+    } on HydraFailed {
+      if (rows.length == 1) return 0;
+    }
+    var received = 0;
+    var failures = 0;
+    for (final row in rows) {
+      try {
+        received += await _ask([row]);
+        failures = 0;
+      } on HydraFailed {
+        if (++failures == _failuresInARow) break;
+      }
+    }
+    return received;
+  }
+
+  Future<int> _ask(List<EntryRow> rows) async {
+    final Map<String?, EntryResult> answers;
+    try {
+      answers = {
+        for (final a in await api.sendEntries(token, [
+          for (final row in rows) _toServer(row),
+        ], sentAt: now()))
+          a.id: a,
+      };
     } on Exception catch (e) {
       final signIn = e is HydraRefusal && e.mustSignIn;
       for (final row in rows) {
@@ -88,6 +113,10 @@ class SyncEngine {
       }
       rethrow;
     }
+    for (final row in rows) {
+      await outbox.entryAnswered(row, answers[row.id]);
+    }
+    return rows.where((r) => answers[r.id]?.received ?? false).length;
   }
 
   static Map<String, dynamic> _toServer(EntryRow row) =>
@@ -95,19 +124,62 @@ class SyncEngine {
         ..removeWhere((key, _) => EntryDraft.ownKeys.contains(key));
 
   Future<void> _sendFiles({required bool all, required bool photos}) async {
+    final failed = <MediaRow>[];
+    var failures = 0;
+    var received = 0;
     for (final row in await outbox.dueFiles(all: all, photos: photos)) {
       try {
         await api.sendFile(token, toOutgoing(row));
         await outbox.fileReceived(row.id);
-      } on HydraUnreachable {
+        received++;
+        failures = 0;
+      } on HydraUnreachable catch (e) {
         await outbox.fileFailed(row, counts: false);
-        rethrow;
+        if (e is! HydraFailed) rethrow;
+        failed.add(row);
+        if (++failures == _failuresInARow) break;
       } on HydraRefusal catch (e) {
         if (e.mustSignIn) rethrow;
         await outbox.fileFailed(row, counts: true);
       } on FileSystemException {
         await outbox.fileStuck(row.id);
       }
+    }
+    // Another file passed: the server works, so the fault is in this one.
+    if (received == 0) return;
+    for (final row in failed) {
+      await outbox.fileFailed(row, counts: true);
+    }
+  }
+
+  /// One page that fails does not stop the others, nor the photos after them.
+  /// Null when all went well.
+  Future<_Problem?> _readAnswers() async {
+    Exception? cause;
+    var read = 0;
+    for (final step in [() => _read(HydraPage.start), _readMine, _readMoney]) {
+      try {
+        await step();
+        read++;
+      } on HydraFailed catch (e) {
+        cause ??= e;
+      } on HydraRefusal catch (e) {
+        if (e.mustSignIn) rethrow;
+        read++;
+        cause ??= e;
+      }
+    }
+    try {
+      await voices.bring(await outbox.spokenRefusals());
+    } on HydraFailed catch (e) {
+      cause ??= e;
+    }
+    return cause == null ? null : _Problem(cause, nothingRead: read == 0);
+  }
+
+  Future<void> _readMine() async {
+    if (await _read(HydraPage.mine) case final body?) {
+      await outbox.applyMine(body);
     }
   }
 
@@ -130,4 +202,12 @@ class SyncEngine {
     await kept.keep(page, answer);
     return answer.body;
   }
+}
+
+class _Problem {
+  const _Problem(this.cause, {required this.nothingRead});
+  final Exception cause;
+
+  /// The server falls on everything: no photo is worth sending now.
+  final bool nothingRead;
 }

@@ -134,7 +134,7 @@ class HttpHydraApi implements HydraApi {
     } on http.ClientException catch (e) {
       throw HydraUnreachable(e);
     }
-    if (answer.statusCode >= 500) throw HydraUnreachable(answer.statusCode);
+    if (answer.statusCode >= 500) throw HydraFailed(answer.statusCode);
     if (answer.statusCode >= 400) throw _refusal(answer);
     return answer;
   }

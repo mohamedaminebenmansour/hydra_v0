@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
@@ -124,6 +125,95 @@ void main() {
     await phone.container.read(outboxProvider).retryFiles(bad.id);
     await send();
     expect(phone.server.files, hasLength(2));
+  });
+
+  test(
+    'a photo on which the server falls holds nobody, and is shown',
+    () async {
+      final bad = workDraft();
+      await entries.save(bad);
+      phone.server.deadly.add(bad.files.single.id);
+      phone.server.pages[HydraPage.mine] = Fetched(
+        example('mine-response'),
+        '1',
+      );
+      for (var i = 0; i < 5; i++) {
+        final good = workDraft();
+        await entries.save(good);
+        afterUndo();
+        expect(await send(), SyncResult.done);
+        expect(phone.server.files.keys, contains(good.files.single.id));
+        phone.clock.add(const Duration(hours: 1));
+      }
+      final all = await mine();
+      expect(all.where((e) => e.state == EntryState.accepted), isNotEmpty);
+      expect(all.singleWhere((e) => e.hasStuckFile).draft.id, bad.id);
+    },
+  );
+
+  test('a server that falls on every photo blames none of them', () async {
+    for (var i = 0; i < 6; i++) {
+      final draft = workDraft();
+      await entries.save(draft);
+      phone.server.deadly.add(draft.files.single.id);
+    }
+    afterUndo();
+    for (var i = 0; i < 8; i++) {
+      final before = phone.server.calls;
+      await send();
+      // The entries once, three pages, then three photos and no more.
+      expect(phone.server.calls - before, lessThanOrEqualTo(7));
+      phone.clock.add(const Duration(hours: 1));
+    }
+    expect((await mine()).any((e) => e.hasStuckFile), isFalse);
+    phone.server.deadly.clear();
+    await send();
+    expect(phone.server.files, hasLength(6));
+  });
+
+  test('an entry on which the server falls does not hold the others', () async {
+    final drafts = [for (var i = 0; i < 4; i++) workDraft()];
+    for (final d in drafts) {
+      await entries.save(d);
+    }
+    phone.server.deadly.add(drafts[1].id);
+    afterUndo();
+    await send();
+    expect(phone.server.entries, hasLength(3));
+    expect(phone.server.files, hasLength(3));
+    phone.server.deadly.clear();
+    phone.clock.add(const Duration(hours: 1));
+    await send();
+    expect(phone.server.entries, hasLength(4));
+  });
+
+  test('the answers of the office come before the photos', () async {
+    phone.server.pages[HydraPage.mine] = Fetched(example('mine-response'), '1');
+    await entries.save(workDraft());
+    afterUndo();
+    // The entries and the three pages pass, then the network cuts.
+    phone.server.onCall = (call) {
+      if (call > 4) throw const HydraUnreachable('cut');
+    };
+    expect(await send(), SyncResult.offline);
+    expect(phone.server.files, isEmpty);
+    expect(
+      (await mine()).where((e) => e.state == EntryState.accepted),
+      isNotEmpty,
+    );
+  });
+
+  test('a page on which the server fails does not hold the photos', () async {
+    phone.server.unknownPages.add(HydraPage.start);
+    await entries.save(workDraft());
+    afterUndo();
+    final problems = <Object>[];
+    final before = FlutterError.onError;
+    FlutterError.onError = (d) => problems.add(d.exception);
+    addTearDown(() => FlutterError.onError = before);
+    await send();
+    expect(phone.server.files, hasLength(1));
+    expect(problems.single, isA<HydraRefusal>());
   });
 
   test('no network never counts as a refused photo', () async {

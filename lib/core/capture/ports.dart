@@ -67,6 +67,9 @@ abstract interface class FileStore {
   Future<void> write(String path, List<int> bytes);
   Future<bool> has(String path);
 
+  /// True when the phone has no space left for one more photo.
+  Future<bool> isFull();
+
   /// What is on the disk since before [limit].
   Future<List<String>> olderThan(DateTime limit);
 }
