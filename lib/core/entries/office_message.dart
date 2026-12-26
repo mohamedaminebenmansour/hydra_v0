@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 /// What the office wrote or said.
 @immutable
 class OfficeSaid {
-  const OfficeSaid({this.voice, this.words, this.at});
+  const OfficeSaid({this.voice, this.words, this.at, this.erased = false});
 
   static OfficeSaid? of(Object? json) => json is! Map<String, dynamic>
       ? null
@@ -11,12 +11,16 @@ class OfficeSaid {
           voice: json['voice'] as String?,
           words: json['words'] as String?,
           at: DateTime.tryParse(json['at'] as String? ?? ''),
+          erased: json['erased'] as bool? ?? false,
         );
 
   /// The id of its sound on the server.
   final String? voice;
   final String? words;
   final DateTime? at;
+
+  /// Its sound was deleted after the delay of the company (T197).
+  final bool erased;
 }
 
 /// A request or a problem that the office made from the message.
@@ -39,6 +43,7 @@ class Became {
 class OfficeMessage {
   const OfficeMessage({
     this.heard = false,
+    this.heardBy,
     this.asked,
     this.answer,
     this.became = const [],
@@ -48,6 +53,7 @@ class OfficeMessage {
       ? null
       : OfficeMessage(
           heard: json['heard'] as bool? ?? false,
+          heardBy: json['heardBy'] as String?,
           asked: OfficeSaid.of(json['asked']),
           answer: OfficeSaid.of(json['answer']),
           became: [
@@ -61,6 +67,9 @@ class OfficeMessage {
         );
 
   final bool heard;
+
+  /// Null with a server of before T197.
+  final String? heardBy;
 
   /// A question that waits for this person.
   final OfficeSaid? asked;

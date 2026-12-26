@@ -18,7 +18,7 @@ Give the rule number in reviews. « Check » says what protects it: **T** a test
 ## Capture
 | # | Rule | Check |
 |---|---|---|
-| C1 | A photo comes from our camera only: no gallery, no file. One thing may be shared from another app: a **sound**, which becomes a message and never a fact (`Dire`, D298). It says who spoke, and its day is read in its name. Any other file goes through the web | G, T |
+| C1 | A photo comes from our camera only: no gallery, no file. One thing may be shared from another app, and only when the switch `HYDRA_SHARE_IN` is on (off by default, T197): a **sound**, which becomes a message and never a fact (`Dire`, D298). It says who spoke, and its day is read in its name. Any other file goes through the web | G, T |
 | C2 | Position: one reading, started when the camera or microphone opens, 10 s at most, then stopped. Several photos of one entry share it | T |
 | C3 | No position, old position, false position, wrong clock: **accept and mark**, never block | T |
 | C4 | Never ask for the « position in the background » permission | G |

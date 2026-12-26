@@ -324,7 +324,17 @@
   "replySaved": "Votre réponse partira avec le réseau",
   "messageAsked": "On vous demande une précision",
   "messageQuestion": "Écouter la question",
+  "messageSent": "Envoyé",
   "messageHeard": "Écouté",
+  "messageHeardBy": "Écouté par {name}",
+  "@messageHeardBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "soundErased": "Son supprimé, après le délai choisi par l'entreprise",
   "messageDone": "Traité",
   "messageClosed": "Fermé sans suite",
   "becameDone": "Fait",

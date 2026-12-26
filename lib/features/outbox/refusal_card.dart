@@ -41,6 +41,7 @@ class RefusalCard extends ConsumerWidget {
             ],
           ),
         if (note != null) Text(words.own(note)),
+        if (entry.answer.voiceErased) Text(words.soundErased),
         if (entry.answer.hasVoice)
           VoicePlay(
             label: words.officeVoice,

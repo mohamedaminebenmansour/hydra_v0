@@ -25,6 +25,7 @@ class EntryAction {
     this.position = true,
     this.onHome = true,
     this.daily = false,
+    this.main = false,
     this.after = '/',
   });
 
@@ -62,6 +63,9 @@ class EntryAction {
 
   /// Said once a day: a line under the five big buttons, still one touch.
   final bool daily;
+
+  /// The first and largest button of the home page: « Dire » (T197).
+  final bool main;
 
   /// The page shown after « Envoyer ».
   final String after;

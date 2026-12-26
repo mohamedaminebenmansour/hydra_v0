@@ -208,12 +208,22 @@ class _States extends StatelessWidget {
       return entry.state == EntryState.accepted ? words.replyGone : null;
     }
     final message = entry.answer.message;
-    if (message == null) return null;
+    if (message == null ||
+        (entry.state == EntryState.sent &&
+            !message.heard &&
+            message.asked == null)) {
+      return entry.state == EntryState.sent && entry.draft.kind.isMessage
+          ? words.messageSent
+          : null;
+    }
     return switch (entry.state) {
       EntryState.accepted => words.messageDone,
       EntryState.refused => words.messageClosed,
       EntryState.sent when message.asked != null => words.messageAsked,
-      EntryState.sent when message.heard => words.messageHeard,
+      EntryState.sent => switch (message.heardBy) {
+        final name? => words.messageHeardBy(words.own(name)),
+        null => words.messageHeard,
+      },
       _ => null,
     };
   }

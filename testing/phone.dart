@@ -34,9 +34,13 @@ String example(String name) =>
 
 /// A phone where only the plugins, the server and the clock are false.
 class FakePhone {
-  FakePhone({SignedIn? person = signedIn, AppDatabase? database})
-    : db = database ?? AppDatabase(NativeDatabase.memory()),
-      tokens = FakeTokenStore(person) {
+  /// [shareIn]: the switch of « Partager », off as in the product.
+  FakePhone({
+    SignedIn? person = signedIn,
+    AppDatabase? database,
+    bool shareIn = false,
+  }) : db = database ?? AppDatabase(NativeDatabase.memory()),
+       tokens = FakeTokenStore(person) {
     server.pages[HydraPage.start] = Fetched(example('start-response'), 'v1');
     server.pages[HydraPage.money] = Fetched(example('money-response'), 'v1');
     container = ProviderContainer(
@@ -49,6 +53,7 @@ class FakePhone {
         scannerProvider.overrideWithValue(scanner),
         voiceProvider.overrideWithValue(voice),
         shareProvider.overrideWithValue(share),
+        shareInProvider.overrideWithValue(shareIn),
         speakerProvider.overrideWithValue(speaker),
         locationProvider.overrideWithValue(location),
         fileStoreProvider.overrideWithValue(files),

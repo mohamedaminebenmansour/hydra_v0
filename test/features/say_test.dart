@@ -8,6 +8,7 @@ import 'package:hydra_v0/core/entries/entry_draft.dart';
 import 'package:hydra_v0/core/entries/providers.dart';
 import 'package:hydra_v0/core/l10n/app_localizations_fr.dart';
 import 'package:hydra_v0/core/sync/network_port.dart';
+import 'package:hydra_v0/core/ui/buttons.dart';
 import 'package:hydra_v0/core/ui/pictures.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,6 +52,8 @@ void main() {
     await touch(tester, send());
     expect(touches, 3);
     expect(find.text(words.saved), findsOneWidget);
+    // « Mes envois » opens: where it is, without one more touch.
+    expect(find.text(words.stateSaved), findsOneWidget);
     final draft = await last(tester, phone);
     expect(draft.kind, EntryKind.message);
     expect(draft.toServer(), containsPair('kind', 'MESSAGE'));
@@ -109,7 +112,7 @@ void main() {
   testWidgets('a voice of WhatsApp: who spoke is asked, and nothing else', (
     tester,
   ) async {
-    final phone = await openApp(tester);
+    final phone = await openApp(tester, phone: FakePhone(shareIn: true));
     phone.share.give('PTT-20260120-WA0003.opus');
     await settle(tester);
     expect(find.text(words.sharedTitle), findsOneWidget);
@@ -136,7 +139,7 @@ void main() {
   testWidgets('a shared voice left without an answer is not forgotten', (
     tester,
   ) async {
-    final phone = await openApp(tester);
+    final phone = await openApp(tester, phone: FakePhone(shareIn: true));
     phone.share.give('un.opus');
     await settle(tester);
     await touch(tester, find.text(words.sharedWho).first);
@@ -157,7 +160,7 @@ void main() {
   testWidgets('too long, not a sound, or more than six: it is said', (
     tester,
   ) async {
-    final phone = await openApp(tester);
+    final phone = await openApp(tester, phone: FakePhone(shareIn: true));
     phone.share.give('long.opus', size: SharedSound.mostBytes + 1);
     await settle(tester);
     expect(find.text(words.sharedTooLong), findsOneWidget);
@@ -182,7 +185,7 @@ void main() {
   });
 
   testWidgets('shared before the sign-in: it waits', (tester) async {
-    final phone = FakePhone(person: null);
+    final phone = FakePhone(person: null, shareIn: true);
     await openApp(tester, phone: phone);
     phone.share.give('un.opus');
     await settle(tester);
@@ -250,5 +253,159 @@ void main() {
       findsWidgets,
     );
     await closeApp(tester, phone);
+  });
+
+  // ── T197: « Dire » is the main door ──
+
+  for (final size in const [Size(360, 640), Size(412, 915)]) {
+    testWidgets('« Dire » is the first and the largest button, $size', (
+      tester,
+    ) async {
+      final phone = await openApp(tester, size: size);
+      final tiles = find.byType(BigTile);
+      Rect box(int i) => tester.getRect(tiles.at(i));
+      expect(tester.widget<BigTile>(tiles.first).label, words.say);
+      expect(tiles, findsNWidgets(5));
+      for (var i = 1; i < 5; i++) {
+        expect(box(0).bottom, lessThanOrEqualTo(box(i).top));
+        expect(box(0).height, greaterThan(box(i).height));
+        expect(box(0).width, greaterThan(box(i).width));
+      }
+      await closeApp(tester, phone);
+    });
+  }
+
+  testWidgets('« Envoyé », « Écouté par… », then what it became', (
+    tester,
+  ) async {
+    final phone = FakePhone();
+    phone.clock.time = DateTime.utc(2026, 12, 24, 12);
+    final page = jsonDecode(example('mine-response')) as Map<String, dynamic>;
+    final items = page['items'] as List;
+    final became = items.last as Map<String, dynamic>;
+    Map<String, dynamic> open(String end, Object? message) => {
+      ...became,
+      'id': '00000000-0000-4000-8000-0000000000$end',
+      'state': 'PENDING',
+      'decidedAt': null,
+      'message': message,
+    };
+    final silent = {
+      'heard': false,
+      'asked': null,
+      'answer': null,
+      'became': <Object>[],
+      'closed': null,
+    };
+    page['items'] = [
+      open('71', silent),
+      open('72', {...silent, 'heard': true, 'heardBy': 'Bureau Exemple'}),
+      // A server of before T197 does not say who.
+      open('73', {...silent, 'heard': true}),
+      became,
+    ];
+    phone.server.pages[HydraPage.mine] = Fetched(jsonEncode(page), 'm1');
+    await openApp(tester, phone: phone, size: const Size(412, 2400));
+    await tester.tap(find.text(words.tabMine));
+    await settle(tester);
+    expect(find.text(words.messageSent), findsOneWidget);
+    expect(find.text(words.messageHeardBy('Bureau Exemple')), findsOneWidget);
+    expect(find.text(words.messageHeard), findsOneWidget);
+    expect(
+      find.text(words.messageHeardBy('Conducteur Exemple')),
+      findsOneWidget,
+    );
+    expect(find.text('6 u Coude'), findsOneWidget);
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('a sound of the office that was deleted: said, no button', (
+    tester,
+  ) async {
+    final phone = FakePhone();
+    phone.clock.time = DateTime.utc(2026, 12, 24, 12);
+    final page = jsonDecode(example('mine-response')) as Map<String, dynamic>;
+    final became = (page['items'] as List).last as Map<String, dynamic>;
+    ((became['message'] as Map)['answer'] as Map)
+      ..['words'] = null
+      ..['erased'] = true;
+    page['items'] = [became];
+    phone.server.pages[HydraPage.mine] = Fetched(jsonEncode(page), 'm1');
+    await openApp(tester, phone: phone);
+    await tester.tap(find.text(words.tabMine));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text(words.soundErased), 120);
+    expect(find.text(words.officeVoice), findsNothing);
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('the app is closed while somebody speaks: it is kept', (
+    tester,
+  ) async {
+    final phone = await openApp(tester);
+    await touch(tester, find.text(words.say));
+    await touch(tester, find.text(words.sayPress));
+    for (final s in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await settle(tester);
+    // Android closes it: nothing more is said to the page.
+    final draft = await tester.runAsync(
+      () => phone.container
+          .read(entryRepositoryProvider)
+          .readDraft(EntryKind.message),
+    );
+    expect(draft!.voice, isNotNull);
+    for (final s in const [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await settle(tester);
+    expect(find.text(words.voiceAdded), findsOneWidget);
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('« Partager » off: nothing opens, and nothing is taken', (
+    tester,
+  ) async {
+    final phone = await openApp(tester);
+    phone.share.give('un.opus');
+    await settle(tester);
+    expect(find.text(words.sharedTitle), findsNothing);
+    expect(find.text(words.sharedWaits), findsNothing);
+    expect(phone.share.waiting, hasLength(1));
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('« Partager » off: a voice that already waited is still sent', (
+    tester,
+  ) async {
+    final before = FakePhone(shareIn: true);
+    await openApp(tester, phone: before);
+    before.share.give('un.opus');
+    await settle(tester);
+    await goBack(tester);
+    expect(find.text(words.sharedWaits), findsOneWidget);
+    // The app of after: the same database, the switch off.
+    await tester.pumpWidget(const SizedBox());
+    before.container.dispose();
+    await settle(tester);
+    final after = FakePhone(database: before.db);
+    await openApp(tester, phone: after);
+    expect(find.text(words.sharedWaits), findsOneWidget);
+    await tester.tap(find.text(words.see));
+    await settle(tester);
+    await touch(tester, find.text(words.sharedWho).first);
+    await touch(tester, find.text('Le chef').last);
+    await touch(tester, send());
+    expect((await last(tester, after)).toServer()['source'], 'WHATSAPP');
+    await closeApp(tester, after);
   });
 }

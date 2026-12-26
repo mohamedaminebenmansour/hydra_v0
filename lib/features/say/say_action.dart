@@ -20,6 +20,9 @@ final sayAction = EntryAction(
   touches: 3,
   camera: false,
   voice: true,
+  main: true,
+  // « Mes envois »: « Envoyé », « Écouté par… », then what it became.
+  after: '/mine',
   label: (words) => words.say,
   nothingYet: (words) => words.sayNothing,
   fields: const SayFields(EntryKind.message),

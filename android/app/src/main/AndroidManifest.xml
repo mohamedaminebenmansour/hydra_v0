@@ -41,14 +41,21 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- « Partager » of WhatsApp: sounds only, for « Dire » (rule C1). -->
+        </activity>
+        <!-- « Partager » of WhatsApp: sounds only, for « Dire » (rule C1). Off by default (T197):
+             Android does not show an alias that is not enabled. The switch is HYDRA_SHARE_IN, in build.gradle.kts. -->
+        <activity-alias
+            android:name=".ShareDoor"
+            android:targetActivity=".MainActivity"
+            android:enabled="${shareIn}"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
                 <action android:name="android.intent.action.SEND_MULTIPLE"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="audio/*"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
         <!-- The evening reminder, kept when the phone restarts. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">

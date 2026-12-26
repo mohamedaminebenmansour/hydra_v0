@@ -38,12 +38,22 @@ class VoiceTile extends ConsumerStatefulWidget {
 }
 
 class VoiceTileState extends ConsumerState<VoiceTile> {
+  late final AppLifecycleListener _life;
   Timer? _clock;
   String? _id;
   int _seconds = 0;
 
+  /// A call, another app, the app closed while somebody speaks: Android gives
+  /// silence to an app that is not seen. What was said is kept.
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onHide: () => unawaited(stop()));
+  }
+
   @override
   void dispose() {
+    _life.dispose();
     _clock?.cancel();
     if (_id case final id?) unawaited(widget.onStop(id));
     super.dispose();

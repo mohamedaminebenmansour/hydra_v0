@@ -93,7 +93,8 @@ class HomePage extends ConsumerWidget {
   }
 }
 
-/// Two by two; the last one takes the whole line when it is alone.
+/// « Dire » first, the largest, alone on its line (T197). The others two by two;
+/// the last one takes the whole line when it is alone.
 class _Tiles extends StatelessWidget {
   const _Tiles({required this.actions});
 
@@ -102,6 +103,8 @@ class _Tiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = L10n.of(context);
+    final first = actions.where((a) => a.main).firstOrNull;
+    final others = [...actions.where((a) => a != first)];
     Widget tile(EntryAction a, {bool wide = false}) => Expanded(
       child: BigTile(
         pic: a.pic,
@@ -114,16 +117,28 @@ class _Tiles extends StatelessWidget {
     return Column(
       spacing: Hy.s3,
       children: [
-        for (var i = 0; i < actions.length; i += 2)
+        if (first != null)
           Flexible(
+            flex: 3,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: Hy.picture * 2),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [tile(first, wide: true)],
+              ),
+            ),
+          ),
+        for (var i = 0; i < others.length; i += 2)
+          Flexible(
+            flex: 2,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: Hy.picture * 1.6),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Hy.s3,
                 children: [
-                  tile(actions[i], wide: i + 1 == actions.length),
-                  if (i + 1 < actions.length) tile(actions[i + 1]),
+                  tile(others[i], wide: i + 1 == others.length),
+                  if (i + 1 < others.length) tile(others[i + 1]),
                 ],
               ),
             ),

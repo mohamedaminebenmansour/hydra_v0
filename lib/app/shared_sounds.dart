@@ -22,18 +22,21 @@ final sharedSoundsProvider = NotifierProvider<SharedSounds, SharedProblem?>(
 
 /// « Partager » of WhatsApp. The sounds wait in Android until somebody is
 /// signed in and the chantiers are known; then they become a message that asks
-/// one thing: who spoke.
+/// one thing: who spoke. Off by default ([shareInProvider]): nothing is taken,
+/// and a voice that already waits as a draft stays on the home page.
 class SharedSounds extends Notifier<SharedProblem?> {
   bool _busy = false;
 
   @override
   SharedProblem? build() {
+    if (!ref.watch(shareInProvider)) return null;
     ref.read(shareProvider).onArrival(() => unawaited(look()));
     ref.listen(siteProvider, (_, _) => unawaited(look()));
     return null;
   }
 
   Future<void> look() async {
+    if (!ref.read(shareInProvider)) return;
     final site = ref.read(siteProvider);
     if (_busy || site == null || ref.read(personIdProvider) == null) return;
     _busy = true;

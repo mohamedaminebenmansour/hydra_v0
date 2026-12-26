@@ -8,14 +8,14 @@ import '../features/say/shared_action.dart';
 import '../features/team/team_action.dart';
 import '../features/work/work_action.dart';
 
-/// The five buttons of the home page, « Équipe » under them, then what opens from another page. A new action is one folder and
+/// The five buttons of the home page, « Dire » first, « Équipe » under them, then what opens from another page. A new action is one folder and
 /// one line here: home, rights, routes and touch test read this list.
 final entryActions = <EntryAction>[
+  sayAction,
   workAction,
   deliveryAction,
   problemAction,
   paperAction,
-  sayAction,
   teamAction,
   askMoneyAction,
   sharedAction,

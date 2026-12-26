@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/entries/entry.dart';
 import '../../core/entries/entry_draft.dart';
+import '../../core/entries/entry_state.dart';
 import '../../core/entries/office_message.dart';
 import '../../core/entries/providers.dart';
 import '../../core/form/voice_play.dart';
@@ -31,6 +32,10 @@ class MessageCard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Hy.s3,
       children: [
+        // While it waits, the state of the card says it.
+        if (message.heardBy case final name?
+            when entry.state != EntryState.sent)
+          Text(words.messageHeardBy(words.own(name))),
         if (message.asked case final asked?)
           _Question(entry: entry, asked: asked),
         for (final b in message.became)
@@ -119,6 +124,7 @@ class _Office extends ConsumerWidget {
           L10n.of(context).own(text),
           style: Theme.of(context).textTheme.bodyLarge,
         ),
+      if (said.erased) Text(L10n.of(context).soundErased),
       if (said.voice case final voice?)
         VoicePlay(
           label: label,

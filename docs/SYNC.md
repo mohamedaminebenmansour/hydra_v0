@@ -73,7 +73,7 @@ Photos stay 7 days after they are received, then a small picture remains. Entrie
 
 **The voices of the office about a message** (a question, an answer) come the same way.
 
-**A sound shared by another app** is copied into the app at once, because WhatsApp takes its permission back. It waits as a draft (« Un message partagé attend ») until the person says who spoke. The phone sends its SHA-256 with the entry, before the file: the office then says « La voix est encore sur le téléphone de … », and the same voice from two phones is one message.
+**A sound shared by another app** (only with `HYDRA_SHARE_IN`, off by default; a sound already waiting is always shown, T197) is copied into the app at once, because WhatsApp takes its permission back. It waits as a draft (« Un message partagé attend ») until the person says who spoke. The phone sends its SHA-256 with the entry, before the file: the office then says « La voix est encore sur le téléphone de … », and the same voice from two phones is one message.
 
 **News of the office** (T184, `hydraManagmnet/docs/modules/platform/prevenu.md`). `newsOf` compares each line of the server with what the phone knew: a new question, a refusal, an answer. The phone then shows one notification, without name, amount or site; several = the most urgent. At night it waits for the opening. Nothing when the app is in front of the person, nor for a line this phone never had. A touch opens « Mes envois ».
 

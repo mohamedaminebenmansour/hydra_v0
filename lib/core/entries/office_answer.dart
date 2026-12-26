@@ -11,6 +11,7 @@ class OfficeAnswer {
     this.reasonCode,
     this.reasonNote,
     this.hasVoice = false,
+    this.voiceErased = false,
     this.message,
   });
 
@@ -19,6 +20,7 @@ class OfficeAnswer {
     reasonCode: json?['reasonCode'] as String?,
     reasonNote: json?['reasonNote'] as String?,
     hasVoice: json?['reasonVoice'] as bool? ?? false,
+    voiceErased: json?['reasonVoiceErased'] as bool? ?? false,
     message: OfficeMessage.of(json?['message']),
   );
 
@@ -30,6 +32,9 @@ class OfficeAnswer {
   final String? reasonNote;
   final bool hasVoice;
 
+  /// The office spoke; the delay of the company deleted the sound (T197).
+  final bool voiceErased;
+
   /// Messages only (T183).
   final OfficeMessage? message;
 
@@ -38,6 +43,7 @@ class OfficeAnswer {
     'reasonCode',
     'reasonNote',
     'reasonVoice',
+    'reasonVoiceErased',
     'message',
   ];
 

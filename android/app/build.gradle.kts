@@ -1,8 +1,14 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The one switch of « Partager » (T197, docs/ARCHITECTURE.md): the same word for the Dart code and for the manifest. Off when it is not said.
+val shareIn = (project.findProperty("dart-defines") as String?).orEmpty().split(",").filter { it.isNotEmpty() }
+    .any { String(Base64.getDecoder().decode(it)) == "HYDRA_SHARE_IN=true" }
 
 android {
     namespace = "com.hydra.hydra_v0"
@@ -25,6 +31,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["shareIn"] = shareIn.toString()
     }
 
     buildTypes {
