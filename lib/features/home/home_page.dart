@@ -8,6 +8,7 @@ import '../../core/entries/providers.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/languages.dart';
+import '../../core/session/heard_voices.dart';
 import '../../core/session/language.dart';
 import '../../core/session/providers.dart';
 import '../../core/sync/providers.dart';
@@ -61,6 +62,7 @@ class HomePage extends ConsumerWidget {
                 action: words.see,
                 onAction: () => context.push('/shared'),
               ),
+            const _LeftBar(),
             if (site != null) _SiteCard(site: site, sites: start!.sites),
             Expanded(child: _body(ref, words, start, site)),
           ],
@@ -89,6 +91,25 @@ class HomePage extends ConsumerWidget {
           if (a.daily) _DailyLine(action: a),
         const SizedBox(height: Hy.s1),
       ],
+    );
+  }
+}
+
+/// The owner spoke on the map: seen before the work begins. Once all is heard,
+/// « Mes envois » keeps the list.
+class _LeftBar extends ConsumerWidget {
+  const _LeftBar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = L10n.of(context);
+    final unheard = ref.watch(unheardProvider).length;
+    if (unheard == 0) return const SizedBox.shrink();
+    return NoticeBar(
+      tone: StatusTone.wait,
+      text: words.leftWaits(unheard),
+      action: words.see,
+      onAction: () => context.push('/left'),
     );
   }
 }

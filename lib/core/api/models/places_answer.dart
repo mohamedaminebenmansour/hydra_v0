@@ -1,0 +1,253 @@
+import 'package:flutter/foundation.dart';
+
+/// `GET /api/mobile/places`: where the work is, for the hours without
+/// internet. Never an amount.
+@immutable
+class PlacesAnswer {
+  const PlacesAnswer(this.sites, this.messages);
+
+  factory PlacesAnswer.fromJson(Map<String, dynamic> json) => PlacesAnswer(
+    _all(json['sites'], SitePlaces.fromJson),
+    _all(json['messages'], LeftMessage.fromJson),
+  );
+
+  final List<SitePlaces> sites;
+  final List<LeftMessage> messages;
+
+  SitePlaces? site(String id) => sites.where((s) => s.id == id).firstOrNull;
+}
+
+List<T> _all<T>(Object? json, T Function(Map<String, dynamic>) read) => [
+  for (final one in json as List? ?? const [])
+    read(one as Map<String, dynamic>),
+];
+
+@immutable
+class SitePlaces {
+  const SitePlaces({
+    required this.id,
+    required this.says,
+    required this.lines,
+    required this.pieces,
+    required this.difficult,
+    required this.problems,
+    required this.solved,
+  });
+
+  factory SitePlaces.fromJson(Map<String, dynamic> json) => SitePlaces(
+    id: json['id'] as String,
+    says: json['says'] as bool? ?? false,
+    lines: _all(json['lines'], WorkLine.fromJson),
+    pieces: [
+      for (final s in json['structures'] as List? ?? const [])
+        for (final p in (s as Map)['pieces'] as List)
+          Piece.fromJson(p as Map<String, dynamic>, s['name'] as String),
+    ],
+    difficult: _all(json['difficult'], KnownThing.fromJson),
+    problems: _all(json['problems'], KnownThing.fromJson),
+    solved: _all(json['solved'], Solved.fromJson),
+  );
+
+  final String id;
+
+  /// This person may say how far the work came.
+  final bool says;
+  final List<WorkLine> lines;
+  final List<Piece> pieces;
+  final List<KnownThing> difficult;
+  final List<KnownThing> problems;
+  final List<Solved> solved;
+
+  bool get isEmpty => lines.isEmpty && pieces.isEmpty;
+  WorkLine? line(String? id) => lines.where((l) => l.id == id).firstOrNull;
+  Piece? piece(String? id) => pieces.where((p) => p.id == id).firstOrNull;
+}
+
+/// Metres of a line, from its start.
+typedef Stretch = ({num from, num to});
+
+@immutable
+class WorkLine {
+  const WorkLine({
+    required this.id,
+    required this.name,
+    required this.from,
+    required this.to,
+    required this.points,
+    required this.steps,
+  });
+
+  factory WorkLine.fromJson(Map<String, dynamic> json) => WorkLine(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    from: json['from'] as num,
+    to: json['to'] as num,
+    points: [
+      for (final p in json['points'] as List)
+        (label: (p as Map)['label'] as String, pk: p['pk'] as num),
+    ],
+    steps: _all(json['steps'], LineStep.fromJson),
+  );
+
+  final String id;
+  final String name;
+  final num from;
+  final num to;
+  final List<({String label, num pk})> points;
+  final List<LineStep> steps;
+
+  LineStep? step(String? label) =>
+      steps.where((s) => s.label == label).firstOrNull;
+}
+
+@immutable
+class LineStep {
+  const LineStep({
+    required this.label,
+    required this.nature,
+    required this.next,
+    required this.holes,
+  });
+
+  factory LineStep.fromJson(Map<String, dynamic> json) => LineStep(
+    label: json['label'] as String,
+    nature: json['nature'] as String,
+    next: json['next'] as num,
+    holes: [
+      for (final h in json['holes'] as List? ?? const [])
+        (from: (h as Map)['from'] as num, to: h['to'] as num),
+    ],
+  );
+
+  final String label;
+
+  /// `WORK`, `PROOF` or `COVER`.
+  final String nature;
+
+  /// Where the work goes on.
+  final num next;
+
+  /// What was jumped.
+  final List<Stretch> holes;
+}
+
+@immutable
+class Piece {
+  const Piece({
+    required this.id,
+    required this.name,
+    required this.done,
+    required this.beforePour,
+  });
+
+  factory Piece.fromJson(Map<String, dynamic> json, String structure) => Piece(
+    id: json['id'] as String,
+    name: '$structure — ${json['label']}',
+    done: {for (final s in json['done'] as List) s as String},
+    beforePour: {
+      for (final s in json['beforePour'] as List? ?? const []) s as String,
+    },
+  );
+
+  static const steps = ['STEEL', 'FORM', 'POUR', 'DONE'];
+
+  final String id;
+  final String name;
+  final Set<String> done;
+
+  /// What is still missing before the concrete: `STEEL_PHOTO`, `BELOW`.
+  final Set<String> beforePour;
+}
+
+/// A difficult place or an open problem.
+@immutable
+class KnownThing {
+  const KnownThing({
+    required this.kind,
+    required this.where,
+    this.lineId,
+    this.pieceId,
+    this.from,
+    this.to,
+    this.note,
+    this.missing = const [],
+  });
+
+  factory KnownThing.fromJson(Map<String, dynamic> json) => KnownThing(
+    kind: json['kind'] as String,
+    where: json['where'] as String? ?? '',
+    lineId: json['lineId'] as String?,
+    pieceId: json['pieceId'] as String?,
+    from: json['from'] as num?,
+    to: json['to'] as num?,
+    note: (json['note'] ?? json['text']) as String?,
+    missing: [
+      for (final m in json['missing'] as List? ?? const []) m as String,
+    ],
+  );
+
+  final String kind;
+  final String where;
+  final String? lineId;
+  final String? pieceId;
+  final num? from;
+  final num? to;
+  final String? note;
+  final List<String> missing;
+}
+
+/// A problem that somebody already solved on this chantier.
+@immutable
+class Solved {
+  const Solved({required this.kind, required this.where, this.solution});
+
+  factory Solved.fromJson(Map<String, dynamic> json) => Solved(
+    kind: json['kind'] as String,
+    where: json['where'] as String? ?? '',
+    solution: json['solution'] as String?,
+  );
+
+  final String kind;
+  final String where;
+  final String? solution;
+}
+
+/// What somebody left on the map: words, a voice, or both.
+@immutable
+class LeftMessage {
+  const LeftMessage({
+    required this.id,
+    required this.title,
+    required this.from,
+    required this.at,
+    this.text,
+    this.forMe = false,
+    this.voice = false,
+    this.erased = false,
+    this.heard = false,
+  });
+
+  factory LeftMessage.fromJson(Map<String, dynamic> json) => LeftMessage(
+    id: json['id'] as String,
+    title: json['title'] as String,
+    text: json['text'] as String?,
+    from: json['from'] as String? ?? '',
+    at: DateTime.parse(json['at'] as String),
+    forMe: json['forMe'] as bool? ?? false,
+    voice: json['voice'] as bool? ?? false,
+    erased: json['erased'] as bool? ?? false,
+    heard: json['heard'] as bool? ?? false,
+  );
+
+  final String id;
+  final String title;
+  final String? text;
+  final String from;
+  final DateTime at;
+  final bool forMe;
+  final bool voice;
+
+  /// The delay of the company deleted the sound.
+  final bool erased;
+  final bool heard;
+}

@@ -10,6 +10,7 @@ import '../db/providers.dart';
 import '../entries/entry.dart';
 import '../entries/entry_repository.dart';
 import '../entries/providers.dart';
+import '../session/heard_voices.dart';
 import '../session/news_choice.dart';
 import '../session/providers.dart';
 import 'background_job.dart';
@@ -100,6 +101,7 @@ class Sync extends Notifier<SyncStatus> {
         outbox: ref.read(outboxProvider),
         kept: kept,
         voices: _voices(person.token),
+        heard: ref.read(heardVoicesProvider),
         network: ref.read(networkProvider),
         token: person.token,
         now: ref.read(clockProvider),

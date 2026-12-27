@@ -161,8 +161,8 @@ void main() {
     for (var i = 0; i < 8; i++) {
       final before = phone.server.calls;
       await send();
-      // The entries once, three pages, then three photos and no more.
-      expect(phone.server.calls - before, lessThanOrEqualTo(7));
+      // The entries once, four pages, then three photos and no more.
+      expect(phone.server.calls - before, lessThanOrEqualTo(8));
       phone.clock.add(const Duration(hours: 1));
     }
     expect((await mine()).any((e) => e.hasStuckFile), isFalse);

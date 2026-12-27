@@ -3,8 +3,10 @@ import 'dart:io';
 
 import '../api/hydra_api.dart';
 import '../api/models/entry_answers.dart';
+import '../api/models/places_answer.dart';
 import '../db/app_database.dart';
 import '../entries/entry_draft.dart';
+import '../session/heard_voices.dart';
 import '../session/kept_answers.dart';
 import 'network_port.dart';
 import 'office_news.dart';
@@ -21,6 +23,7 @@ class SyncEngine {
     required this.outbox,
     required this.kept,
     required this.voices,
+    required this.heard,
     required this.network,
     required this.token,
     required this.now,
@@ -31,6 +34,7 @@ class SyncEngine {
   final Outbox outbox;
   final KeptAnswers kept;
   final OfficeVoices voices;
+  final HeardVoices heard;
   final NetworkPort network;
   final String token;
   final DateTime Function() now;
@@ -51,6 +55,7 @@ class SyncEngine {
     if (link == Network.none) return SyncResult.offline;
     try {
       await _sendEntries(all: byPerson);
+      await _sayHeard();
       final problem = await _readAnswers();
       if (problem != null && problem.nothingRead) return SyncResult.offline;
       await _sendFiles(
@@ -161,7 +166,13 @@ class SyncEngine {
   Future<_Problem?> _readAnswers() async {
     Exception? cause;
     var read = 0;
-    for (final step in [() => _read(HydraPage.start), _readMine, _readMoney]) {
+    final steps = [
+      () => _read(HydraPage.start),
+      _readMine,
+      () => _readNew(HydraPage.money),
+      _readPlaces,
+    ];
+    for (final step in steps) {
       try {
         await step();
         read++;
@@ -187,12 +198,48 @@ class SyncEngine {
     }
   }
 
-  /// A server from before « Mon argent » answers 404: the rest still works.
-  Future<void> _readMoney() async {
+  /// A server from before this page answers 404: the rest still works.
+  Future<String?> _readNew(HydraPage page) async {
     try {
-      await _read(HydraPage.money);
+      return await _read(page);
     } on HydraRefusal catch (e) {
       if (e.mustSignIn) rethrow;
+      return null;
+    }
+  }
+
+  /// The voices left on the map come at once: they are played without internet.
+  Future<void> _readPlaces() async {
+    final body = await _readNew(HydraPage.places);
+    if (body != null) {
+      final all = PlacesAnswer.fromJson(
+        jsonDecode(body) as Map<String, dynamic>,
+      ).messages;
+      await heard.keepOnly({for (final m in all) m.id});
+    }
+    await voices.bring(await _unheard());
+  }
+
+  Future<List<String>> _unheard() async {
+    final places = await kept.places();
+    final here = await heard.read();
+    return [
+      for (final m in places?.messages ?? const <LeftMessage>[])
+        if (m.forMe && m.voice && !m.heard && !here.played.contains(m.id)) m.id,
+    ];
+  }
+
+  /// A message that is gone, or a server of before: there is nobody to tell.
+  Future<void> _sayHeard() async {
+    for (final id in (await heard.read()).toSay) {
+      try {
+        await api.sayHeard(token, id);
+      } on HydraFailed {
+        continue;
+      } on HydraRefusal catch (e) {
+        if (e.mustSignIn) rethrow;
+      }
+      await heard.said(id);
     }
   }
 

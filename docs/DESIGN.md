@@ -20,6 +20,10 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | Action | Usual case | Touches |
 |---|---|---|
 | **Travail** | Travail, photo, Envoyer | 3; with quantity 4 |
+| **Travail** with « Jusqu'où ? » | Travail, photo, « Comme la dernière fois », the point, Envoyer | 5; another line or step 7 |
+| **Travail** on a piece of a reservoir | Travail, photo, place, piece, step, Envoyer | 6 |
+| **Problème** at its place | Problème, photo, place, the line or the piece, Envoyer | 5 |
+| **A voice left on the map** | Voir, Écouter | 2 |
 | **Livraison** | Livraison, photo, Envoyer | 3; with « il manque » 5 |
 | **Problème** | Problème, photo, Envoyer | 3; with voice 5 |
 | **Papier** | Papier, photo, amount, Envoyer | 4; invoice instead of ticket 5 |

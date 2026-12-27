@@ -7,6 +7,7 @@ import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/http_hydra_api.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/money_answer.dart';
+import 'package:hydra_v0/core/api/models/places_answer.dart';
 import 'package:hydra_v0/core/api/models/start_answer.dart';
 import 'package:hydra_v0/core/entries/entry_draft.dart';
 import 'package:hydra_v0/core/entries/office_message.dart';
@@ -180,6 +181,55 @@ void main() {
     expect(refused.message, startsWith('Ajoutez une photo'));
   });
 
+  test('work and problems with their place', () {
+    for (final e in json('places-entries-request')['entries'] as List) {
+      final read = e as Map<String, dynamic>;
+      final place = read['place'] as Map<String, dynamic>;
+      final draft = EntryDraft.fromJson({
+        ...read,
+        if (place['pictured'] == true)
+          'media': [
+            {'id': 'f', 'kind': 'photo', 'path': 'f', 'sha256': 'f'},
+          ],
+      });
+      expect(draft.toServer()['place'], place);
+      expect(draft.canSend, isTrue);
+      // Kept on the phone and read again: nothing changes.
+      expect(EntryDraft.fromJson(draft.toJson()).toServer(), draft.toServer());
+    }
+  });
+
+  test('places', () {
+    final places = PlacesAnswer.fromJson(json('places-response'));
+    final site = places.site(siteId)!;
+    expect(HydraPage.places.path, '/api/mobile/places');
+    expect(site.says, isTrue);
+    expect(site.lines.single.points.last, (label: 'P3', pk: 200));
+    expect(site.lines.single.step('Pose')!.next, 60);
+    expect(site.lines.single.step('Pose')!.holes, [(from: 20, to: 40)]);
+    expect(site.lines.single.step('Remblai')!.nature, 'COVER');
+    expect([for (final p in site.pieces) p.name].last, endsWith('— Voile 1'));
+    expect(site.pieces.first.done, {'STEEL'});
+    expect(site.pieces.last.beforePour, {'STEEL_PHOTO', 'BELOW'});
+    expect(site.difficult.first.missing, ['Autorisation']);
+    expect(site.problems.first.note, 'Eau au fond');
+    expect(site.solved.single.solution, 'Brise-roche le matin');
+    final left = places.messages.single;
+    expect((left.voice, left.forMe, left.heard), (true, true, false));
+  });
+
+  test('a voice of the map was played', () async {
+    late http.Request sent;
+    await api((r) async {
+      sent = r;
+      return http.Response('', 204);
+    }).sayHeard('t', messageId);
+    expect(sent.url.path, '/api/mobile/places/heard');
+    expect(jsonDecode(sent.body), {
+      'ids': [messageId],
+    });
+  });
+
   test('mine', () {
     final items = [
       for (final i in json('mine-response')['items'] as List)
@@ -248,7 +298,7 @@ const _known = {
   'id', 'projectId', 'kind', 'capturedAt', 'note', 'partyName', 'paperRef', //
   'quantity', 'uom', 'amount', 'articleId', 'correctsId', 'paperKind',
   'category', 'blocking', 'files', 'position', 'team', 'boxId', 'source',
-  'speaker', 'saidFrom', 'repliesTo', 'prints',
+  'speaker', 'saidFrom', 'repliesTo', 'prints', 'place',
 };
 
 /// The example as this phone keeps it: a message has its sounds, and says if
