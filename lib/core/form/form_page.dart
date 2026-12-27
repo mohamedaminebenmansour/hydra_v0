@@ -173,6 +173,8 @@ class _FormPageState extends ConsumerState<FormPage> {
       bottomNavigationBar: _SendBar(
         help: form.canSend || _speaking
             ? null
+            : form.draft.needsPlace
+            ? words.placeNeeds
             : action.nothingYet?.call(words) ?? words.nothingYet,
         busy: _sending,
         onSend: _send,

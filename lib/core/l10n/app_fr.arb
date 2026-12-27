@@ -339,5 +339,100 @@
   "messageClosed": "Fermé sans suite",
   "becameDone": "Fait",
   "becameRefused": "Refusé",
-  "becameWaiting": "En cours"
+  "becameWaiting": "En cours",
+  "placeTitle": "Endroit du travail (si vous voulez)",
+  "placeOfProblem": "Où est le problème ? (si vous voulez)",
+  "placeChoose": "Choisir la ligne ou le morceau",
+  "placeNone": "Sans endroit",
+  "placeAgain": "Comme la dernière fois",
+  "placeStep": "Quelle étape ?",
+  "placeHowFar": "Jusqu'où ?",
+  "placeMetre": "À quel endroit de la ligne ?",
+  "placeFrom": "Depuis {place}",
+  "@placeFrom": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "placeMetres": "{count} m",
+  "@placeMetres": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeHole": "Trou laissé : de {from} à {to}",
+  "@placeHole": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "placeFinished": "Cette étape est finie sur toute la ligne.",
+  "placeNeeds": "Dites l'étape et jusqu'où, ou choisissez « Sans endroit ».",
+  "placeCover": "Photo avant de couvrir : après, personne ne voit plus le travail.",
+  "placeFinishedWhat": "Qu'est-ce qui est fini ?",
+  "placePieceDone": "Tout est déjà dit pour ce morceau.",
+  "placeSteelPhoto": "Il manque la photo du ferraillage : le béton la cachera.",
+  "placeBelow": "Le niveau dessous n'est pas coulé.",
+  "stepSteel": "Ferraillage",
+  "stepForm": "Coffrage",
+  "stepPour": "Béton coulé",
+  "stepDone": "Morceau fini",
+  "placeSeen": "À jour de {when}",
+  "@placeSeen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "placeKnown": "À savoir ici",
+  "placeProblem": "Problème ouvert : {kind}",
+  "@placeProblem": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "placeMissing": "À préparer : {what}",
+  "@placeMissing": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "placeSolved": "Déjà vu, {where}. Solution : {solution}",
+  "@placeSolved": {
+    "placeholders": {
+      "where": {
+        "type": "String"
+      },
+      "solution": {
+        "type": "String"
+      }
+    }
+  },
+  "leftTitle": "Messages sur la carte",
+  "leftShort": "Messages",
+  "leftNone": "Aucun message sur la carte pour vous.",
+  "leftWaits": "{count, plural, one{{count} message vocal pour vous} other{{count} messages vocaux pour vous}}",
+  "@leftWaits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leftListen": "Écouter le message",
+  "leftNew": "Pas encore écouté"
 }

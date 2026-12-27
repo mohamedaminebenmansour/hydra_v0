@@ -6,6 +6,7 @@ import '../../core/capture/captured.dart';
 import '../../core/capture/photo_image.dart';
 import '../../core/entries/entry.dart';
 import '../../core/entries/entry_draft.dart';
+import '../../core/entries/entry_place.dart';
 import '../../core/entries/entry_state.dart';
 import '../../core/entries/providers.dart';
 import '../../core/entries/team_line.dart';
@@ -13,6 +14,7 @@ import '../../core/form/entry_action.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/dates.dart';
 import '../../core/l10n/languages.dart';
+import '../../core/session/heard_voices.dart';
 import '../../core/session/providers.dart';
 import '../../core/sync/providers.dart';
 import '../../core/ui/cards.dart';
@@ -36,6 +38,14 @@ class MinePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: PicTitle(pic: Pic.sent, label: words.tabMine),
+        actions: [
+          if (ref.watch(leftForMeProvider).isNotEmpty)
+            TextButton.icon(
+              onPressed: () => context.push('/left'),
+              icon: const Picture(Pic.listen, size: Hy.icon, ground: Hy.ground),
+              label: Text(words.leftShort),
+            ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(syncProvider.notifier).now(byPerson: true),
@@ -163,6 +173,8 @@ class EntryCard extends ConsumerWidget {
         };
     return [
       words.own(name),
+      if (d.place case final place? when place.name.isNotEmpty)
+        words.own([place.name, ?_placeStep(words, place)].join(', ')),
       if (d.partyName ?? d.said.speaker?.label case final party?)
         words.own(party),
       if (d.kind == EntryKind.team)
@@ -172,6 +184,16 @@ class EntryCard extends ConsumerWidget {
       if (d.amount != null) words.money(d.amount!),
     ].whereType<String>().join(' · ');
   }
+
+  /// The step of a piece is a code; the one of a line, words of the company.
+  static String? _placeStep(L10n words, EntryPlace place) =>
+      switch (place.step) {
+        'STEEL' => words.stepSteel,
+        'FORM' => words.stepForm,
+        'POUR' => words.stepPour,
+        'DONE' => words.stepDone,
+        final step => step,
+      };
 
   String _when(L10n words, DateTime at) {
     final time = words.hour(at);

@@ -136,6 +136,18 @@ class FakeServer implements HydraApi {
     _leave();
   }
 
+  /// The voices of the map that this person played.
+  final heard = <String>[];
+
+  @override
+  Future<void> sayHeard(String token, String messageId) async {
+    _arrive(token);
+    if (unknownPages.contains(HydraPage.places)) {
+      throw const HydraRefusal(404, 'NOT_FOUND', null);
+    }
+    heard.add(messageId);
+  }
+
   /// The voices of the office, by entry.
   final voices = <String, List<int>>{};
 

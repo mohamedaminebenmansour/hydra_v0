@@ -28,21 +28,32 @@ const signedIn = SignedIn(
 const siteId = '00000000-0000-4000-8000-0000000000a1';
 const boxId = '00000000-0000-4000-8000-0000000000c1';
 const articleId = '00000000-0000-4000-8000-0000000000b1';
+const lineId = '00000000-0000-4000-8000-0000000000d1';
+const pieceId = '00000000-0000-4000-8000-0000000000e1';
+const messageId = '00000000-0000-4000-8000-000000000041';
 
 String example(String name) =>
     File('contract/examples/$name.json').readAsStringSync();
 
 /// A phone where only the plugins, the server and the clock are false.
 class FakePhone {
-  /// [shareIn]: the switch of « Partager », off as in the product.
+  /// [shareIn]: the switch of « Partager », off as in the product. [places]:
+  /// the server knows the lines and the structures of the site.
   FakePhone({
     SignedIn? person = signedIn,
     AppDatabase? database,
     bool shareIn = false,
+    bool places = false,
   }) : db = database ?? AppDatabase(NativeDatabase.memory()),
        tokens = FakeTokenStore(person) {
     server.pages[HydraPage.start] = Fetched(example('start-response'), 'v1');
     server.pages[HydraPage.money] = Fetched(example('money-response'), 'v1');
+    if (places) {
+      server.pages[HydraPage.places] = Fetched(
+        example('places-response'),
+        'v1',
+      );
+    }
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [

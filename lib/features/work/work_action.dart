@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/entries/entry_draft.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/form/entry_form.dart';
+import '../../core/form/place_field.dart';
 import '../../core/form/proposals.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/ui/pictures.dart';
@@ -34,6 +35,7 @@ class WorkFields extends ConsumerWidget {
     return Column(
       spacing: Hy.s3,
       children: [
+        const PlaceField(form: EntryKind.work),
         const ArticleField(form: EntryKind.work),
         NumberField(
           form: EntryKind.work,

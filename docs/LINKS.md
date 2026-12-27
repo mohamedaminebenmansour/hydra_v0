@@ -39,6 +39,8 @@
 | A picture name given by the server (`WorkPictures`) | `Pic`, and `looks.dart` for the word of a kind of work; until then the general picture | ● |
 | A picture (`assets/pictures`) | `Pic`, the same drawing on the website | ● |
 | A kind of problem on the server | `problem_action.dart`: its picture and its words in three languages; until then the words of the office and the picture « autre » | |
+| Lines, pieces and messages of the map on the server (`PhonePlaces`, `PhoneWork`) | `places_answer.dart`, `EntryPlace`, `place_choice.dart`; `contract/examples/places-*.json` in the two repositories | ● |
+| A step of a piece (`STEEL`, `FORM`, `POUR`, `DONE`) or what is asked before the concrete | `Piece.steps`, `place_steps.dart`, `mine_page.dart`, three languages | |
 | A language | `languages.dart`, its `.arb`, `appLanguages` of the guards, `DESIGN.md` §5 | ● |
 
 ## 3. The chain of one fact
@@ -49,8 +51,9 @@ photo on site → entry (article, quantity) → office accepts → quantity of t
 | Entry | Feeds in HYDRA, after acceptance |
 |---|---|
 | Travail | Quantity done on the article, sheet of the day, attachment, bill, cost against work |
+| Travail with its place | « Avancement »: seen, about. It never pays: only the quantity accepted does |
 | Livraison | Stock, order, comparison with the invoice |
-| Problème | « Signalement », who must act, delay |
+| Problème | « Signalement », who must act, delay; with its place, on the line or the piece of the map |
 | Papier: ticket | Cash box, « Mon argent », cost of the site |
 | Papier: invoice, delivery note | The office's list to record. Never a payment by itself |
 | Dire, a voice shared, « Répondre » | « À écouter » at the office. A person listens and makes a request, a problem, or an answer. Alone it changes nothing |

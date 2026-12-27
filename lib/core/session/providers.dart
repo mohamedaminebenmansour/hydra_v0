@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/hydra_api.dart';
 import '../api/models/money_answer.dart';
+import '../api/models/places_answer.dart';
 import '../api/models/sign_in_answer.dart';
 import '../api/models/start_answer.dart';
 import '../api/providers.dart';
@@ -110,6 +111,20 @@ final moneySeenProvider = StreamProvider<DateTime?>(
       ref
           .watch(keptAnswersProvider)
           ?.watch(HydraPage.money)
+          .map((kept) => kept?.at) ??
+      Stream.value(null),
+);
+
+/// Lines, structures, problems and what was left on the map (T259).
+final placesProvider = StreamProvider<PlacesAnswer?>(
+  (ref) => ref.watch(keptAnswersProvider)?.watchPlaces() ?? Stream.value(null),
+);
+
+final placesSeenProvider = StreamProvider<DateTime?>(
+  (ref) =>
+      ref
+          .watch(keptAnswersProvider)
+          ?.watch(HydraPage.places)
           .map((kept) => kept?.at) ??
       Stream.value(null),
 );

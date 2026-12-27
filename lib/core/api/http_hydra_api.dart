@@ -97,6 +97,14 @@ class HttpHydraApi implements HydraApi {
   }
 
   @override
+  Future<void> sayHeard(String token, String messageId) => _send(
+    _request('POST', '/api/mobile/places/heard', token: token)
+      ..body = jsonEncode({
+        'ids': [messageId],
+      }),
+  );
+
+  @override
   Future<List<int>> officeVoice(String token, String entryId) async =>
       (await _send(
         _request('GET', '/api/mobile/answers/$entryId/voice', token: token),

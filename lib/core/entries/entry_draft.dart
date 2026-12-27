@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../capture/captured.dart';
+import 'entry_place.dart';
 import 'message_facts.dart';
 import 'team_line.dart';
 
@@ -47,6 +48,7 @@ class EntryDraft {
     required this.capturedAt,
     this.files = const [],
     this.position,
+    this.place,
     this.articleId,
     this.quantity,
     this.unit,
@@ -78,6 +80,12 @@ class EntryDraft {
     position: json['position'] == null
         ? null
         : PhonePosition.fromJson(json['position'] as Map<String, dynamic>),
+    place: json['place'] == null
+        ? null
+        : EntryPlace.fromJson(
+            json['place'] as Map<String, dynamic>,
+            (json['own'] as Map?)?['place'] as String?,
+          ),
     articleId: json['articleId'] as String?,
     quantity: json['quantity'] as num?,
     unit: json['uom'] as String?,
@@ -107,6 +115,9 @@ class EntryDraft {
   final DateTime capturedAt;
   final List<CapturedFile> files;
   final PhonePosition? position;
+
+  /// Travail and Problème, when the person chose it.
+  final EntryPlace? place;
   final String? articleId;
   final num? quantity;
   final String? unit;
@@ -142,7 +153,9 @@ class EntryDraft {
       files.where((f) => f.kind == MediaKind.voice);
 
   /// Nothing said yet: there is nothing to keep.
-  bool get isEmpty =>
+  bool get isEmpty => place == null && _saysNothing;
+
+  bool get _saysNothing =>
       files.isEmpty &&
       quantity == null &&
       amount == null &&
@@ -154,8 +167,14 @@ class EntryDraft {
     EntryKind.team => team.isNotEmpty,
     EntryKind.shared => voices.isNotEmpty && said.speaker != null,
     EntryKind.money => (amount ?? 0) > 0 && boxId != null,
-    _ => !isEmpty,
+    // The place says the work; a problem needs more than its place.
+    EntryKind.work => !isEmpty && !needsPlace,
+    _ => !_saysNothing,
   };
+
+  /// A place begun: the step or « jusqu'où » is missing.
+  bool get needsPlace =>
+      kind == EntryKind.work && place != null && !place!.isWorkSaid;
 
   /// A function that returns null empties a field; no function keeps it.
   EntryDraft copyWith({
@@ -168,6 +187,7 @@ class EntryDraft {
     bool? blocking,
     List<TeamLine>? team,
     MessageFacts? said,
+    EntryPlace? Function()? place,
     String? Function()? boxId,
     String? Function()? articleId,
     num? Function()? quantity,
@@ -190,6 +210,7 @@ class EntryDraft {
     blocking: blocking ?? this.blocking,
     team: team ?? this.team,
     said: said ?? this.said,
+    place: place == null ? this.place : place(),
     boxId: boxId == null ? this.boxId : boxId(),
     articleId: articleId == null ? this.articleId : articleId(),
     quantity: quantity == null ? this.quantity : quantity(),
@@ -225,8 +246,16 @@ class EntryDraft {
     'correctsId': correctsId,
     'files': files.length,
     'position': position?.toJson(),
+    'place': _placeForServer,
     if (kind.isMessage) ..._messageForServer,
   }..removeWhere((_, value) => value == null);
+
+  Map<String, dynamic>? get _placeForServer => place == null
+      ? null
+      : {
+          ...place!.toServer(),
+          if (kind == EntryKind.work && photos.isNotEmpty) 'pictured': true,
+        };
 
   Map<String, dynamic> get _messageForServer => {
     'source': kind == EntryKind.shared ? 'WHATSAPP' : 'SAID',
@@ -257,6 +286,7 @@ class EntryDraft {
     'own': {
       'note': note,
       'missing': missing,
+      'place': ?place?.name,
       if (kind.isMessage) 'kind': kind.word,
       if (kind.isMessage) 'said': said.toJson(),
     },

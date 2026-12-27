@@ -9,6 +9,7 @@ import '../core/session/providers.dart';
 import '../core/ui/pictures.dart';
 import '../core/ui/tokens.dart';
 import '../features/home/home_page.dart';
+import '../features/left/left_page.dart';
 import '../features/me/me_page.dart';
 import '../features/money/money_page.dart';
 import '../features/outbox/mine_page.dart';
@@ -26,6 +27,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInPage()),
       GoRoute(path: '/me', builder: (_, _) => const MePage()),
+      GoRoute(path: '/left', builder: (_, _) => const LeftPage()),
       for (final action in ref.read(actionsProvider))
         GoRoute(
           path: action.path,

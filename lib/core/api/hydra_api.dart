@@ -32,14 +32,19 @@ abstract interface class HydraApi {
 
   Future<void> sendFile(String token, OutgoingFile file);
 
-  /// What the office said with its voice when it refused this entry.
+  /// This person played this voice of the map.
+  Future<void> sayHeard(String token, String messageId);
+
+  /// What the office said with its voice when it refused this entry, or what
+  /// was left on the map.
   Future<List<int>> officeVoice(String token, String entryId);
 }
 
 enum HydraPage {
   start('/api/mobile/start'),
   mine('/api/mobile/entries'),
-  money('/api/mobile/money');
+  money('/api/mobile/money'),
+  places('/api/mobile/places');
 
   const HydraPage(this.path);
   final String path;

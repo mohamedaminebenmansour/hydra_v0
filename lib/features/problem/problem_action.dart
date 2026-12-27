@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api/models/places_answer.dart';
 import '../../core/api/models/start_answer.dart';
 import '../../core/entries/entry_draft.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/form/entry_form.dart';
+import '../../core/form/place_field.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/languages.dart';
 import '../../core/session/providers.dart';
@@ -52,8 +54,29 @@ class ProblemFields extends ConsumerWidget {
           value: draft.category,
           onChanged: (code) => change((d) => d.copyWith(category: () => code)),
         ),
+        for (final s in _solved(ref, draft, kinds))
+          HyCard(
+            color: Hy.okSoft,
+            child: Text(
+              words.placeSolved(words.own(s.where), words.own(s.solution!)),
+            ),
+          ),
+        const PlaceField(form: EntryKind.problem),
       ],
     );
+  }
+
+  /// « Déjà vu »: how the same kind was solved here, two at most.
+  static Iterable<Solved> _solved(
+    WidgetRef ref,
+    EntryDraft draft,
+    List<ProblemKind> kinds,
+  ) {
+    final site = ref.watch(placesProvider).value?.site(draft.siteId);
+    final kind = kinds.where((k) => k.code == draft.category).firstOrNull;
+    return (site?.solved ?? const <Solved>[])
+        .where((s) => s.kind == kind?.label && s.solution != null)
+        .take(2);
   }
 
   /// The kinds of HYDRA in the language of the phone. A kind that this version
