@@ -177,9 +177,12 @@ class EntryCard extends ConsumerWidget {
         words.own([place.name, ?_placeStep(words, place)].join(', ')),
       if (d.partyName ?? d.said.speaker?.label case final party?)
         words.own(party),
-      if (d.kind == EntryKind.team)
-        words.people((d.quantity ?? d.team.people).round())
-      else if (d.quantity != null)
+      if (d.kind == EntryKind.team) ...[
+        // Only machines may be said (T355).
+        if ((d.quantity ?? d.team.people) > 0 || d.machines.isEmpty)
+          words.people((d.quantity ?? d.team.people).round()),
+        if (d.machines.isNotEmpty) words.machinesSaid(d.machines.length),
+      ] else if (d.quantity != null)
         words.own('${words.number(d.quantity!)}\u00A0${d.unit ?? ''}'.trim()),
       if (d.amount != null) words.money(d.amount!),
     ].whereType<String>().join(' · ');

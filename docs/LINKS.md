@@ -41,6 +41,8 @@
 | A kind of problem on the server | `problem_action.dart`: its picture and its words in three languages; until then the words of the office and the picture « autre » | |
 | Lines, pieces and messages of the map on the server (`PhonePlaces`, `PhoneWork`) | `places_answer.dart`, `EntryPlace`, `place_choice.dart`; `contract/examples/places-*.json` in the two repositories | ● |
 | A step of a piece (`STEEL`, `FORM`, `POUR`, `DONE`) or what is asked before the concrete | `Piece.steps`, `place_steps.dart`, `mine_page.dart`, three languages | |
+| The subcontractors and the machines of a site on the server (`MobileStart.companies`, `machines`, `MobileTeam`) | `Company`, `LastMachine`, `MachineLine`, `machine_fields.dart`; `contract/examples/team-*.json` in the two repositories. `machines` absent = a server from before: no machine is asked, it would be lost | ● |
+| A reason why a machine did not work (`BREAKDOWN`, `WAITING`, `RAIN`) | `Idle`, `machine_fields.dart`: its picture and its word in three languages | |
 | A language | `languages.dart`, its `.arb`, `appLanguages` of the guards, `DESIGN.md` §5 | ● |
 
 ## 3. The chain of one fact
@@ -57,7 +59,7 @@ photo on site → entry (article, quantity) → office accepts → quantity of t
 | Papier: ticket | Cash box, « Mon argent », cost of the site |
 | Papier: invoice, delivery note | The office's list to record. Never a payment by itself |
 | Dire, a voice shared, « Répondre » | « À écouter » at the office. A person listens and makes a request, a problem, or an answer. Alone it changes nothing |
-| Équipe du jour | Sheet of the day: hours and cost by article. Said again, it replaces the people of that day only; step 5: days and money of each worker |
+| Équipe du jour | Sheet of the day: hours and cost by article. Said again, it replaces the people of that day only; a machine said replaces that machine only, and one not said stays; step 5: days and money of each worker |
 | Demander de l'argent | « Demandes d'argent » at the office. The answer is an ordinary transfer, received in « Ma caisse »; asking moves nothing |
 
 So a mistake in an article on the phone changes a bill. That is why the office accepts, and why the phone proposes the last article but always shows it.

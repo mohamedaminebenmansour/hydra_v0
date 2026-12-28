@@ -30,7 +30,7 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Dire** | Dire, speak, Envoyer | 3; with « Danger » 4 |
 | **A voice of WhatsApp** (switch off by default, `ARCHITECTURE.md`) | Partager, HYDRA (outside the app), then: who spoke, the name, Envoyer | 3 |
 | **Répondre** to a question | Répondre, speak, Envoyer | 3 |
-| **Équipe du jour** | Équipe, « Comme la dernière fois », Envoyer | 3, plus one for each change |
+| **Équipe du jour** | Équipe, « Comme la dernière fois », Envoyer | 3, plus one for each change; people of a subcontractor who were not there: 2; a machine: 1 |
 | **Mon argent** | Mon argent | 1, then the lock of the phone |
 | **Demander de l'argent** | Mon argent, Demander, amount, Envoyer | 4 |
 | **Corriger** | Corriger, the change, Envoyer | 3 |

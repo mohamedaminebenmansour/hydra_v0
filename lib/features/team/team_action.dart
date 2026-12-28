@@ -15,6 +15,8 @@ import '../../core/ui/cards.dart';
 import '../../core/ui/pick_sheet.dart';
 import '../../core/ui/pictures.dart';
 import '../../core/ui/tokens.dart';
+import 'add_button.dart';
+import 'machine_fields.dart';
 
 /// Équipe: who is present today, by trade. At the office it is the sheet of
 /// the day. Said again the same day, it replaces the people of the sheet.
@@ -43,13 +45,13 @@ class TeamFields extends ConsumerWidget {
     final words = L10n.of(context);
     final draft = ref.watch(entryFormProvider(_form)).requireValue.draft;
     final start = ref.watch(startProvider).value;
-    final last = start?.site(draft.siteId)?.team ?? const <LastTeam>[];
+    final site = start?.site(draft.siteId);
+    final last = site?.team ?? const <LastTeam>[];
     final team = draft.team;
-    final hours = team.firstOrNull?.hours ?? last.firstOrNull?.hours;
+    final hours = _hoursSaid(draft) ?? last.firstOrNull?.hours;
     final rows = _rows(team, last, start?.trades ?? const [], hours);
-    void set(List<TeamLine> now) => ref
-        .read(entryFormProvider(_form).notifier)
-        .change((d) => d.copyWith(team: now));
+    final form = ref.read(entryFormProvider(_form).notifier);
+    void set(List<TeamLine> now) => form.change((d) => d.copyWith(team: now));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Hy.s3,
@@ -59,47 +61,67 @@ class TeamFields extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         if (team.isEmpty && last.isNotEmpty)
-          PickCard(
-            pic: Pic.team,
-            label: words.teamLast,
-            value: words.people(_lines(last).people.round()),
-            hint: words.teamTake,
-            onTap: () => set(_lines(last)),
-          ),
+          _LastTeam(lines: _lines(last), onTake: set),
         for (final row in rows)
           StepCard(
             pic: tradePic(start, row.trade),
             label: words.tradeName(start, row.trade),
-            detail: _company(row, last, words),
+            detail: _company(site, row, words),
             value: words.number(row.count),
             lessLabel: words.less,
             moreLabel: words.more,
-            onLess: row.count == 0
-                ? null
-                : () => set(team.withLine(row.copyWith(count: row.count - 1))),
-            onMore: () =>
-                set(team.withLine(row.copyWith(count: row.count + 1))),
+            onLess: row.count == 0 ? null : () => set(_changed(team, row, -1)),
+            onMore: () => set(_changed(team, row, 1)),
           ),
-        TextButton.icon(
+        AddButton(
+          label: words.teamAdd,
           onPressed: () async {
             final trade = await _askTrade(context, words, rows, start);
-            if (trade == null) return;
-            set(team.withLine(_one(trade, hours)));
+            if (trade != null) set(team.withLine(_one(trade, hours)));
           },
-          style: TextButton.styleFrom(
-            minimumSize: const Size.fromHeight(Hy.touch),
-            textStyle: const TextStyle(
-              fontFamily: Hy.font,
-              fontSize: Hy.text,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          icon: const Icon(Icons.add),
-          label: Text(words.teamAdd),
         ),
-        if (team.isNotEmpty) _Hours(team: team, onChanged: set),
+        if (site != null && site.companies.isNotEmpty)
+          AddButton(
+            label: words.teamOther,
+            onPressed: () async {
+              final his = await _askOther(context, words, rows, start!, site);
+              if (his != null) set(team.withLine(_one(his.$2, hours, his.$1)));
+            },
+          ),
+        if (site != null && start!.machines != null)
+          MachineFields(
+            site: site,
+            names: start.machines!,
+            machines: draft.machines,
+            hours: hours ?? _usualHours,
+            onChanged: (now) => form.change((d) => d.copyWith(machines: now)),
+          ),
+        if (team.isNotEmpty || draft.machines.any((m) => m.idle == null))
+          _Hours(
+            team: team,
+            hours: hours ?? _usualHours,
+            onChanged: (to) => form.change((d) => _withHours(d, to)),
+          ),
       ],
     );
+  }
+
+  static List<TeamLine> _changed(List<TeamLine> team, TeamLine row, int by) =>
+      team.withLine(row.copyWith(count: row.count + by));
+
+  static num? _hoursSaid(EntryDraft draft) =>
+      draft.team.firstOrNull?.hours ??
+      draft.machines.where((m) => m.idle == null).firstOrNull?.hours;
+
+  /// The same hours for the people and for the machines that worked.
+  static EntryDraft _withHours(EntryDraft draft, num hours) => draft.copyWith(
+    team: [for (final l in draft.team) l.copyWith(hours: hours)],
+    machines: [for (final m in draft.machines) m.withHours(hours)],
+  );
+
+  static String? _company(Site? site, TeamLine row, L10n words) {
+    final name = site?.companyName(row.contractId);
+    return name == null ? null : words.own(name);
   }
 
   /// What is said, then the trades of the last time, then those of the company
@@ -121,8 +143,13 @@ class TeamFields extends ConsumerWidget {
     ];
   }
 
-  static TeamLine _one(String trade, num? hours) =>
-      TeamLine(trade: trade, count: 1, hours: hours ?? _usualHours);
+  static TeamLine _one(String trade, num? hours, [String? contractId]) =>
+      TeamLine(
+        trade: trade,
+        count: 1,
+        hours: hours ?? _usualHours,
+        contractId: contractId,
+      );
 
   static List<TeamLine> _lines(List<LastTeam> last) => [
     for (final l in last)
@@ -134,12 +161,39 @@ class TeamFields extends ConsumerWidget {
       ),
   ];
 
-  static String? _company(TeamLine row, List<LastTeam> last, L10n words) {
-    final name = last
-        .where((l) => l.contractId != null && l.contractId == row.contractId)
-        .firstOrNull
-        ?.company;
-    return name == null ? null : words.own(name);
+  /// People of a subcontractor who were not on the last sheet: first the
+  /// trades that he already had here, then the others. Two touches (T354).
+  Future<(String, String)?> _askOther(
+    BuildContext context,
+    L10n words,
+    List<TeamLine> rows,
+    StartAnswer start,
+    Site site,
+  ) {
+    final known = [
+      for (final c in site.companies)
+        for (final t in c.trades) (c, t),
+    ];
+    final others = [
+      for (final c in site.companies)
+        for (final t in start.trades)
+          if (!c.trades.contains(t)) (c, t),
+    ];
+    return pickOne(
+      context,
+      title: words.teamOther,
+      searchLabel: words.teamOtherSearch,
+      choices: [
+        for (final (c, t) in [...known, ...others])
+          if (!rows.any((r) => r.trade == t && r.contractId == c.contractId))
+            Choice(
+              (c.contractId, t),
+              words.own(c.name),
+              words.tradeName(start, t),
+              tradePic(start, t),
+            ),
+      ],
+    );
   }
 
   Future<String?> _askTrade(
@@ -160,20 +214,42 @@ class TeamFields extends ConsumerWidget {
   );
 }
 
-/// The same hours for all, the usual case. Other hours are kept until touched.
-class _Hours extends StatelessWidget {
-  const _Hours({required this.team, required this.onChanged});
+/// « Comme la dernière fois », in one touch.
+class _LastTeam extends StatelessWidget {
+  const _LastTeam({required this.lines, required this.onTake});
 
-  final List<TeamLine> team;
-  final ValueChanged<List<TeamLine>> onChanged;
+  final List<TeamLine> lines;
+  final ValueChanged<List<TeamLine>> onTake;
 
   @override
   Widget build(BuildContext context) {
     final words = L10n.of(context);
-    final hours = team.first.hours;
+    return PickCard(
+      pic: Pic.team,
+      label: words.teamLast,
+      value: words.people(lines.people.round()),
+      hint: words.teamTake,
+      onTap: () => onTake(lines),
+    );
+  }
+}
+
+/// The same hours for all, the usual case. Other hours are kept until touched.
+class _Hours extends StatelessWidget {
+  const _Hours({
+    required this.team,
+    required this.hours,
+    required this.onChanged,
+  });
+
+  final List<TeamLine> team;
+  final num hours;
+  final ValueChanged<num> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = L10n.of(context);
     final mixed = team.any((l) => l.hours != hours);
-    void set(num to) =>
-        onChanged([for (final l in team) l.copyWith(hours: to)]);
     return StepCard(
       pic: Pic.clock,
       label: words.teamHours,
@@ -181,8 +257,8 @@ class _Hours extends StatelessWidget {
       value: words.number(hours),
       lessLabel: words.less,
       moreLabel: words.more,
-      onLess: hours <= 1 ? null : () => set(hours - 1),
-      onMore: hours >= 24 ? null : () => set(hours + 1),
+      onLess: hours <= 1 ? null : () => onChanged(hours - 1),
+      onMore: hours >= 24 ? null : () => onChanged(hours + 1),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../capture/captured.dart';
 import 'entry_place.dart';
+import 'machine_line.dart';
 import 'message_facts.dart';
 import 'team_line.dart';
 
@@ -60,6 +61,7 @@ class EntryDraft {
     this.blocking = false,
     this.missing,
     this.team = const [],
+    this.machines = const [],
     this.boxId,
     this.note,
     this.correctsId,
@@ -99,6 +101,10 @@ class EntryDraft {
       for (final l in json['team'] as List? ?? const [])
         TeamLine.fromJson(l as Map<String, dynamic>),
     ],
+    machines: [
+      for (final l in json['machines'] as List? ?? const [])
+        MachineLine.fromJson(l as Map<String, dynamic>),
+    ],
     boxId: json['boxId'] as String?,
     missing: (json['own'] as Map?)?['missing'] as String?,
     note: (json['own'] as Map? ?? json)['note'] as String?,
@@ -136,6 +142,9 @@ class EntryDraft {
   /// Équipe: who is present. The other kinds leave it empty.
   final List<TeamLine> team;
 
+  /// Équipe: the machines that were touched, and only those.
+  final List<MachineLine> machines;
+
   /// Demander de l'argent: the box to fill.
   final String? boxId;
   final String? note;
@@ -160,11 +169,12 @@ class EntryDraft {
       quantity == null &&
       amount == null &&
       note == null &&
-      team.isEmpty;
+      team.isEmpty &&
+      machines.isEmpty;
 
   /// What gives the entry its sense is there (rule 4 of DESIGN.md).
   bool get canSend => switch (kind) {
-    EntryKind.team => team.isNotEmpty,
+    EntryKind.team => team.isNotEmpty || machines.isNotEmpty,
     EntryKind.shared => voices.isNotEmpty && said.speaker != null,
     EntryKind.money => (amount ?? 0) > 0 && boxId != null,
     // The place says the work; a problem needs more than its place.
@@ -186,6 +196,7 @@ class EntryDraft {
     PhonePosition? position,
     bool? blocking,
     List<TeamLine>? team,
+    List<MachineLine>? machines,
     MessageFacts? said,
     EntryPlace? Function()? place,
     String? Function()? boxId,
@@ -209,6 +220,7 @@ class EntryDraft {
     position: position ?? this.position,
     blocking: blocking ?? this.blocking,
     team: team ?? this.team,
+    machines: machines ?? this.machines,
     said: said ?? this.said,
     place: place == null ? this.place : place(),
     boxId: boxId == null ? this.boxId : boxId(),
@@ -241,6 +253,9 @@ class EntryDraft {
     'category': category,
     if (kind == EntryKind.problem) 'blocking': blocking,
     'team': team.isEmpty ? null : [for (final l in team) l.toJson()],
+    'machines': machines.isEmpty
+        ? null
+        : [for (final m in machines) m.toJson()],
     'boxId': boxId,
     'note': _noteForOffice,
     'correctsId': correctsId,

@@ -217,6 +217,23 @@
   },
   "teamHours": "Heures de chacun",
   "teamHoursMixed": "Pas les mêmes pour tous",
+  "teamOther": "Ajouter un sous-traitant",
+  "teamOtherSearch": "Entreprise ou métier",
+  "machines": "Engins",
+  "machinesSaid": "{count, plural, one{{count} engin} other{{count} engins}}",
+  "@machinesSaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "machine": "Engin",
+  "machineAdd": "Ajouter un engin",
+  "machineWorks": "A travaillé",
+  "machineBroken": "En panne",
+  "machineWaits": "En attente",
+  "machineRain": "Pluie",
   "less": "Moins",
   "more": "Plus",
   "tabMoney": "Mon argent",
