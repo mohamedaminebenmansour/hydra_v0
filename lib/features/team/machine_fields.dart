@@ -105,10 +105,8 @@ class MachineFields extends StatelessWidget {
       context,
       title: words.machineAdd,
       searchLabel: words.machine,
-      create: (typed) => Choice(
-        MachineLine(name: typed, hours: hours),
-        words.teamNew(typed),
-      ),
+      create: (typed) =>
+          Choice(MachineLine(name: typed, hours: hours), words.teamNew(typed)),
       choices: [
         for (final m in known)
           if (!rows.any(m.isSame))
