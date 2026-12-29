@@ -228,6 +228,7 @@
   "bigTank": "Tank",
   "bigStation": "Station",
   "bigOther": "Other work",
+  "workNoPlan": "Without a plan",
   "placeOfProblem": "Where is the problem? (if you want)",
   "placeChoose": "Choose the line or the piece",
   "placeNone": "No place",

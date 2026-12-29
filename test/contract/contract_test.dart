@@ -209,8 +209,11 @@ void main() {
     expect(refused.message, startsWith('Ajoutez une photo'));
   });
 
-  test('work and problems with their place', () {
-    for (final e in json('places-entries-request')['entries'] as List) {
+  test('work and problems with their place, and work without a plan', () {
+    for (final e in [
+      ...json('places-entries-request')['entries'] as List,
+      ...json('work-without-plan-request')['entries'] as List,
+    ]) {
       final read = e as Map<String, dynamic>;
       final place = read['place'] as Map<String, dynamic>;
       final draft = EntryDraft.fromJson({

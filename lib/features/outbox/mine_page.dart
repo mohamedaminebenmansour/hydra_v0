@@ -130,7 +130,8 @@ class EntryCard extends ConsumerWidget {
             Text(words.own(detail)),
           if (entry.draft.kind.isMessage) MessageCard(entry: entry),
           if (entry.answer.delivery case final d?) DeliveryCard(answer: d),
-          if (photo != null)
+          // On a refused one, the reason and « Corriger » come first.
+          if (photo != null && !refused && entry.state != EntryState.stopped)
             PhotoProof(
               at: entry.draft.capturedAt,
               position: entry.draft.position,

@@ -21,14 +21,16 @@ extension BigWorks on SitePlaces {
   /// In the order of the squares. One = there is nothing to ask.
   List<WorkKind> get kinds => [
     for (final k in WorkKind.values)
-      if (k == WorkKind.pipe
-          ? lines.isNotEmpty
-          : pieces.any((p) => p.kind == k))
+      if (k == WorkKind.pipe && lines.isNotEmpty ||
+          pieces.any((p) => p.kind == k) ||
+          works.any((w) => w.kind == k))
         k,
   ];
 
   WorkKind? kindOf(EntryPlace? place) => place == null
       ? null
+      : place.workKind != null
+      ? WorkKind.of(place.workKind)
       : place.lineId != null
       ? WorkKind.pipe
       : piece(place.pieceId)?.kind;
@@ -107,11 +109,14 @@ class BigWorkChoice extends ConsumerWidget {
   }
 
   EntryPlace? _only(WidgetRef ref, WorkKind kind, EntryForm form) {
-    if (kind != WorkKind.pipe) {
+    final works = [...site.works.where((w) => w.kind == kind)];
+    if (kind != WorkKind.pipe || site.lines.isEmpty) {
       final pieces = [...site.pieces.where((p) => p.kind == kind)];
-      return pieces.length == 1
+      return pieces.length + works.length != 1
+          ? null
+          : works.isEmpty
           ? EntryPlace(name: pieces.single.name, pieceId: pieces.single.id)
-          : null;
+          : onWork(works.single);
     }
     final at = form.draft.position;
     final near = at == null ? const <NearLine>[] : linesNear(site.lines, at);
@@ -131,6 +136,10 @@ class BigWorkChoice extends ConsumerWidget {
     return line == null ? null : EntryPlace(name: line.name, lineId: line.id);
   }
 }
+
+/// A work of the chantier, without a plan (T395).
+EntryPlace onWork(FreeWork work) =>
+    EntryPlace(name: work.name, workKind: work.kind.code, ouvrageId: work.id);
 
 extension BigWords on L10n {
   PicWord big(WorkKind kind) => switch (kind) {

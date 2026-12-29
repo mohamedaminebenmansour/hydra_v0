@@ -110,6 +110,37 @@ class LineSteps extends ConsumerWidget {
   }
 }
 
+/// The steps of a big work without a plan (T395): one touch, no metre.
+class FreeSteps extends ConsumerWidget {
+  const FreeSteps({required this.steps, required this.place, super.key});
+
+  final List<FreeStep> steps;
+  final EntryPlace place;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = L10n.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Hy.s3,
+      children: [
+        Text(words.placeStep),
+        PicChoice<String?>(
+          choices: {
+            for (final s in steps)
+              s.label: PicWord(
+                Pic.named(s.picture, otherwise: Pic.work),
+                words.own(s.label),
+              ),
+          },
+          value: place.step,
+          onChanged: (s) => _set(ref, place.onStep(s!)),
+        ),
+      ],
+    );
+  }
+}
+
 /// Each step has its own picture (T394). A server of before names none.
 Pic stepPic(LineStep step) => Pic.named(
   step.picture,

@@ -4,17 +4,30 @@ import 'package:flutter/foundation.dart';
 /// internet. Never an amount.
 @immutable
 class PlacesAnswer {
-  const PlacesAnswer(this.sites, this.messages);
+  const PlacesAnswer(this.sites, this.messages, {this.bigWorks = const {}});
 
   factory PlacesAnswer.fromJson(Map<String, dynamic> json) => PlacesAnswer(
     _all(json['sites'], SitePlaces.fromJson),
     _all(json['messages'], LeftMessage.fromJson),
+    bigWorks: {
+      for (final k in json['bigWorks'] as List? ?? const [])
+        WorkKind.of((k as Map)['kind'] as String?): _all(
+          k['steps'],
+          FreeStep.fromJson,
+        ),
+    },
   );
 
   final List<SitePlaces> sites;
   final List<LeftMessage> messages;
 
-  SitePlaces? site(String id) => sites.where((s) => s.id == id).firstOrNull;
+  /// The steps of each big work, for what the office has not drawn (T395).
+  /// Empty: a server of before, nothing without a plan can be said.
+  final Map<WorkKind, List<FreeStep>> bigWorks;
+
+  SitePlaces? site(String id) =>
+      sites.where((s) => s.id == id).firstOrNull ??
+      (bigWorks.isEmpty ? null : SitePlaces.nothingDrawn(id));
 }
 
 List<T> _all<T>(Object? json, T Function(Map<String, dynamic>) read) => [
@@ -24,6 +37,15 @@ List<T> _all<T>(Object? json, T Function(Map<String, dynamic>) read) => [
 
 @immutable
 class SitePlaces {
+  const SitePlaces.nothingDrawn(this.id)
+    : says = true,
+      lines = const [],
+      pieces = const [],
+      works = const [],
+      difficult = const [],
+      problems = const [],
+      solved = const [];
+
   const SitePlaces({
     required this.id,
     required this.says,
@@ -32,6 +54,7 @@ class SitePlaces {
     required this.difficult,
     required this.problems,
     required this.solved,
+    this.works = const [],
   });
 
   factory SitePlaces.fromJson(Map<String, dynamic> json) => SitePlaces(
@@ -50,6 +73,7 @@ class SitePlaces {
     difficult: _all(json['difficult'], KnownThing.fromJson),
     problems: _all(json['problems'], KnownThing.fromJson),
     solved: _all(json['solved'], Solved.fromJson),
+    works: _all(json['works'], FreeWork.fromJson),
   );
 
   final String id;
@@ -58,6 +82,9 @@ class SitePlaces {
   final bool says;
   final List<WorkLine> lines;
   final List<Piece> pieces;
+
+  /// Works of the chantier without a line and without a piece (T395).
+  final List<FreeWork> works;
   final List<KnownThing> difficult;
   final List<KnownThing> problems;
   final List<Solved> solved;
@@ -79,6 +106,34 @@ enum WorkKind {
 
   static WorkKind of(String? code) =>
       values.where((k) => k.code == code).firstOrNull ?? other;
+}
+
+/// A step of a big work, with its picture.
+@immutable
+class FreeStep {
+  const FreeStep(this.label, this.picture);
+
+  factory FreeStep.fromJson(Map<String, dynamic> json) =>
+      FreeStep(json['label'] as String, json['picture'] as String?);
+
+  final String label;
+  final String? picture;
+}
+
+/// A work of the chantier that the office has not drawn.
+@immutable
+class FreeWork {
+  const FreeWork(this.id, this.name, this.kind);
+
+  factory FreeWork.fromJson(Map<String, dynamic> json) => FreeWork(
+    json['id'] as String,
+    json['name'] as String,
+    WorkKind.of(json['kind'] as String?),
+  );
+
+  final String id;
+  final String name;
+  final WorkKind kind;
 }
 
 /// A point of the plan with its place on the earth.

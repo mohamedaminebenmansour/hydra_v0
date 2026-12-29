@@ -10,6 +10,8 @@ class EntryPlace {
     required this.name,
     this.lineId,
     this.pieceId,
+    this.workKind,
+    this.ouvrageId,
     this.step,
     this.fromPk,
     this.toPk,
@@ -22,6 +24,8 @@ class EntryPlace {
         name: name ?? '',
         lineId: json['lineId'] as String?,
         pieceId: json['pieceId'] as String?,
+        workKind: json['workKind'] as String?,
+        ouvrageId: json['ouvrageId'] as String?,
         step: json['step'] as String?,
         fromPk: json['fromPk'] as num?,
         toPk: json['toPk'] as num?,
@@ -36,6 +40,11 @@ class EntryPlace {
   final String? lineId;
   final String? pieceId;
 
+  /// A work that the office has not drawn (T395): `PIPE`, `TANK`, `STATION` or
+  /// `OTHER`, and which one when the chantier knows it.
+  final String? workKind;
+  final String? ouvrageId;
+
   /// On a line, the words of the company; on a piece, a code (`STEEL`…).
   final String? step;
 
@@ -48,11 +57,18 @@ class EntryPlace {
   final List<GroundStretch> grounds;
 
   /// Work is said with its step, and on a line with « jusqu'où ».
-  bool get isWorkSaid => step != null && (pieceId != null || toPk != null);
+  bool get isWorkSaid =>
+      step != null && (pieceId != null || workKind != null || toPk != null);
 
   /// The step begins the question again: the metres go.
-  EntryPlace onStep(String code) =>
-      EntryPlace(name: name, lineId: lineId, pieceId: pieceId, step: code);
+  EntryPlace onStep(String code) => EntryPlace(
+    name: name,
+    lineId: lineId,
+    pieceId: pieceId,
+    workKind: workKind,
+    ouvrageId: ouvrageId,
+    step: code,
+  );
 
   EntryPlace between(num from, num to) => EntryPlace(
     name: name,
@@ -68,6 +84,8 @@ class EntryPlace {
       other != null &&
       lineId == other.lineId &&
       pieceId == other.pieceId &&
+      workKind == other.workKind &&
+      ouvrageId == other.ouvrageId &&
       step == other.step &&
       fromPk == other.fromPk &&
       toPk == other.toPk;
@@ -85,6 +103,8 @@ class EntryPlace {
   Map<String, dynamic> toServer() => {
     'lineId': lineId,
     'pieceId': pieceId,
+    'workKind': workKind,
+    'ouvrageId': ouvrageId,
     'step': step,
     'fromPk': fromPk,
     'toPk': toPk,

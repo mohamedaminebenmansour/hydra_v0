@@ -385,6 +385,7 @@
   "bigTank": "Réservoir",
   "bigStation": "Station",
   "bigOther": "Autre ouvrage",
+  "workNoPlan": "Sans plan",
   "placeOfProblem": "Où est le problème ? (si vous voulez)",
   "placeChoose": "Choisir la ligne ou le morceau",
   "placeNone": "Sans endroit",

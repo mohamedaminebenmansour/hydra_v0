@@ -32,7 +32,13 @@ class PlaceField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final draft = ref.watch(entryFormProvider(form)).requireValue.draft;
     final site = ref.watch(placesProvider).value?.site(draft.siteId);
-    if (site == null || site.isEmpty || (_isWork && !site.says)) {
+    final free = _isWork
+        ? ref.watch(placesProvider).value?.bigWorks ??
+              const <WorkKind, List<FreeStep>>{}
+        : const <WorkKind, List<FreeStep>>{};
+    if (site == null ||
+        (site.isEmpty && free.isEmpty) ||
+        (_isWork && !site.says)) {
       return const SizedBox.shrink();
     }
     final place = draft.place;
@@ -42,24 +48,32 @@ class PlaceField extends ConsumerWidget {
     final onPipe = big == null || big == WorkKind.pipe;
     final line = site.line(place?.lineId);
     final piece = site.piece(place?.pieceId);
+    final choice = BigWorkChoice(
+      site: site,
+      value: big,
+      onChoose: (kind) => _askWhere(context, ref, site, null, kind, free.keys),
+    );
+    // The phone found the place: it is said first, another work comes after.
+    final found = ref.watch(entryFormProvider(form)).requireValue.here;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Hy.s3,
       children: [
-        if (_isWork)
-          BigWorkChoice(
-            site: site,
-            value: big,
-            onChoose: (kind) => _askWhere(context, ref, site, null, kind),
-          ),
+        if (_isWork && !found) choice,
         if (_isWork && onPipe) HereCard(site: site),
         if (place == null && _isWork && onPipe) _LikeLast(site: site),
-        _whereCard(context, ref, site, place, big),
+        if (place == null && free.isNotEmpty)
+          _LikeLastFree(siteId: site.id, big: big),
+        _whereCard(context, ref, site, place, big, free.keys),
         if (line != null && _isWork) LineSteps(line: line, place: place!),
         if (line != null && !_isWork) _metre(context, ref, line, place!),
         if (piece != null && _isWork) PieceSteps(piece: piece, place: place!),
+        if (free[site.kindOf(place)] case final steps?
+            when place?.workKind != null)
+          FreeSteps(steps: steps, place: place!),
         if (place != null) PlaceKnown(site: site, place: place),
         const PlaceSeen(),
+        if (_isWork && found) choice,
       ],
     );
   }
@@ -70,6 +84,7 @@ class PlaceField extends ConsumerWidget {
     SitePlaces site,
     EntryPlace? place,
     WorkKind? big,
+    Iterable<WorkKind> free,
   ) {
     final words = L10n.of(context);
     return PickCard(
@@ -81,7 +96,7 @@ class PlaceField extends ConsumerWidget {
       label: _isWork ? words.placeTitle : words.placeOfProblem,
       value: place == null ? null : words.own(place.name),
       hint: place == null ? words.placeChoose : words.change,
-      onTap: () => _askWhere(context, ref, site, place, big),
+      onTap: () => _askWhere(context, ref, site, place, big, free),
     );
   }
 
@@ -91,13 +106,14 @@ class PlaceField extends ConsumerWidget {
     SitePlaces site,
     EntryPlace? now,
     WorkKind? big,
+    Iterable<WorkKind> free,
   ) async {
     final words = L10n.of(context);
     final chosen = await pickOne<EntryPlace>(
       context,
       title: words.placeChoose,
       searchLabel: words.search,
-      choices: _choices(words, site, now, big),
+      choices: _choices(words, site, now, big, free),
     );
     if (chosen != null) _set(ref, chosen == _none ? null : chosen);
   }
@@ -109,6 +125,7 @@ class PlaceField extends ConsumerWidget {
     SitePlaces site,
     EntryPlace? now,
     WorkKind? big,
+    Iterable<WorkKind> free,
   ) => [
     if (now != null) Choice(_none, words.placeNone, null, Pic.no),
     for (final l in site.lines)
@@ -126,6 +143,20 @@ class PlaceField extends ConsumerWidget {
           words.own(p.name),
           null,
           Pic.concrete,
+        ),
+    if (_isWork)
+      for (final w in site.works)
+        if (big == null || big == w.kind)
+          Choice(onWork(w), words.own(w.name), null, words.big(w.kind).pic),
+    // Nothing waits for a plan (T395). A kind that the office
+    // does not know here may be said too.
+    for (final k in free)
+      if (big == null || big == k || !site.kinds.contains(k))
+        Choice(
+          EntryPlace(name: words.big(k).word, workKind: k.code),
+          words.big(k).word,
+          words.workNoPlan,
+          words.big(k).pic,
         ),
   ];
 
@@ -166,6 +197,32 @@ class PlaceField extends ConsumerWidget {
   void _set(WidgetRef ref, EntryPlace? place) => ref
       .read(entryFormProvider(form).notifier)
       .change((d) => d.copyWith(place: () => place));
+}
+
+/// The work without a plan of the last time, with its step: one touch.
+class _LikeLastFree extends ConsumerWidget {
+  const _LikeLastFree({required this.siteId, required this.big});
+
+  final String siteId;
+  final WorkKind? big;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = L10n.of(context);
+    final last = ref.watch(lastFreeProvider(siteId));
+    if (last == null || (big != null && big!.code != last.workKind)) {
+      return const SizedBox.shrink();
+    }
+    return PickCard(
+      pic: words.big(WorkKind.of(last.workKind)).pic,
+      label: words.placeAgain,
+      value: words.own('${last.name} · ${last.step}'),
+      hint: words.choose,
+      onTap: () => ref
+          .read(entryFormProvider(EntryKind.work).notifier)
+          .change((d) => d.copyWith(place: () => last)),
+    );
+  }
 }
 
 /// The line and the step of the last time: only « jusqu'où » is left to say.

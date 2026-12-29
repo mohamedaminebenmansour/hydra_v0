@@ -100,6 +100,17 @@ final lastLineProvider = Provider.family<EntryPlace?, String>((ref, siteId) {
   return null;
 });
 
+/// The last work said on this site, when it had no plan (T395).
+final lastFreeProvider = Provider.family<EntryPlace?, String>((ref, siteId) {
+  final mine = ref.watch(myEntriesProvider).value ?? const <Entry>[];
+  final last = mine
+      .where((e) => e.draft.kind == EntryKind.work && e.draft.siteId == siteId)
+      .firstOrNull
+      ?.draft
+      .place;
+  return last?.workKind == null ? null : last;
+});
+
 /// What to know at this place: 20 metres around on a line.
 List<KnownThing> knownAt(List<KnownThing> all, EntryPlace place) => [
   for (final k in all)

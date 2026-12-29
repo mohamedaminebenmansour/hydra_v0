@@ -228,6 +228,7 @@
   "bigTank": "خزان",
   "bigStation": "محطة",
   "bigOther": "أشغال أخرى",
+  "workNoPlan": "بدون مخطط",
   "placeOfProblem": "أين المشكلة؟ (إن أردت)",
   "placeChoose": "اختر الخط أو الجزء",
   "placeNone": "بدون مكان",

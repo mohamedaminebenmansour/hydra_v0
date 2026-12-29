@@ -163,6 +163,13 @@ class _FormPageState extends ConsumerState<FormPage> {
             action.fields,
             if (_loud(form)) _BroughtUp(child: _trouble(form, words)),
             if (action.voice || action.squares) _photos(form, words),
+            // Nothing to touch here: it comes after the questions.
+            if (form.draft.photos.isNotEmpty)
+              PhotoProof(
+                at: form.draft.capturedAt,
+                position: form.draft.position,
+                searching: form.position == PositionSearch.searching,
+              ),
             if (!action.bare)
               WriteField(
                 // Another draft begins closed.
@@ -220,7 +227,7 @@ class _FormPageState extends ConsumerState<FormPage> {
 
   Widget _photos(EntryForm form, L10n words) {
     final photos = form.draft.photos.toList();
-    final squares = PhotoSquares(
+    return PhotoSquares(
       images: [for (final p in photos) photoImage(p.path)],
       photoLabel: words.photo,
       addLabel: words.addPhoto,
@@ -229,20 +236,6 @@ class _FormPageState extends ConsumerState<FormPage> {
       onRemove: (i) => _form.removeFile(photos[i].id),
       last: action.voice || _loud(form) ? null : _voiceTile(form),
     );
-    return photos.isEmpty
-        ? squares
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Hy.s1,
-            children: [
-              squares,
-              PhotoProof(
-                at: form.draft.capturedAt,
-                position: form.draft.position,
-                searching: form.position == PositionSearch.searching,
-              ),
-            ],
-          );
   }
 
   Widget _voiceTile(EntryForm form) => VoiceTile(
