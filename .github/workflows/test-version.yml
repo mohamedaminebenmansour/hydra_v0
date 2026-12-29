@@ -1,0 +1,91 @@
+name: Test version
+
+# The app for one hand-held test, on a server with invented data (T368, docs/TEST-VERSION.md).
+# The address is a variable of the repository (HYDRA_TEST_URL), never a line of code.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "android/**"
+      - "pubspec.lock"
+      - ".github/workflows/test-version.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-version-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The same version as ci.yml.
+      FLUTTER_VERSION: 3.50.4
+      SERVER: ${{ vars.HYDRA_TEST_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The address of the test server
+        run: |
+          if [ -z "$SERVER" ]; then
+            echo "::warning::No variable HYDRA_TEST_URL: the app is built as a check, no file to install is given. See docs/TEST-VERSION.md."
+          elif ! printf '%s' "$SERVER" | grep -Eq '^https://[A-Za-z0-9.-]+$'; then
+            echo "::error::HYDRA_TEST_URL must begin with https:// and end with the name of the server: no space, no / at the end."
+            exit 1
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # 21: the lint of the camera library calls a method of Java 21.
+          java-version: 21
+          cache: gradle
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'tools/pubspec.lock') }}
+          restore-keys: flutter-${{ env.FLUTTER_VERSION }}-
+      - name: Flutter
+        run: |
+          if [ ! -x ~/flutter/bin/flutter ]; then
+            git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git ~/flutter
+          fi
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - name: The key that signs, when the owner gave one
+        env:
+          KEY: ${{ secrets.HYDRA_TEST_KEY }}
+        run: |
+          if [ -n "$KEY" ]; then
+            printf '%s' "$KEY" | base64 --decode > "$RUNNER_TEMP/test.p12"
+            echo "HYDRA_KEY_FILE=$RUNNER_TEMP/test.p12" >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        env:
+          HYDRA_KEY_PASSWORD: ${{ secrets.HYDRA_TEST_KEY_PASSWORD }}
+        # Two kinds of processor: many cheap phones still run Android in 32 bits.
+        run: >
+          flutter build apk --release --target-platform android-arm,android-arm64
+          --build-number="$GITHUB_RUN_NUMBER"
+          --dart-define=HYDRA_TEST=true
+          --dart-define=HYDRA_VERSION="$GITHUB_RUN_NUMBER"
+          --dart-define=HYDRA_URL="${SERVER:-https://server.invalid}"
+      - name: Forget the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/test.p12"
+      - name: The file to install
+        if: env.SERVER != ''
+        run: cp build/app/outputs/flutter-apk/app-release.apk "hydra-essai-$GITHUB_RUN_NUMBER.apk"
+      - uses: actions/upload-artifact@v4
+        if: env.SERVER != ''
+        with:
+          name: hydra-essai-${{ github.run_number }}
+          path: hydra-essai-*.apk
+          retention-days: 30
+          if-no-files-found: error

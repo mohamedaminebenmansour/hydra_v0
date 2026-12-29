@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/entries/providers.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/l10n/languages.dart';
 import '../../core/session/language.dart';
 import '../../core/session/news_choice.dart';
 import '../../core/session/providers.dart';
+import '../../core/session/test_version.dart';
 import '../../core/sync/providers.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/cards.dart';
@@ -52,6 +54,14 @@ class MePage extends ConsumerWidget {
           ],
           HyCard(child: Text(words.whoSees)),
           const SizedBox(height: Hy.s5),
+          if (ref.watch(testVersionProvider) case final test?) ...[
+            HyCard(
+              child: Text(
+                words.testNumber(test.number, words.own(test.server)),
+              ),
+            ),
+            const SizedBox(height: Hy.s5),
+          ],
           if (waiting > 0) ...[
             NoticeBar(
               tone: StatusTone.wait,

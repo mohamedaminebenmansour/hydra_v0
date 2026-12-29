@@ -43,6 +43,7 @@
 | A step of a piece (`STEEL`, `FORM`, `POUR`, `DONE`) or what is asked before the concrete | `Piece.steps`, `place_steps.dart`, `mine_page.dart`, three languages | |
 | The subcontractors and the machines of a site on the server (`MobileStart.companies`, `machines`, `MobileTeam`) | `Company`, `LastMachine`, `MachineLine`, `machine_fields.dart`; `contract/examples/team-*.json` in the two repositories. `machines` absent = a server from before: no machine is asked, it would be lost | ● |
 | A reason why a machine did not work (`BREAKDOWN`, `WAITING`, `RAIN`) | `Idle`, `machine_fields.dart`: its picture and its word in three languages | |
+| A word given when building (`HYDRA_URL`, `HYDRA_SHARE_IN`, `HYDRA_TEST`, `HYDRA_VERSION`) | `android/app/build.gradle.kts`, `.github/workflows/test-version.yml`, `docs/TEST-VERSION.md` | |
 | A language | `languages.dart`, its `.arb`, `appLanguages` of the guards, `DESIGN.md` §5 | ● |
 
 ## 3. The chain of one fact

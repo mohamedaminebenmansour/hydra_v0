@@ -6,9 +6,18 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// The one switch of « Partager » (T197, docs/ARCHITECTURE.md): the same word for the Dart code and for the manifest. Off when it is not said.
-val shareIn = (project.findProperty("dart-defines") as String?).orEmpty().split(",").filter { it.isNotEmpty() }
-    .any { String(Base64.getDecoder().decode(it)) == "HYDRA_SHARE_IN=true" }
+// The words given when building: the same for the Dart code and for the manifest. A switch is off when it is not said.
+val words = (project.findProperty("dart-defines") as String?).orEmpty().split(",").filter { it.isNotEmpty() }
+    .map { String(Base64.getDecoder().decode(it)) }
+
+// « Partager » (T197, docs/ARCHITECTURE.md).
+val shareIn = "HYDRA_SHARE_IN=true" in words
+
+// The version tried by hand (T368, docs/TEST-VERSION.md): its own name and its own place, beside the real app.
+val testVersion = "HYDRA_TEST=true" in words
+
+// The key that signs, never in the repository. Without it: the key of this computer, and a new version does not go over the old one.
+val keyFile: String? = System.getenv("HYDRA_KEY_FILE")?.takeIf { it.isNotEmpty() }
 
 android {
     namespace = "com.hydra.hydra_v0"
@@ -32,13 +41,24 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["shareIn"] = shareIn.toString()
+        manifestPlaceholders["appName"] = if (testVersion) "HYDRA ESSAI" else "HYDRA Terrain"
+        if (testVersion) applicationIdSuffix = ".essai"
+    }
+
+    signingConfigs {
+        if (keyFile != null) {
+            create("given") {
+                storeFile = file(keyFile)
+                storePassword = System.getenv("HYDRA_KEY_PASSWORD")
+                keyAlias = "hydra"
+                keyPassword = System.getenv("HYDRA_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keyFile != null) "given" else "debug")
         }
     }
 }

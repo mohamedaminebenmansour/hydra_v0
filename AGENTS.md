@@ -16,6 +16,7 @@ Steps 0 to 4 b are approved by the owner. Steps 5 to 9 are not.
 | Saving, sending, photos, login | `docs/SYNC.md` |
 | A screen | `docs/DESIGN.md` |
 | Camera, GPS, lists, background work | `docs/PERFORMANCE.md` |
+| The version to install and try | `docs/TEST-VERSION.md` |
 | Why a choice was made | `docs/RESEARCH.md` |
 
 ## How to work
