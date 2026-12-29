@@ -11,6 +11,7 @@ import '../ui/cards.dart';
 import '../ui/pick_sheet.dart';
 import '../ui/pictures.dart';
 import '../ui/tokens.dart';
+import 'big_work.dart';
 import 'entry_form.dart';
 import 'here_card.dart';
 import 'place_choice.dart';
@@ -35,15 +36,25 @@ class PlaceField extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final place = draft.place;
+    final big = _isWork
+        ? bigWork(ref, site, ref.watch(entryFormProvider(form)).requireValue)
+        : null;
+    final onPipe = big == null || big == WorkKind.pipe;
     final line = site.line(place?.lineId);
     final piece = site.piece(place?.pieceId);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Hy.s3,
       children: [
-        if (_isWork) HereCard(site: site),
-        if (place == null && _isWork) _LikeLast(site: site),
-        _whereCard(context, ref, site, place),
+        if (_isWork)
+          BigWorkChoice(
+            site: site,
+            value: big,
+            onChoose: (kind) => _askWhere(context, ref, site, null, kind),
+          ),
+        if (_isWork && onPipe) HereCard(site: site),
+        if (place == null && _isWork && onPipe) _LikeLast(site: site),
+        _whereCard(context, ref, site, place, big),
         if (line != null && _isWork) LineSteps(line: line, place: place!),
         if (line != null && !_isWork) _metre(context, ref, line, place!),
         if (piece != null && _isWork) PieceSteps(piece: piece, place: place!),
@@ -58,23 +69,37 @@ class PlaceField extends ConsumerWidget {
     WidgetRef ref,
     SitePlaces site,
     EntryPlace? place,
+    WorkKind? big,
   ) {
     final words = L10n.of(context);
     return PickCard(
-      pic: place?.pieceId == null ? Pic.layPipe : Pic.concrete,
+      pic: big != null
+          ? words.big(big).pic
+          : place?.pieceId == null
+          ? Pic.layPipe
+          : Pic.concrete,
       label: _isWork ? words.placeTitle : words.placeOfProblem,
       value: place == null ? null : words.own(place.name),
       hint: place == null ? words.placeChoose : words.change,
-      onTap: () async {
-        final chosen = await pickOne<EntryPlace>(
-          context,
-          title: words.placeChoose,
-          searchLabel: words.search,
-          choices: _choices(words, site, place),
-        );
-        if (chosen != null) _set(ref, chosen == _none ? null : chosen);
-      },
+      onTap: () => _askWhere(context, ref, site, place, big),
     );
+  }
+
+  Future<void> _askWhere(
+    BuildContext context,
+    WidgetRef ref,
+    SitePlaces site,
+    EntryPlace? now,
+    WorkKind? big,
+  ) async {
+    final words = L10n.of(context);
+    final chosen = await pickOne<EntryPlace>(
+      context,
+      title: words.placeChoose,
+      searchLabel: words.search,
+      choices: _choices(words, site, now, big),
+    );
+    if (chosen != null) _set(ref, chosen == _none ? null : chosen);
   }
 
   static const _none = EntryPlace(name: '');
@@ -83,22 +108,25 @@ class PlaceField extends ConsumerWidget {
     L10n words,
     SitePlaces site,
     EntryPlace? now,
+    WorkKind? big,
   ) => [
     if (now != null) Choice(_none, words.placeNone, null, Pic.no),
     for (final l in site.lines)
-      Choice(
-        _isWork ? EntryPlace(name: l.name, lineId: l.id) : _atWork(l),
-        words.own(l.name),
-        null,
-        Pic.layPipe,
-      ),
+      if (big == null || big == WorkKind.pipe)
+        Choice(
+          _isWork ? EntryPlace(name: l.name, lineId: l.id) : _atWork(l),
+          words.own(l.name),
+          null,
+          Pic.layPipe,
+        ),
     for (final p in site.pieces)
-      Choice(
-        EntryPlace(name: p.name, pieceId: p.id),
-        words.own(p.name),
-        null,
-        Pic.concrete,
-      ),
+      if (big == null || big == p.kind)
+        Choice(
+          EntryPlace(name: p.name, pieceId: p.id),
+          words.own(p.name),
+          null,
+          Pic.concrete,
+        ),
   ];
 
   /// A problem is most often where the work is.

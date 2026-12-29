@@ -65,7 +65,9 @@ enum Pic {
   need,
   took,
   evening,
-  damaged;
+  damaged,
+  // A big work (T393).
+  tank;
 
   const Pic({this.followsReading = false});
 

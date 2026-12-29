@@ -41,7 +41,11 @@ class SitePlaces {
     pieces: [
       for (final s in json['structures'] as List? ?? const [])
         for (final p in (s as Map)['pieces'] as List)
-          Piece.fromJson(p as Map<String, dynamic>, s['name'] as String),
+          Piece.fromJson(
+            p as Map<String, dynamic>,
+            s['name'] as String,
+            WorkKind.of(s['kind'] as String?),
+          ),
     ],
     difficult: _all(json['difficult'], KnownThing.fromJson),
     problems: _all(json['problems'], KnownThing.fromJson),
@@ -61,6 +65,20 @@ class SitePlaces {
   bool get isEmpty => lines.isEmpty && pieces.isEmpty;
   WorkLine? line(String? id) => lines.where((l) => l.id == id).firstOrNull;
   Piece? piece(String? id) => pieces.where((p) => p.id == id).firstOrNull;
+}
+
+/// A big work of a chantier (T393). A server of before does not say it.
+enum WorkKind {
+  pipe('PIPE'),
+  tank('TANK'),
+  station('STATION'),
+  other('OTHER');
+
+  const WorkKind(this.code);
+  final String code;
+
+  static WorkKind of(String? code) =>
+      values.where((k) => k.code == code).firstOrNull ?? other;
 }
 
 /// A point of the plan with its place on the earth.
@@ -157,10 +175,16 @@ class Piece {
     required this.name,
     required this.done,
     required this.beforePour,
+    this.kind = WorkKind.other,
   });
 
-  factory Piece.fromJson(Map<String, dynamic> json, String structure) => Piece(
+  factory Piece.fromJson(
+    Map<String, dynamic> json,
+    String structure,
+    WorkKind kind,
+  ) => Piece(
     id: json['id'] as String,
+    kind: kind,
     name: '$structure — ${json['label']}',
     done: {for (final s in json['done'] as List) s as String},
     beforePour: {
@@ -176,6 +200,9 @@ class Piece {
 
   /// What is still missing before the concrete: `STEEL_PHOTO`, `BELOW`.
   final Set<String> beforePour;
+
+  /// Of its structure (T393).
+  final WorkKind kind;
 }
 
 /// A difficult place or an open problem.

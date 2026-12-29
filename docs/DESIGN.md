@@ -25,6 +25,7 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Travail**, three photos and a voice (T373) | Travail, « Encore une » twice, photo, Parler, Envoyer | 6 |
 | **Travail** with « Jusqu'où ? » | Travail, photo, « Comme la dernière fois », the point, Envoyer | 5; another line or step 7 |
 | **Travail** in a trench: earth or rock | « Terre » or « Rocher » | 1 more; « Les deux » 1 more, plus one for each piece in rock; sand 1 |
+| **Travail**, the chantier has several big works (T393) | « Conduite », « Réservoir », « Station » or « Autre ouvrage » first, then its step | pipe 6, reservoir 6; the one of the last time is proposed |
 | **Travail** on a piece of a reservoir | Travail, photo, place, piece, step, Envoyer | 6 |
 | **Problème** at its place | Problème, photo, place, the line or the piece, Envoyer | 5 |
 | **A voice left on the map** | Voir, Écouter | 2 |

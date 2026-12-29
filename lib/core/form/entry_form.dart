@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../api/models/places_answer.dart';
 import '../capture/captured.dart';
 import '../capture/ports.dart';
 import '../capture/providers.dart';
@@ -25,6 +26,7 @@ class EntryForm {
     this.proposed = false,
     this.here = false,
     this.placeTouched = false,
+    this.big,
     this.position = PositionSearch.notAsked,
   });
 
@@ -43,6 +45,9 @@ class EntryForm {
   /// The person chose or refused a place: the phone proposes no more.
   final bool placeTouched;
 
+  /// The big work touched, while its place is not said (T393).
+  final WorkKind? big;
+
   bool get mayProposePlace =>
       !placeTouched && !restored && draft.correctsId == null;
 
@@ -55,6 +60,7 @@ class EntryForm {
     PositionSearch? position,
     bool? here,
     bool? placeTouched,
+    WorkKind? big,
   }) => EntryForm(
     draft: draft ?? this.draft,
     restored: restored,
@@ -62,6 +68,7 @@ class EntryForm {
     position: position ?? this.position,
     here: here ?? this.here,
     placeTouched: placeTouched ?? this.placeTouched,
+    big: big ?? this.big,
   );
 }
 
@@ -178,6 +185,18 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
     if (form.draft.place != null || !form.mayProposePlace) return;
     change((d) => d.copyWith(place: () => place));
     state = AsyncData(state.requireValue.copyWith(here: place.isWorkSaid));
+  }
+
+  /// Another big work: what was said of the first one goes with it.
+  void chooseBig(WorkKind kind, EntryPlace? place) {
+    change((d) => d.copyWith(place: () => place));
+    state = AsyncData(
+      state.requireValue.copyWith(
+        big: kind,
+        placeTouched: true,
+        here: place?.isWorkSaid ?? false,
+      ),
+    );
   }
 
   void _keep(EntryDraft draft) {
