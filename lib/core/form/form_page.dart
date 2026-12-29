@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/dates.dart';
 import '../ui/buttons.dart';
 import '../ui/photos.dart';
+import '../ui/pic_choice.dart';
 import '../ui/pictures.dart';
 import '../ui/status.dart';
 import '../ui/tokens.dart';
@@ -149,6 +150,8 @@ class _FormPageState extends ConsumerState<FormPage> {
       ),
       body: ListView(
         padding: const EdgeInsets.all(Hy.s4),
+        // « Parler » is built under the fold, then brought up (T391).
+        scrollCacheExtent: const ScrollCacheExtent.viewport(1),
         children: [
           for (final part in [
             // A shared voice always begins as a draft: nothing was left behind.
@@ -157,6 +160,7 @@ class _FormPageState extends ConsumerState<FormPage> {
             if (action.voice) _voiceTile(form),
             if (action.camera) _photos(form, words),
             action.fields,
+            if (_loud(form)) _BroughtUp(child: _trouble(form, words)),
             if (action.voice || action.squares) _photos(form, words),
             if (!action.bare)
               WriteField(
@@ -196,6 +200,23 @@ class _FormPageState extends ConsumerState<FormPage> {
         : action.sendLabel?.call(words) ?? words.send;
   }
 
+  /// « Il manque », « Abîmé »: speak or take a photo, at once (T391).
+  static bool _loud(EntryForm form) => form.draft.arrival.isWrong;
+
+  Widget _trouble(EntryForm form, L10n words) => SquareGrid(
+    columns: 2,
+    children: [
+      _voiceTile(form),
+      if (form.canAddPhoto)
+        PicTile(
+          pic: Pic.cam,
+          label: words.addPhoto,
+          size: Hy.picture,
+          onTap: _openCamera,
+        ),
+    ],
+  );
+
   Widget _photos(EntryForm form, L10n words) {
     final photos = form.draft.photos.toList();
     return PhotoSquares(
@@ -203,15 +224,15 @@ class _FormPageState extends ConsumerState<FormPage> {
       photoLabel: words.photo,
       addLabel: words.addPhoto,
       removeLabel: words.removePhoto,
-      onAdd: form.canAddPhoto ? _openCamera : null,
+      onAdd: form.canAddPhoto && !_loud(form) ? _openCamera : null,
       onRemove: (i) => _form.removeFile(photos[i].id),
-      last: action.voice ? null : _voiceTile(form),
+      last: action.voice || _loud(form) ? null : _voiceTile(form),
     );
   }
 
   Widget _voiceTile(EntryForm form) => VoiceTile(
     key: _voice,
-    big: action.voice,
+    big: action.voice || _loud(form),
     recorded: form.draft.voice != null,
     onStart: _form.startVoice,
     onStop: _form.stopVoice,
@@ -223,6 +244,37 @@ class _FormPageState extends ConsumerState<FormPage> {
     await _form.startAgain();
     if (mounted && action.camera) _openCamera();
   }
+}
+
+/// Moves the page so that [child] is seen when it appears.
+class _BroughtUp extends StatefulWidget {
+  const _BroughtUp({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_BroughtUp> createState() => _BroughtUpState();
+}
+
+class _BroughtUpState extends State<_BroughtUp> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          context,
+          alignment: 1,
+          duration: const Duration(milliseconds: 200),
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _RestoredBar extends StatelessWidget {

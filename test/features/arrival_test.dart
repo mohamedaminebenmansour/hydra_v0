@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,9 @@ import 'package:hydra_v0/core/l10n/app_localizations.dart';
 import 'package:hydra_v0/core/l10n/app_localizations_fr.dart';
 import 'package:hydra_v0/core/session/language.dart';
 import 'package:hydra_v0/core/sync/network_port.dart';
+import 'package:hydra_v0/core/sync/providers.dart';
+import 'package:hydra_v0/core/ui/pic_choice.dart';
+import 'package:hydra_v0/core/ui/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../testing/phone.dart';
@@ -84,6 +88,64 @@ void main() {
     await closeApp(tester, phone);
   });
 
+  testWidgets('damaged: « Parler » is large and at once, one touch and a voice; '
+      'the answer comes back', (tester) async {
+    final phone = await openApp(tester, phone: FakePhone(site: true));
+    await open(tester);
+    await touch(tester, shutter());
+    await touch(tester, find.text(words.arrivedDamaged));
+    final speak = find.widgetWithText(PicTile, words.sayPress);
+    await tester.pump(const Duration(milliseconds: 300));
+    // Seen without moving the page.
+    expect(speak.hitTestable(), findsOneWidget);
+    expect(tester.widget<PicTile>(speak).size, Hy.picture);
+    expect(find.widgetWithText(PicTile, words.addPhoto), findsOneWidget);
+    // Nothing is asked before the truck may leave.
+    expect(tester.widget<FilledButton>(send()).onPressed, isNotNull);
+    await touch(tester, speak);
+    await touch(tester, send());
+    // « Matériel », « C'est arrivé », the paper, « Abîmé », the voice, « Envoyer ».
+    expect(touches, 6);
+    final entry = await arrived(tester, phone);
+    expect(entry['arrived'], 'DAMAGED');
+    expect(entry['files'], 2);
+
+    void office(Map<String, dynamic> answer) =>
+        phone.server.pages[HydraPage.mine] = Fetched(
+          jsonEncode({
+            'items': [
+              {
+                'id': entry['id'],
+                'kind': 'RECEPTION',
+                'projectId': entry['projectId'],
+                'state': 'PENDING',
+                'capturedAt': entry['capturedAt'],
+                'files': <String>[],
+                'answer': answer,
+              },
+            ],
+          }),
+          jsonEncode(answer),
+        );
+    office({'state': 'OPEN', 'who': 'Acheteur Exemple'});
+    await tester.tap(find.text(words.tabMine));
+    unawaited(phone.container.read(syncProvider.notifier).now());
+    await settle(tester);
+    expect(find.text(words.arrivedWith('Acheteur Exemple')), findsOneWidget);
+    expect(find.text(words.becameWaiting), findsOneWidget);
+    office({
+      'state': 'SOLVED',
+      'who': 'Acheteur Exemple',
+      'said': 'Deux tuyaux arrivent demain',
+      'at': '2026-12-24T10:00:00Z',
+    });
+    unawaited(phone.container.read(syncProvider.notifier).now());
+    await settle(tester);
+    expect(find.text('Deux tuyaux arrivent demain'), findsOneWidget);
+    expect(find.text(words.becameDone), findsOneWidget);
+    await closeApp(tester, phone);
+  });
+
   testWidgets('two trucks awaited: none is guessed', (tester) async {
     final phone = FakePhone(site: true);
     final start = jsonDecode(startPage(site: true)) as Map<String, dynamic>;
@@ -119,7 +181,8 @@ void main() {
       await touch(tester, find.text(said.needArrived));
       await touch(tester, shutter());
       await touch(tester, find.text(said.arrivedDamaged));
-      expect(find.text(said.arrivedSay), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(said.sayPress).hitTestable(), findsOneWidget);
       await closeApp(tester, phone);
     });
   }

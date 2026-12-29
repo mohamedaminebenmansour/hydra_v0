@@ -29,7 +29,7 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Problème** at its place | Problème, photo, place, the line or the piece, Envoyer | 5 |
 | **A voice left on the map** | Voir, Écouter | 2 |
 | **Matériel**, « Il me faut » (T371) | Matériel, Il me faut, the picture, Envoyer | 4, and the number typed; a voice instead of a picture 5 |
-| **Matériel**, « C'est arrivé » (T372) | Matériel, C'est arrivé, photo of the paper, « Tout est là », Envoyer | 5 when one order is awaited; several orders 6; without a photo the same number |
+| **Matériel**, « C'est arrivé » (T372) | Matériel, C'est arrivé, photo of the paper, « Tout est là », Envoyer | 5 when one order is awaited; several orders 6; without a photo the same number. « Il manque » or « Abîmé »: « Parler » and « Photo » are large and brought up at once, never asked; with a voice 6 (T391) |
 | **Matériel**, « J'ai pris » | Matériel, J'ai pris, the picture, Envoyer | 4, and the number typed |
 | **Livraison** (a server of before) | Livraison, photo, Envoyer | 3; with « il manque » 5 |
 | **Problème** | Problème, photo, Envoyer | 3; with voice 5 |

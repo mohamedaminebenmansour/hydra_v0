@@ -530,7 +530,16 @@
     }
   },
   "arrivedDamaged": "Abîmé",
-  "arrivedSay": "Dites quoi avec la voix, une photo ou une note. Le camion peut repartir.",
+  "arrivedSay": "Parlez ou prenez une photo. Quelqu'un vous répondra. Le camion peut repartir.",
+  "arrivedWith": "{name} s'en occupe",
+  "@arrivedWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "arrivedWithOffice": "Le bureau s'en occupe",
   "onePhotoMore": "Encore une",
   "photosTaken": "{count, plural, one{{count} photo prise} other{{count} photos prises}}",
   "@photosTaken": {

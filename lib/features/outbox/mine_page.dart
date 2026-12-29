@@ -24,6 +24,7 @@ import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/steps.dart';
 import '../../core/ui/tokens.dart';
+import 'delivery_card.dart';
 import 'message_card.dart';
 import 'news_card.dart';
 import 'refusal_card.dart';
@@ -127,6 +128,7 @@ class EntryCard extends ConsumerWidget {
           else if (detail != null)
             Text(words.own(detail)),
           if (entry.draft.kind.isMessage) MessageCard(entry: entry),
+          if (entry.answer.delivery case final d?) DeliveryCard(answer: d),
           if (_seen(words) case final seen?) Text(seen, style: text.bodySmall),
           StepsTrack(reached: _reached),
           _States(entry: entry),

@@ -33,7 +33,6 @@ class ArrivalFields extends ConsumerWidget {
     final awaited = site?.awaited ?? const <Awaited>[];
     final arrival = draft.arrival;
     final order = awaited.where((o) => o.id == arrival.orderId).firstOrNull;
-    final wrong = arrival.arrived != null && arrival.arrived != Arrived.all;
     void change(EntryDraft Function(EntryDraft) edit) =>
         ref.read(_form.notifier).change(edit);
     return Column(
@@ -59,7 +58,7 @@ class ArrivalFields extends ConsumerWidget {
           onChanged: (a) =>
               change((d) => d.copyWith(arrival: d.arrival.inState(a))),
         ),
-        if (wrong) Text(words.arrivedSay),
+        if (arrival.isWrong) Text(words.arrivedSay),
       ],
     );
   }

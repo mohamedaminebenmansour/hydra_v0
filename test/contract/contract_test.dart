@@ -10,6 +10,7 @@ import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/money_answer.dart';
 import 'package:hydra_v0/core/api/models/places_answer.dart';
 import 'package:hydra_v0/core/api/models/start_answer.dart';
+import 'package:hydra_v0/core/entries/office_answer.dart';
 import 'package:hydra_v0/core/entries/entry_draft.dart';
 import 'package:hydra_v0/core/entries/office_message.dart';
 import 'package:hydra_v0/core/form/looks.dart';
@@ -284,6 +285,21 @@ void main() {
       expect(draft.canSend, isTrue);
       expect(EntryDraft.fromJson(draft.toJson()).toServer(), draft.toServer());
     }
+  });
+
+  test('« Il manque », « Abîmé »: who has it, what was answered (T391)', () {
+    final [open, solved] = [
+      for (final i in json('arrival-mine-response')['items'] as List)
+        OfficeAnswer.fromJson(i as Map<String, dynamic>).delivery!,
+    ];
+    expect(
+      (open.solved, open.who, open.said),
+      (false, 'Acheteur Exemple', null),
+    );
+    expect(
+      (solved.solved, solved.said),
+      (true, "Deux tuyaux d'essai arrivent demain"),
+    );
   });
 
   test('« Fin de journée » (T374)', () {

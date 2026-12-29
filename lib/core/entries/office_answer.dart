@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'delivery_answer.dart';
 import 'office_message.dart';
 
 /// What the office said, in codes: the phone says it in the language of the
@@ -13,6 +14,7 @@ class OfficeAnswer {
     this.hasVoice = false,
     this.voiceErased = false,
     this.message,
+    this.delivery,
   });
 
   factory OfficeAnswer.fromJson(Map<String, dynamic>? json) => OfficeAnswer(
@@ -22,6 +24,7 @@ class OfficeAnswer {
     hasVoice: json?['reasonVoice'] as bool? ?? false,
     voiceErased: json?['reasonVoiceErased'] as bool? ?? false,
     message: OfficeMessage.of(json?['message']),
+    delivery: DeliveryAnswer.of(json?['answer']),
   );
 
   /// Where the money is: `DRAFT`, `IN_TRANSIT`, `POSTED` or `VOID`.
@@ -38,6 +41,9 @@ class OfficeAnswer {
   /// Messages only (T183).
   final OfficeMessage? message;
 
+  /// Deliveries only (T391).
+  final DeliveryAnswer? delivery;
+
   static const _keys = [
     'step',
     'reasonCode',
@@ -45,6 +51,7 @@ class OfficeAnswer {
     'reasonVoice',
     'reasonVoiceErased',
     'message',
+    'answer',
   ];
 
   /// The part of a line of the server that is kept with the entry.
