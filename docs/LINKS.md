@@ -23,6 +23,7 @@
 | A table | Migration, test from the version before, cleaning of old data, size of the outbox | ● |
 | Saving an entry | All actions, « Corriger », drafts, the airplane story | ● |
 | The shared form (`core/form`) | Every action, « Corriger », touch test | ● |
+| The sentence of a photo on the server (`common/PhotoProof`) | `photo_proof.dart`, words `proof*` in three languages, `photo_proof_test.dart` has the same sentences | |
 | Camera, voice or position | Every action, permission texts for Android and iPhone, `PERFORMANCE.md` | |
 | A shared piece of `core/ui` | Every screen that uses it, large text, the three languages | |
 | The text of a button | The three languages, recorded name, help page, touch test | ● |

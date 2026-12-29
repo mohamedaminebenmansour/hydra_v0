@@ -21,6 +21,7 @@ import 'capture_page.dart';
 import 'entry_action.dart';
 import 'entry_form.dart';
 import 'photo_before.dart';
+import 'photo_proof.dart';
 import 'voice_tile.dart';
 import 'write_field.dart';
 
@@ -219,7 +220,7 @@ class _FormPageState extends ConsumerState<FormPage> {
 
   Widget _photos(EntryForm form, L10n words) {
     final photos = form.draft.photos.toList();
-    return PhotoSquares(
+    final squares = PhotoSquares(
       images: [for (final p in photos) photoImage(p.path)],
       photoLabel: words.photo,
       addLabel: words.addPhoto,
@@ -228,6 +229,20 @@ class _FormPageState extends ConsumerState<FormPage> {
       onRemove: (i) => _form.removeFile(photos[i].id),
       last: action.voice || _loud(form) ? null : _voiceTile(form),
     );
+    return photos.isEmpty
+        ? squares
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Hy.s1,
+            children: [
+              squares,
+              PhotoProof(
+                at: form.draft.capturedAt,
+                position: form.draft.position,
+                searching: form.position == PositionSearch.searching,
+              ),
+            ],
+          );
   }
 
   Widget _voiceTile(EntryForm form) => VoiceTile(

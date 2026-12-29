@@ -12,6 +12,7 @@ import '../../core/entries/need_facts.dart';
 import '../../core/entries/providers.dart';
 import '../../core/entries/team_line.dart';
 import '../../core/form/entry_action.dart';
+import '../../core/form/photo_proof.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/dates.dart';
 import '../../core/l10n/languages.dart';
@@ -129,6 +130,11 @@ class EntryCard extends ConsumerWidget {
             Text(words.own(detail)),
           if (entry.draft.kind.isMessage) MessageCard(entry: entry),
           if (entry.answer.delivery case final d?) DeliveryCard(answer: d),
+          if (photo != null)
+            PhotoProof(
+              at: entry.draft.capturedAt,
+              position: entry.draft.position,
+            ),
           if (_seen(words) case final seen?) Text(seen, style: text.bodySmall),
           StepsTrack(reached: _reached),
           _States(entry: entry),

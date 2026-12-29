@@ -82,7 +82,7 @@ void main() {
     expect((entry['quantity'], entry['uom']), (100, 'ML'));
     expect((entry['need'] as Map)['kind'], 'MATERIAL');
     expect((entry['need'] as Map)['words'], thing);
-    expect(entry['position'], isNull);
+    expect(entry['position'], isNotNull);
     phone.clock.add(const Duration(minutes: 31));
     phone.server.pages[HydraPage.mine] = Fetched(
       jsonEncode({

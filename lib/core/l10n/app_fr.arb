@@ -93,6 +93,27 @@
     }
   },
   "positionNone": "Sans position",
+  "proofApp": "Prise dans HYDRA le {day} à {hour}.",
+  "@proofApp": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "proofNear": "Position à {metres} m près.",
+  "@proofNear": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "proofNone": "Sans position.",
+  "proofFalse": "Position simulée, à vérifier.",
   "voiceAdd": "Parler",
   "voiceStop": "Arrêter · {seconds} s",
   "@voiceStop": {
