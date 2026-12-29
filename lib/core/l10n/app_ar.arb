@@ -293,5 +293,10 @@
   "arrivedNoOrder": "أخرى، أو لا أعرف",
   "arrivedAwaited": "ما زلنا ننتظر: {what}",
   "arrivedDamaged": "متضرر",
-  "arrivedSay": "قل ما هو بصوتك أو بصورة أو بملاحظة. يمكن للشاحنة أن تغادر."
+  "arrivedSay": "قل ما هو بصوتك أو بصورة أو بملاحظة. يمكن للشاحنة أن تغادر.",
+  "onePhotoMore": "صورة أخرى",
+  "photosTaken": "{count, plural, one{صورة واحدة} two{صورتان} few{{count} صور} other{{count} صورة}}",
+  "goOn": "متابعة",
+  "photoBefore": "المرة السابقة",
+  "seenBy": "اطّلع عليه {name}، {when}"
 }

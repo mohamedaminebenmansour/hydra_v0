@@ -529,5 +529,27 @@
     }
   },
   "arrivedDamaged": "Abîmé",
-  "arrivedSay": "Dites quoi avec la voix, une photo ou une note. Le camion peut repartir."
+  "arrivedSay": "Dites quoi avec la voix, une photo ou une note. Le camion peut repartir.",
+  "onePhotoMore": "Encore une",
+  "photosTaken": "{count, plural, one{{count} photo prise} other{{count} photos prises}}",
+  "@photosTaken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goOn": "Continuer",
+  "photoBefore": "La dernière fois",
+  "seenBy": "Vu par {name}, {when}",
+  "@seenBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -20,6 +20,7 @@ import '../ui/tokens.dart';
 import 'capture_page.dart';
 import 'entry_action.dart';
 import 'entry_form.dart';
+import 'photo_before.dart';
 import 'voice_tile.dart';
 
 /// Camera, then one page with what the action asks and « Envoyer ».
@@ -54,9 +55,9 @@ class _FormPageState extends ConsumerState<FormPage> {
     unawaited(_form.findPosition());
   }
 
-  Future<void> _taken(String path) async {
+  Future<void> _taken(String path, {required bool more}) async {
     await _form.addPhoto(path);
-    if (mounted) setState(() => _camera = false);
+    if (mounted && !more) setState(() => _camera = false);
   }
 
   Future<void> _send() async {
@@ -130,6 +131,7 @@ class _FormPageState extends ConsumerState<FormPage> {
         form: form,
         onTaken: _taken,
         onLeave: () => setState(() => _camera = false),
+        before: action.kind == EntryKind.work ? PhotoBefore(form: form) : null,
       );
     }
     return _page(form);

@@ -17,15 +17,20 @@ class CapturePage extends ConsumerStatefulWidget {
     required this.form,
     required this.onTaken,
     required this.onLeave,
+    this.before,
     super.key,
   });
 
   final String hint;
   final EntryForm form;
 
-  /// The path of the large picture.
-  final Future<void> Function(String path) onTaken;
+  /// The path of the large picture. [more]: another photo follows, the camera
+  /// stays open (T373).
+  final Future<void> Function(String path, {required bool more}) onTaken;
   final VoidCallback onLeave;
+
+  /// In a corner of the camera: what was here the last time.
+  final Widget? before;
 
   @override
   ConsumerState<CapturePage> createState() => _CapturePageState();
@@ -78,14 +83,15 @@ class _CapturePageState extends ConsumerState<CapturePage> {
     unawaited(_camera.close());
   }
 
-  Future<void> _shoot() async {
+  Future<void> _shoot({bool more = false}) async {
     if (_taking || _asleep) return;
     setState(() => _taking = true);
     unawaited(HapticFeedback.mediumImpact());
     try {
       final path = await _camera.shoot();
       _sleep?.cancel();
-      await widget.onTaken(path);
+      await widget.onTaken(path, more: more);
+      if (more && mounted) _sleep = Timer(_awake, _close);
     } on Exception {
       final full = await ref.read(fileStoreProvider).isFull();
       if (mounted) {
@@ -108,31 +114,51 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   Widget build(BuildContext context) {
     final words = L10n.of(context);
     final ready = _answer == CameraAnswer.ready && !_asleep;
+    final taken = widget.form.draft.photos.length;
+    // The last photo of an entry is taken by the large button.
+    final more = taken + 1 < EntryFormNotifier.mostPhotos;
     return Scaffold(
       backgroundColor: Hy.camera,
       body: SafeArea(
         child: Column(
           children: [
             _TopBar(form: widget.form, onLeave: widget.onLeave),
-            Expanded(child: Center(child: _view(words, ready))),
+            Expanded(child: _corner(Center(child: _view(words, ready)), ready)),
             Padding(
               padding: const EdgeInsets.all(Hy.s3),
-              child: Text(widget.hint, style: _onDark),
+              child: Text(
+                taken == 0 ? widget.hint : words.photosTaken(taken),
+                style: _onDark,
+              ),
             ),
             _BottomBar(
               torch: _torch,
               onLight: ready ? _light : null,
               onShoot: ready && !_taking ? _shoot : null,
+              onMore: ready && !_taking && more
+                  ? () => _shoot(more: true)
+                  : null,
             ),
             TextButton(
               onPressed: widget.onLeave,
-              child: Text(words.withoutPhoto, style: _onDark),
+              child: Text(
+                taken == 0 ? words.withoutPhoto : words.goOn,
+                style: _onDark,
+              ),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _corner(Widget view, bool ready) => Stack(
+    alignment: AlignmentDirectional.topStart,
+    children: [
+      Positioned.fill(child: view),
+      if (ready && widget.before != null) widget.before!,
+    ],
+  );
 
   Widget _view(L10n words, bool ready) {
     if (_asleep) {
@@ -225,11 +251,15 @@ class _BottomBar extends StatelessWidget {
     required this.torch,
     required this.onLight,
     required this.onShoot,
+    required this.onMore,
   });
 
   final bool torch;
   final VoidCallback? onLight;
   final VoidCallback? onShoot;
+
+  /// One photo, and another after it.
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -278,8 +308,35 @@ class _BottomBar extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: Hy.touch),
+        _more(words),
       ],
+    );
+  }
+
+  Widget _more(L10n words) {
+    final color = onMore == null ? Hy.ink2 : Hy.onBrand;
+    return InkResponse(
+      key: const Key('more'),
+      onTap: onMore,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: Hy.touch,
+          minHeight: Hy.touch,
+          maxWidth: Hy.square,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.add_a_photo_outlined, size: Hy.icon, color: color),
+            Text(
+              words.onePhotoMore,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: Hy.textSmall, color: color),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

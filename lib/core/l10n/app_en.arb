@@ -293,5 +293,10 @@
   "arrivedNoOrder": "Another one, or I do not know",
   "arrivedAwaited": "Still awaited: {what}",
   "arrivedDamaged": "Damaged",
-  "arrivedSay": "Say what with your voice, a photo or a note. The truck may leave."
+  "arrivedSay": "Say what with your voice, a photo or a note. The truck may leave.",
+  "onePhotoMore": "One more",
+  "photosTaken": "{count, plural, one{{count} photo taken} other{{count} photos taken}}",
+  "goOn": "Continue",
+  "photoBefore": "The last time",
+  "seenBy": "Seen by {name}, {when}"
 }

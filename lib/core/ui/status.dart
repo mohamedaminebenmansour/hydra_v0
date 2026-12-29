@@ -80,7 +80,10 @@ class NoticeBar extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: Hy.touch),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Hy.s4),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Hy.s4,
+            vertical: Hy.s1,
+          ),
           child: Row(
             spacing: Hy.s3,
             children: [
@@ -91,25 +94,32 @@ class NoticeBar extends StatelessWidget {
                 )
               else
                 Icon(tone.icon, color: tone.color),
+              // Large text: the action goes under the message.
               Expanded(
-                child: Text(
-                  text,
-                  style: TextStyle(
-                    fontSize: Hy.text,
-                    color: tone.color,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: Hy.s3,
+                  children: [
+                    Text(
+                      text,
+                      style: TextStyle(
+                        fontSize: Hy.text,
+                        color: tone.color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (action != null && !busy)
+                      Text(
+                        action!,
+                        style: const TextStyle(
+                          fontSize: Hy.text,
+                          color: Hy.brandDark,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (action != null && !busy)
-                Text(
-                  action!,
-                  style: const TextStyle(
-                    fontSize: Hy.text,
-                    color: Hy.brandDark,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
             ],
           ),
         ),

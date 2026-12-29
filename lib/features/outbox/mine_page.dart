@@ -127,12 +127,22 @@ class EntryCard extends ConsumerWidget {
           else if (detail != null)
             Text(words.own(detail)),
           if (entry.draft.kind.isMessage) MessageCard(entry: entry),
+          if (_seen(words) case final seen?) Text(seen, style: text.bodySmall),
           StepsTrack(reached: _reached),
           _States(entry: entry),
           _EntryButtons(entry: entry, action: action),
         ],
       ),
     );
+  }
+
+  /// Somebody at the office looked at it: the person sees who (T373). A message
+  /// says it in its own words.
+  String? _seen(L10n words) {
+    final (by, at) = (entry.decidedBy, entry.decidedAt);
+    return by == null || at == null || entry.draft.kind.isMessage
+        ? null
+        : words.seenBy(words.own(by), _when(words, at.toLocal()));
   }
 
   /// The form of this kind of entry; a paper and a ticket share theirs.

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,24 +52,20 @@ class HomePage extends ConsumerWidget {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Hy.s4),
-        child: Column(
-          spacing: Hy.s3,
-          children: [
-            const SyncBar(),
-            if (ref.watch(sharedWaitsProvider).value ?? false)
-              NoticeBar(
-                tone: StatusTone.wait,
-                text: words.sharedWaits,
-                action: words.see,
-                onAction: () => context.push('/shared'),
-              ),
-            const _LeftBar(),
-            if (site != null) _SiteCard(site: site, sites: start!.sites),
-            Expanded(child: _body(ref, words, start, site)),
-          ],
-        ),
+      body: _Fill(
+        above: [
+          const SyncBar(),
+          if (ref.watch(sharedWaitsProvider).value ?? false)
+            NoticeBar(
+              tone: StatusTone.wait,
+              text: words.sharedWaits,
+              action: words.see,
+              onAction: () => context.push('/shared'),
+            ),
+          const _LeftBar(),
+          if (site != null) _SiteCard(site: site, sites: start!.sites),
+        ],
+        child: _body(ref, words, start, site),
       ),
     );
   }
@@ -119,6 +117,48 @@ class HomePage extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// What waits, then the buttons on all the height that is left. With several
+/// messages and a large text the page scrolls: a button is never crushed.
+class _Fill extends StatelessWidget {
+  const _Fill({required this.above, required this.child});
+
+  final List<Widget> above;
+  final Widget child;
+
+  static const _least = Hy.touch * 4.5;
+
+  @override
+  Widget build(BuildContext context) => CustomScrollView(
+    // The buttons under the fold are there too, for who listens to the screen.
+    scrollCacheExtent: const ScrollCacheExtent.viewport(2),
+    slivers: [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: Hy.s4),
+        sliver: SliverToBoxAdapter(
+          child: Column(
+            spacing: Hy.s3,
+            children: [...above, const SizedBox.shrink()],
+          ),
+        ),
+      ),
+      SliverLayoutBuilder(
+        builder: (context, room) => SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: Hy.s4),
+          sliver: SliverToBoxAdapter(
+            child: SizedBox(
+              height: max(
+                _least,
+                room.viewportMainAxisExtent - room.precedingScrollExtent,
+              ),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// The owner spoke on the map: seen before the work begins. Once all is heard,
