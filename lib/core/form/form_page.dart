@@ -12,7 +12,6 @@ import '../entries/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/dates.dart';
 import '../ui/buttons.dart';
-import '../ui/cards.dart';
 import '../ui/photos.dart';
 import '../ui/pictures.dart';
 import '../ui/status.dart';
@@ -22,6 +21,7 @@ import 'entry_action.dart';
 import 'entry_form.dart';
 import 'photo_before.dart';
 import 'voice_tile.dart';
+import 'write_field.dart';
 
 /// Camera, then one page with what the action asks and « Envoyer ».
 class FormPage extends ConsumerStatefulWidget {
@@ -159,13 +159,11 @@ class _FormPageState extends ConsumerState<FormPage> {
             action.fields,
             if (action.voice || action.squares) _photos(form, words),
             if (!action.bare)
-              WordsCard(
-                key: ValueKey('note-${form.draft.id}'),
-                label: words.note,
-                value: form.draft.note,
-                lines: 4,
-                onChanged: (v) =>
-                    _form.change((d) => d.copyWith(note: () => v)),
+              WriteField(
+                // Another draft begins closed.
+                key: ValueKey('write-${form.draft.id}'),
+                form: action.kind,
+                also: action.writes,
               ),
           ])
             Padding(

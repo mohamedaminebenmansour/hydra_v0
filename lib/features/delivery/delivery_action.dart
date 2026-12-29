@@ -22,6 +22,7 @@ final deliveryAction = EntryAction(
   touches: 3,
   label: (words) => words.delivery,
   photoHint: (words) => words.hintDelivery,
+  writes: const {Written.supplier, Written.paperRef},
   fields: const DeliveryFields(),
 );
 
@@ -58,18 +59,6 @@ class DeliveryFields extends ConsumerWidget {
             value: missing,
             onChanged: (v) => change((d) => d.copyWith(missing: () => v ?? '')),
           ),
-        WordsCard(
-          key: ValueKey('supplier-${draft.id}'),
-          label: words.supplier,
-          value: draft.partyName,
-          onChanged: (v) => change((d) => d.copyWith(partyName: () => v)),
-        ),
-        WordsCard(
-          key: ValueKey('ref-${draft.id}'),
-          label: words.deliveryRef,
-          value: draft.paperRef,
-          onChanged: (v) => change((d) => d.copyWith(paperRef: () => v)),
-        ),
       ],
     );
   }

@@ -6,6 +6,9 @@ import '../l10n/app_localizations.dart';
 import '../ui/pictures.dart';
 import '../ui/tokens.dart';
 
+/// What may be written beside the note, never asked (T390).
+enum Written { supplier, paperRef }
+
 /// One button of the home page that records a fact (docs/ADD-AN-ACTION.md).
 @immutable
 class EntryAction {
@@ -28,6 +31,7 @@ class EntryAction {
     this.daily = false,
     this.main = false,
     this.bare = false,
+    this.writes = const {},
     this.sendLabel,
     this.after = '/',
   });
@@ -75,6 +79,9 @@ class EntryAction {
 
   /// No photo, no voice, no note: the page shows, and has one button.
   final bool bare;
+
+  /// Offered under « Écrire (facultatif) », closed.
+  final Set<Written> writes;
 
   /// Another word than « Envoyer » on the button.
   final String Function(L10n words)? sendLabel;

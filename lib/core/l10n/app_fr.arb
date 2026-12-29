@@ -106,6 +106,7 @@
   "voiceRemove": "Enlever la voix",
   "voiceRefused": "Le micro n'est pas autorisé. Écrivez une note, ou autorisez-le dans les réglages.",
   "note": "Note (facultatif)",
+  "writeOptional": "Écrire (facultatif)",
   "send": "Envoyer",
   "nothingYet": "Ajoutez une photo, un nombre ou une note.",
   "saved": "Enregistré sur le téléphone",

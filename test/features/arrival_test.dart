@@ -74,7 +74,6 @@ void main() {
     await touch(tester, find.text(words.withoutPhoto));
     await touch(tester, find.text(order));
     await touch(tester, find.text(words.arrivedNoOrder));
-    expect(find.text(words.supplier), findsOneWidget);
     expect(tester.widget<FilledButton>(send()).onPressed, isNull);
     await touch(tester, find.text(words.arrivedDamaged));
     expect(find.text(words.arrivedSay), findsOneWidget);

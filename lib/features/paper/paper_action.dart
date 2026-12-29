@@ -6,7 +6,6 @@ import '../../core/form/entry_action.dart';
 import '../../core/form/entry_form.dart';
 import '../../core/form/proposals.dart';
 import '../../core/l10n/app_localizations.dart';
-import '../../core/ui/cards.dart';
 import '../../core/ui/pic_choice.dart';
 import '../../core/ui/pictures.dart';
 import '../../core/ui/tokens.dart';
@@ -22,6 +21,7 @@ final paperAction = EntryAction(
   touches: 4,
   label: (words) => words.paper,
   photoHint: (words) => words.hintPaper,
+  writes: const {Written.supplier},
   fields: const PaperFields(),
 );
 
@@ -68,12 +68,6 @@ class PaperFields extends ConsumerWidget {
           unit: words.currency,
           value: (d) => d.amount,
           onChanged: (d, v) => d.copyWith(amount: () => v),
-        ),
-        WordsCard(
-          key: ValueKey('supplier-${draft.id}'),
-          label: words.supplier,
-          value: draft.partyName,
-          onChanged: (v) => change((d) => d.copyWith(partyName: () => v)),
         ),
       ],
     );

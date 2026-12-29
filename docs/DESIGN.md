@@ -12,6 +12,7 @@
 6. **Always an answer**: on the phone, at the office, accepted, refused because.
 7. **No dead end.** No internet, no position, permission refused: the action still ends.
 8. **Five buttons at most on the home page.** A sixth must replace one, or live inside one. « Équipe », said once a day, is a line under the five (`EntryAction.daily`); « Dire » took its place. **« Dire » is the first and the largest** (`EntryAction.main`, T197): who does not know which button to take speaks. **« Matériel » took the place of « Livraison »** (T371): it opens three pictures, « Il me faut », « C'est arrivé », « J'ai pris ». A server that does not read requests does not give `things`: then « Livraison » stays.
+   **Nothing is typed in the usual case** (T390): number of the paper, supplier and note are together at the end of the page, on one closed line, « Écrire (facultatif) » (`WriteField`, `EntryAction.writes`). What was written before opens it. Never a word field elsewhere on a page of the site.
 9. **Understood without reading.** Every choice is a picture with its word, all seen together. A list to read is the last solution (articles, trades). Why: `RESEARCH.md`.
 
 ## 2. Touch budget

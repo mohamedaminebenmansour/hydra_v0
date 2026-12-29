@@ -64,6 +64,7 @@
   "voiceRemove": "Remove the voice",
   "voiceRefused": "The microphone is not allowed. Write a note, or allow it in the settings.",
   "note": "Note (optional)",
+  "writeOptional": "Write (optional)",
   "send": "Send",
   "nothingYet": "Add a photo, a number or a note.",
   "saved": "Saved on the phone",
