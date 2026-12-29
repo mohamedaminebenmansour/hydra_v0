@@ -107,6 +107,32 @@ void main() {
     expect(start.sites.single.team, isEmpty);
   });
 
+  test('his people and the machines (T354, T355)', () {
+    final start = StartAnswer.fromJson(json('team-start-response'));
+    final site = start.sites.single;
+    expect(start.machines, ['Compacteur', 'Grue']);
+    expect(site.companies.single.trades, ['Coffreur']);
+    expect(
+      site.companyName(site.companies.single.contractId),
+      'Sous-traitant Exemple',
+    );
+    expect(site.machines.single.name, 'Compacteur');
+    for (final e in json('team-entries-request')['entries'] as List) {
+      final read = e as Map<String, dynamic>;
+      final draft = EntryDraft.fromJson(read);
+      expect(draft.toServer()['team'], read['team']);
+      expect(draft.toServer()['machines'], read['machines']);
+      // Kept on the phone and read again: nothing changes.
+      expect(EntryDraft.fromJson(draft.toJson()).toServer(), draft.toServer());
+    }
+  });
+
+  test('a server from before the machines says so', () {
+    final old = json('start-response')..remove('machines');
+    expect(StartAnswer.fromJson(old).machines, isNull);
+    expect(StartAnswer.fromJson(old).sites.single.companies, isEmpty);
+  });
+
   test('money', () {
     final box = MoneyAnswer.fromJson(json('money-response')).boxes.single;
     expect((box.id, box.left, box.toReceive), (boxId, 420.5, 300));
@@ -298,7 +324,7 @@ const _known = {
   'id', 'projectId', 'kind', 'capturedAt', 'note', 'partyName', 'paperRef', //
   'quantity', 'uom', 'amount', 'articleId', 'correctsId', 'paperKind',
   'category', 'blocking', 'files', 'position', 'team', 'boxId', 'source',
-  'speaker', 'saidFrom', 'repliesTo', 'prints', 'place',
+  'speaker', 'saidFrom', 'repliesTo', 'prints', 'place', 'machines',
 };
 
 /// The example as this phone keeps it: a message has its sounds, and says if

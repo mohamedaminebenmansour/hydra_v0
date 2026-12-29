@@ -14,6 +14,7 @@ class StartAnswer {
     required this.setting,
     this.trades = const [],
     this.tradeLooks = const {},
+    this.machines,
     this.news = const NewsHours(),
   });
 
@@ -30,6 +31,7 @@ class StartAnswer {
       for (final t in json['tradeLooks'] as List? ?? const [])
         (t as Map<String, dynamic>)['name'] as String: TradeLook.fromJson(t),
     },
+    machines: (json['machines'] as List?)?.cast<String>(),
     problems: [
       for (final p in json['problems'] as List)
         ProblemKind(
@@ -54,6 +56,10 @@ class StartAnswer {
 
   /// How to show a trade, by its French name. Empty with an older server.
   final Map<String, TradeLook> tradeLooks;
+
+  /// The machines of the company, for « Équipe ». Null: an older server, which
+  /// would lose what is said of a machine.
+  final List<String>? machines;
   final List<ProblemKind> problems;
   final CompanySetting setting;
 
@@ -89,6 +95,8 @@ class Site {
     required this.articles,
     this.team = const [],
     this.speakers = const [],
+    this.companies = const [],
+    this.machines = const [],
   });
 
   factory Site.fromJson(Map<String, dynamic> json) => Site(
@@ -106,6 +114,14 @@ class Site {
       for (final s in json['speakers'] as List? ?? const [])
         Speaker.fromJson(s as Map<String, dynamic>),
     ],
+    companies: [
+      for (final c in json['companies'] as List? ?? const [])
+        Company.fromJson(c as Map<String, dynamic>),
+    ],
+    machines: [
+      for (final m in json['machines'] as List? ?? const [])
+        LastMachine.fromJson(m as Map<String, dynamic>),
+    ],
   );
 
   final String id;
@@ -119,7 +135,62 @@ class Site {
   /// server: a name is typed.
   final List<Speaker> speakers;
 
+  /// The subcontractors of this site. Empty with an older server.
+  final List<Company> companies;
+
+  /// The machines of the last sheet of the day.
+  final List<LastMachine> machines;
+
+  /// The name of the subcontractor of this contract.
+  String? companyName(String? contractId) {
+    if (contractId == null) return null;
+    final now = companies.where((c) => c.contractId == contractId).firstOrNull;
+    final last = team.where((l) => l.contractId == contractId).firstOrNull;
+    return now?.name ?? last?.company;
+  }
+
   Article? article(String? id) => articles.where((a) => a.id == id).firstOrNull;
+}
+
+/// A subcontractor of the site, with what he already had here (T354).
+@immutable
+class Company {
+  const Company({
+    required this.contractId,
+    required this.name,
+    this.trades = const [],
+    this.machines = const [],
+  });
+
+  factory Company.fromJson(Map<String, dynamic> json) => Company(
+    contractId: json['contractId'] as String,
+    name: json['company'] as String,
+    trades: [...(json['trades'] as List? ?? const []).cast<String>()],
+    machines: [...(json['machines'] as List? ?? const []).cast<String>()],
+  );
+
+  final String contractId;
+  final String name;
+  final List<String> trades;
+  final List<String> machines;
+}
+
+/// A machine of the last sheet of the day (T355).
+@immutable
+class LastMachine {
+  const LastMachine({required this.name, this.count = 1, this.contractId});
+
+  factory LastMachine.fromJson(Map<String, dynamic> json) => LastMachine(
+    name: json['name'] as String,
+    count: json['count'] as num? ?? 1,
+    contractId: json['contractId'] as String?,
+  );
+
+  final String name;
+  final num count;
+
+  /// The subcontractor of this machine. Null: ours.
+  final String? contractId;
 }
 
 @immutable
