@@ -7,6 +7,7 @@ import '../capture/captured.dart';
 import '../capture/ports.dart';
 import '../capture/providers.dart';
 import '../entries/entry_draft.dart';
+import '../entries/entry_place.dart';
 import '../entries/entry_repository.dart';
 import '../entries/message_facts.dart';
 import '../entries/providers.dart';
@@ -21,6 +22,8 @@ class EntryForm {
     required this.draft,
     this.restored = false,
     this.proposed = false,
+    this.here = false,
+    this.placeTouched = false,
     this.position = PositionSearch.notAsked,
   });
 
@@ -33,6 +36,15 @@ class EntryForm {
   final bool proposed;
   final PositionSearch position;
 
+  /// The place was found by the phone and not changed: « Jusqu'ici ».
+  final bool here;
+
+  /// The person chose or refused a place: the phone proposes no more.
+  final bool placeTouched;
+
+  bool get mayProposePlace =>
+      !placeTouched && !restored && draft.correctsId == null;
+
   bool get canSend => draft.canSend;
   bool get canAddPhoto => draft.photos.length < EntryFormNotifier.mostPhotos;
 
@@ -40,11 +52,15 @@ class EntryForm {
     EntryDraft? draft,
     bool? proposed,
     PositionSearch? position,
+    bool? here,
+    bool? placeTouched,
   }) => EntryForm(
     draft: draft ?? this.draft,
     restored: restored,
     proposed: proposed ?? this.proposed,
     position: position ?? this.position,
+    here: here ?? this.here,
+    placeTouched: placeTouched ?? this.placeTouched,
   );
 }
 
@@ -133,13 +149,27 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
   void change(EntryDraft Function(EntryDraft) edit) {
     final form = state.requireValue;
     final draft = edit(form.draft);
+    final before = form.draft.place;
+    final samePlace = before?.isLike(draft.place) ?? draft.place == null;
     state = AsyncData(
       form.copyWith(
         draft: draft,
         proposed: form.proposed && draft.articleId == form.draft.articleId,
+        here: form.here && samePlace,
+        placeTouched: form.placeTouched || !samePlace,
       ),
     );
     _keep(draft);
+  }
+
+  /// What the phone found where the person stands. It is kept like the rest,
+  /// and shown before it leaves.
+  void proposePlace(EntryPlace place) {
+    if (!ref.mounted) return;
+    final form = state.requireValue;
+    if (form.draft.place != null || !form.mayProposePlace) return;
+    change((d) => d.copyWith(place: () => place));
+    state = AsyncData(state.requireValue.copyWith(here: place.isWorkSaid));
   }
 
   void _keep(EntryDraft draft) {

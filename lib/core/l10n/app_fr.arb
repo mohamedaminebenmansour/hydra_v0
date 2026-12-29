@@ -481,5 +481,16 @@
     }
   },
   "groundSand": "Sable sous le tuyau",
-  "groundSandRock": "Sable sous le tuyau, là où il y a du rocher"
+  "groundSandRock": "Sable sous le tuyau, là où il y a du rocher",
+  "hereSend": "Jusqu'ici : {metres}, envoyer",
+  "@hereSend": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "hereOne": "Vous êtes ici",
+  "hereMany": "Plusieurs conduites passent ici. Laquelle ?",
+  "hereFound": "Trouvé par le téléphone, à 10 m près. Changez si ce n'est pas là."
 }

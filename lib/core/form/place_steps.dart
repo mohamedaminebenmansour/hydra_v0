@@ -67,7 +67,8 @@ class LineSteps extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = L10n.of(context);
-    final photo = ref.watch(_form).requireValue.draft.photos.isNotEmpty;
+    final form = ref.watch(_form).requireValue;
+    final (photo, here) = (form.draft.photos.isNotEmpty, form.here);
     final step = line.step(place.step);
     final (from, to) = (place.fromPk, place.toPk);
     return Column(
@@ -98,6 +99,8 @@ class LineSteps extends ConsumerWidget {
             hint: to == null ? words.choose : words.change,
             onTap: () => askHowFar(context, ref, line, place),
           ),
+        if (here)
+          Text(words.hereFound, style: Theme.of(context).textTheme.bodySmall),
         if ((step?.asksGround ?? false) && from != null && to != null)
           GroundField(place: place),
         if (step?.nature == 'COVER' && !photo)

@@ -237,6 +237,19 @@ class FakeLocation implements LocationPort {
   Completer<PhonePosition?>? answer;
   int readings = 0;
 
+  /// Where the person stands. Null: far from every line.
+  PhonePosition? stands;
+
+  /// In a good open sky, on the line of the examples or beside it.
+  static PhonePosition at(double lat, double lng, {double accuracyM = 6}) =>
+      PhonePosition(
+        lat: lat,
+        lng: lng,
+        accuracyM: accuracyM,
+        at: DateTime.utc(2026, 12, 24, 7, 42),
+        mocked: false,
+      );
+
   static final here = PhonePosition(
     lat: 36.806389,
     lng: 10.181667,
@@ -248,7 +261,7 @@ class FakeLocation implements LocationPort {
   @override
   Future<PhonePosition?> read() {
     readings++;
-    return answer?.future ?? Future.value(here);
+    return answer?.future ?? Future.value(stands ?? here);
   }
 }
 

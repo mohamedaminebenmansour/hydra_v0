@@ -41,6 +41,7 @@
 | A kind of problem on the server | `problem_action.dart`: its picture and its words in three languages; until then the words of the office and the picture « autre » | |
 | Lines, pieces and messages of the map on the server (`PhonePlaces`, `PhoneWork`) | `places_answer.dart`, `EntryPlace`, `place_choice.dart`; `contract/examples/places-*.json` in the two repositories | ● |
 | A step of a piece (`STEEL`, `FORM`, `POUR`, `DONE`) or what is asked before the concrete | `Piece.steps`, `place_steps.dart`, `mine_page.dart`, three languages | |
+| The points of a line and their place on the earth (`points[].lat`, `lng` of `places`) | `WorkLine.drawn`, `place_here.dart`, `here_card.dart` | ● |
 | The grounds of a stretch on the server (`EARTH`, `ROCK`, `SAND`, `asksGround`) | `ground.dart`, `ground_field.dart`; `contract/examples/ground-entries-request.json` in the two repositories | ● |
 | The subcontractors and the machines of a site on the server (`MobileStart.companies`, `machines`, `MobileTeam`) | `Company`, `LastMachine`, `MachineLine`, `machine_fields.dart`; `contract/examples/team-*.json` in the two repositories. `machines` absent = a server from before: no machine is asked, it would be lost | ● |
 | A reason why a machine did not work (`BREAKDOWN`, `WAITING`, `RAIN`) | `Idle`, `machine_fields.dart`: its picture and its word in three languages | |

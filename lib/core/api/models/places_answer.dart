@@ -63,6 +63,9 @@ class SitePlaces {
   Piece? piece(String? id) => pieces.where((p) => p.id == id).firstOrNull;
 }
 
+/// A point of the plan with its place on the earth.
+typedef LinePoint = ({num pk, double lat, double lng});
+
 /// Metres of a line, from its start.
 typedef Stretch = ({num from, num to});
 
@@ -75,6 +78,7 @@ class WorkLine {
     required this.to,
     required this.points,
     required this.steps,
+    this.drawn = const [],
   });
 
   factory WorkLine.fromJson(Map<String, dynamic> json) => WorkLine(
@@ -87,6 +91,12 @@ class WorkLine {
         (label: (p as Map)['label'] as String, pk: p['pk'] as num),
     ],
     steps: _all(json['steps'], LineStep.fromJson),
+    drawn: [
+      for (final p in json['points'] as List)
+        if ((p as Map)['lat'] case final num lat)
+          if (p['lng'] case final num lng)
+            (pk: p['pk'] as num, lat: lat.toDouble(), lng: lng.toDouble()),
+    ],
   );
 
   final String id;
@@ -95,6 +105,10 @@ class WorkLine {
   final num to;
   final List<({String label, num pk})> points;
   final List<LineStep> steps;
+
+  /// The points placed on the map, in order: where the person stands is found
+  /// on them.
+  final List<LinePoint> drawn;
 
   LineStep? step(String? label) =>
       steps.where((s) => s.label == label).firstOrNull;

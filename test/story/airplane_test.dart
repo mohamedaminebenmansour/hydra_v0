@@ -28,6 +28,28 @@ void main() {
   );
 
   test(
+    'the places of the day arrive once, with their metres and their ground',
+    () async {
+      final sent = await _oneDay([
+        for (var i = 0; i < 12; i++)
+          placedDraft(
+            step: 'Tranchée',
+            from: i * 10,
+            to: i * 10 + 10,
+            at: DateTime(2026, 12, 24, 8, i),
+            rock: i.isEven,
+          ),
+      ]);
+      final metres = [
+        for (final e in sent.values)
+          for (final g in (e['place'] as Map)['grounds'] as List)
+            (g as Map)['to'] as num,
+      ];
+      expect(metres..sort(), [for (var i = 1; i <= 12; i++) i * 10]);
+    },
+  );
+
+  test(
     '20 messages said without network arrive once',
     () => _oneDay([
       for (var i = 0; i < 20; i++)
@@ -39,7 +61,10 @@ void main() {
   );
 }
 
-Future<void> _oneDay(List<EntryDraft> drafts) async {
+/// What the server has at the end, by id.
+Future<Map<String, Map<String, dynamic>>> _oneDay(
+  List<EntryDraft> drafts,
+) async {
   final folder = await Directory.systemTemp.createTemp('airplane');
   addTearDown(() => folder.delete(recursive: true));
   final file = File('${folder.path}/phone.db');
@@ -101,4 +126,5 @@ Future<void> _oneDay(List<EntryDraft> drafts) async {
   expect(mine.every((e) => e.state == EntryState.sent), isTrue);
   expect(mine.every((e) => e.filesWaiting == 0), isTrue);
   await phone.close();
+  return server.entries;
 }

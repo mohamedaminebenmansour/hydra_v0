@@ -63,6 +63,15 @@ class EntryPlace {
     toPk: to,
   );
 
+  /// The same metres of the same work, whatever is said of the ground.
+  bool isLike(EntryPlace? other) =>
+      other != null &&
+      lineId == other.lineId &&
+      pieceId == other.pieceId &&
+      step == other.step &&
+      fromPk == other.fromPk &&
+      toPk == other.toPk;
+
   EntryPlace inGround(List<GroundStretch> grounds) => EntryPlace(
     name: name,
     lineId: lineId,

@@ -1,7 +1,9 @@
 import 'package:hydra_v0/core/api/models/speaker.dart';
 import 'package:hydra_v0/core/capture/captured.dart';
 import 'package:hydra_v0/core/entries/entry_draft.dart';
+import 'package:hydra_v0/core/entries/entry_place.dart';
 import 'package:hydra_v0/core/entries/entry_repository.dart';
+import 'package:hydra_v0/core/entries/ground.dart';
 import 'package:hydra_v0/core/entries/message_facts.dart';
 
 import 'phone.dart';
@@ -59,3 +61,19 @@ EntryDraft sayDraft({
     ),
   );
 }
+
+/// Work said on the line of `places-response.json`.
+EntryDraft placedDraft({
+  String step = 'Pose',
+  num from = 40,
+  num to = 60,
+  DateTime? at,
+  bool? rock,
+}) => workDraft(at: at ?? DateTime(2026, 12, 23, 16)).copyWith(
+  place: () => EntryPlace(name: 'Conduite 1', lineId: lineId, step: step)
+      .between(from, to)
+      .inGround([
+        if (rock != null)
+          GroundStretch(rock ? GroundKind.rock : GroundKind.earth, from, to),
+      ]),
+);

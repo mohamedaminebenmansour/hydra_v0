@@ -177,9 +177,21 @@ class _FormPageState extends ConsumerState<FormPage> {
             ? words.placeNeeds
             : action.nothingYet?.call(words) ?? words.nothingYet,
         busy: _sending,
+        label: _sendLabel(words, form),
         onSend: _send,
       ),
     );
+  }
+
+  /// « Jusqu'ici : 40 m, envoyer »: what was proposed is said by the button that
+  /// sends it (T370).
+  String _sendLabel(L10n words, EntryForm form) {
+    final place = form.draft.place;
+    return form.here && form.canSend && place?.toPk != null
+        ? words.hereSend(
+            words.placeMetres((place!.toPk! - place.fromPk!).round()),
+          )
+        : words.send;
   }
 
   Widget _photos(EntryForm form, L10n words) {
@@ -236,17 +248,18 @@ class _SendBar extends StatelessWidget {
   const _SendBar({
     required this.help,
     required this.busy,
+    required this.label,
     required this.onSend,
   });
 
   /// What is missing; null when it can leave.
   final String? help;
   final bool busy;
+  final String label;
   final VoidCallback onSend;
 
   @override
   Widget build(BuildContext context) {
-    final words = L10n.of(context);
     return SafeArea(
       minimum: const EdgeInsets.all(Hy.s4),
       child: Padding(
@@ -265,7 +278,7 @@ class _SendBar extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             MainButton(
-              label: words.send,
+              label: label,
               pic: Pic.sent,
               sends: true,
               busy: busy,

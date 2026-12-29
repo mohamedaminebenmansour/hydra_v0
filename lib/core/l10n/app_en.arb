@@ -259,5 +259,9 @@
   "groundWhere": "Touch the pieces where there was rock.",
   "groundPiece": "{from} to {to}",
   "groundSand": "Sand under the pipe",
-  "groundSandRock": "Sand under the pipe, where the rock is"
+  "groundSandRock": "Sand under the pipe, where the rock is",
+  "hereSend": "Up to here: {metres}, send",
+  "hereOne": "You are here",
+  "hereMany": "Several lines pass here. Which one?",
+  "hereFound": "Found by the phone, within about 10 m. Change it if it is not here."
 }
