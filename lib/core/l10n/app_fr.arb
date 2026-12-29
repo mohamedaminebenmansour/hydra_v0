@@ -463,5 +463,23 @@
         "type": "String"
       }
     }
-  }
+  },
+  "groundAsk": "Dans quoi avez-vous creusé ?",
+  "groundEarth": "Terre",
+  "groundRock": "Rocher",
+  "groundBoth": "Les deux",
+  "groundWhere": "Touchez les morceaux où il y avait du rocher.",
+  "groundPiece": "{from} à {to}",
+  "@groundPiece": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "groundSand": "Sable sous le tuyau",
+  "groundSandRock": "Sable sous le tuyau, là où il y a du rocher"
 }

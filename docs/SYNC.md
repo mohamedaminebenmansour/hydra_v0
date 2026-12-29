@@ -60,6 +60,7 @@ Two people send the same delivery? Both are kept, and the server tells the offic
 - Position: latitude, longitude, accuracy in metres, moment, and Android's « false position » sign.
 
 - Place (`EntryPlace`, only if the person chose one): a line with its step and its metres, or a piece with its step. The phone sends where the work began and where it ended; the server says what that means. Two entries said without internet follow each other: the second begins where the first ended.
+- **Earth, rock, sand** (`place.grounds`, T369): only when the server asks for this step (`asksGround`). The phone cuts the stretch of the day in five pieces at most (`ground.dart`); the person touches those in rock. Sand lies under the whole pipe, or only where the rock was. Not said = nothing is sent, and the office asks. The phone never calculates a volume.
 - « À jour de 07:40 » is written wherever places are shown, in orange after three days.
 
 ## 7. Sign-in and shared phones

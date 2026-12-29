@@ -55,7 +55,12 @@ enum Pic {
   pump,
   test,
   say,
-  danger;
+  danger,
+  // Under the ground: earth, rock, sand (T369).
+  earth,
+  rock,
+  earthRock,
+  sand;
 
   const Pic({this.followsReading = false});
 

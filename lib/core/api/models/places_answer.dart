@@ -107,6 +107,7 @@ class LineStep {
     required this.nature,
     required this.next,
     required this.holes,
+    this.asksGround = false,
   });
 
   factory LineStep.fromJson(Map<String, dynamic> json) => LineStep(
@@ -117,6 +118,7 @@ class LineStep {
       for (final h in json['holes'] as List? ?? const [])
         (from: (h as Map)['from'] as num, to: h['to'] as num),
     ],
+    asksGround: json['asksGround'] as bool? ?? false,
   );
 
   final String label;
@@ -129,6 +131,9 @@ class LineStep {
 
   /// What was jumped.
   final List<Stretch> holes;
+
+  /// It is dug: earth or rock, and sand (T369). A server of before never asks.
+  final bool asksGround;
 }
 
 @immutable

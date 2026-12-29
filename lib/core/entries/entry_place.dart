@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'ground.dart';
+
 /// Where the fact is: a line with its metres, or a piece of a structure. The
 /// server works out everything else (docs/SYNC.md §4).
 @immutable
@@ -11,6 +13,7 @@ class EntryPlace {
     this.step,
     this.fromPk,
     this.toPk,
+    this.grounds = const [],
   });
 
   /// [name] is kept beside: the server never sees it.
@@ -22,6 +25,10 @@ class EntryPlace {
         step: json['step'] as String?,
         fromPk: json['fromPk'] as num?,
         toPk: json['toPk'] as num?,
+        grounds: [
+          for (final g in json['grounds'] as List? ?? const [])
+            GroundStretch.fromJson(g as Map<String, dynamic>),
+        ],
       );
 
   /// « Conduite 1 », « Réservoir — Voile 3 »: the words of the company.
@@ -35,6 +42,10 @@ class EntryPlace {
   /// Metres from the start of the line.
   final num? fromPk;
   final num? toPk;
+
+  /// Earth, rock and sand of this stretch, when the step asks it (T369).
+  /// Another stretch begins the question again.
+  final List<GroundStretch> grounds;
 
   /// Work is said with its step, and on a line with « jusqu'où ».
   bool get isWorkSaid => step != null && (pieceId != null || toPk != null);
@@ -52,11 +63,22 @@ class EntryPlace {
     toPk: to,
   );
 
+  EntryPlace inGround(List<GroundStretch> grounds) => EntryPlace(
+    name: name,
+    lineId: lineId,
+    pieceId: pieceId,
+    step: step,
+    fromPk: fromPk,
+    toPk: toPk,
+    grounds: grounds,
+  );
+
   Map<String, dynamic> toServer() => {
     'lineId': lineId,
     'pieceId': pieceId,
     'step': step,
     'fromPk': fromPk,
     'toPk': toPk,
+    'grounds': grounds.isEmpty ? null : [for (final g in grounds) g.toJson()],
   }..removeWhere((_, value) => value == null);
 }

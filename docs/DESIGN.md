@@ -21,6 +21,7 @@ From the home page to « Enregistré ». Typing one number counts as one.
 |---|---|---|
 | **Travail** | Travail, photo, Envoyer | 3; with quantity 4 |
 | **Travail** with « Jusqu'où ? » | Travail, photo, « Comme la dernière fois », the point, Envoyer | 5; another line or step 7 |
+| **Travail** in a trench: earth or rock | « Terre » or « Rocher » | 1 more; « Les deux » 1 more, plus one for each piece in rock; sand 1 |
 | **Travail** on a piece of a reservoir | Travail, photo, place, piece, step, Envoyer | 6 |
 | **Problème** at its place | Problème, photo, place, the line or the piece, Envoyer | 5 |
 | **A voice left on the map** | Voir, Écouter | 2 |

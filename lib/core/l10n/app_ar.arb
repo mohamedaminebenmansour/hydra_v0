@@ -251,5 +251,13 @@
   "leftListen": "استمع إلى الرسالة",
   "leftNew": "لم تُسمع بعد",
   "testStrip": "نسخة تجريبية، معطيات وهمية",
-  "testNumber": "النسخة التجريبية {number}، الخادم {server}. اذكر هذا الرقم عندما تخبر عن مشكل."
+  "testNumber": "النسخة التجريبية {number}، الخادم {server}. اذكر هذا الرقم عندما تخبر عن مشكل.",
+  "groundAsk": "في ماذا حفرت؟",
+  "groundEarth": "تراب",
+  "groundRock": "صخر",
+  "groundBoth": "الاثنان",
+  "groundWhere": "المس الأجزاء التي كان فيها صخر.",
+  "groundPiece": "من {from} إلى {to}",
+  "groundSand": "رمل تحت الأنبوب",
+  "groundSandRock": "رمل تحت الأنبوب، حيث يوجد الصخر"
 }

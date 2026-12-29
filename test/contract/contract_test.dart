@@ -225,6 +225,20 @@ void main() {
     }
   });
 
+  test('earth, rock and sand of a stretch (T369)', () {
+    final e =
+        (json('ground-entries-request')['entries'] as List).single
+            as Map<String, dynamic>;
+    final draft = EntryDraft.fromJson(e);
+    expect(draft.toServer()['place'], e['place']);
+    expect(EntryDraft.fromJson(draft.toJson()).toServer(), draft.toServer());
+    final line = PlacesAnswer.fromJson(
+      json('places-response'),
+    ).site(siteId)!.lines.single;
+    expect(line.step('Tranchée')!.asksGround, isTrue);
+    expect(line.step('Pose')!.asksGround, isFalse);
+  });
+
   test('places', () {
     final places = PlacesAnswer.fromJson(json('places-response'));
     final site = places.site(siteId)!;
