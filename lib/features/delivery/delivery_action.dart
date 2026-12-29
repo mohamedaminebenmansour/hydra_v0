@@ -5,10 +5,12 @@ import '../../core/entries/entry_draft.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/form/entry_form.dart';
 import '../../core/l10n/app_localizations.dart';
+import '../../core/session/providers.dart';
 import '../../core/ui/cards.dart';
 import '../../core/ui/pic_choice.dart';
 import '../../core/ui/pictures.dart';
 import '../../core/ui/tokens.dart';
+import 'arrival_fields.dart';
 
 /// Livraison: the material or its paper, and what is missing.
 final deliveryAction = EntryAction(
@@ -28,6 +30,10 @@ class DeliveryFields extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A server of before does not read which order, nor « Abîmé ».
+    if (ref.watch(startProvider).value?.things != null) {
+      return const ArrivalFields();
+    }
     final words = L10n.of(context);
     final form = entryFormProvider(EntryKind.delivery);
     final draft = ref.watch(form).requireValue.draft;

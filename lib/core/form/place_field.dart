@@ -12,6 +12,7 @@ import '../ui/pick_sheet.dart';
 import '../ui/pictures.dart';
 import '../ui/tokens.dart';
 import 'entry_form.dart';
+import 'here_card.dart';
 import 'place_choice.dart';
 import 'place_known.dart';
 import 'place_seen.dart';
@@ -40,6 +41,7 @@ class PlaceField extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Hy.s3,
       children: [
+        if (_isWork) HereCard(site: site),
         if (place == null && _isWork) _LikeLast(site: site),
         _whereCard(context, ref, site, place),
         if (line != null && _isWork) LineSteps(line: line, place: place!),

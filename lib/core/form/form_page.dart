@@ -20,6 +20,7 @@ import '../ui/tokens.dart';
 import 'capture_page.dart';
 import 'entry_action.dart';
 import 'entry_form.dart';
+import 'photo_before.dart';
 import 'voice_tile.dart';
 
 /// Camera, then one page with what the action asks and « Envoyer ».
@@ -54,9 +55,9 @@ class _FormPageState extends ConsumerState<FormPage> {
     unawaited(_form.findPosition());
   }
 
-  Future<void> _taken(String path) async {
+  Future<void> _taken(String path, {required bool more}) async {
     await _form.addPhoto(path);
-    if (mounted) setState(() => _camera = false);
+    if (mounted && !more) setState(() => _camera = false);
   }
 
   Future<void> _send() async {
@@ -130,6 +131,7 @@ class _FormPageState extends ConsumerState<FormPage> {
         form: form,
         onTaken: _taken,
         onLeave: () => setState(() => _camera = false),
+        before: action.kind == EntryKind.work ? PhotoBefore(form: form) : null,
       );
     }
     return _page(form);
@@ -155,14 +157,16 @@ class _FormPageState extends ConsumerState<FormPage> {
             if (action.voice) _voiceTile(form),
             if (action.camera) _photos(form, words),
             action.fields,
-            if (action.voice) _photos(form, words),
-            WordsCard(
-              key: ValueKey('note-${form.draft.id}'),
-              label: words.note,
-              value: form.draft.note,
-              lines: 4,
-              onChanged: (v) => _form.change((d) => d.copyWith(note: () => v)),
-            ),
+            if (action.voice || action.squares) _photos(form, words),
+            if (!action.bare)
+              WordsCard(
+                key: ValueKey('note-${form.draft.id}'),
+                label: words.note,
+                value: form.draft.note,
+                lines: 4,
+                onChanged: (v) =>
+                    _form.change((d) => d.copyWith(note: () => v)),
+              ),
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: Hy.s3),
@@ -177,9 +181,21 @@ class _FormPageState extends ConsumerState<FormPage> {
             ? words.placeNeeds
             : action.nothingYet?.call(words) ?? words.nothingYet,
         busy: _sending,
+        label: _sendLabel(words, form),
         onSend: _send,
       ),
     );
+  }
+
+  /// « Jusqu'ici : 40 m, envoyer »: what was proposed is said by the button that
+  /// sends it (T370).
+  String _sendLabel(L10n words, EntryForm form) {
+    final place = form.draft.place;
+    return form.here && form.canSend && place?.toPk != null
+        ? words.hereSend(
+            words.placeMetres((place!.toPk! - place.fromPk!).round()),
+          )
+        : action.sendLabel?.call(words) ?? words.send;
   }
 
   Widget _photos(EntryForm form, L10n words) {
@@ -236,17 +252,18 @@ class _SendBar extends StatelessWidget {
   const _SendBar({
     required this.help,
     required this.busy,
+    required this.label,
     required this.onSend,
   });
 
   /// What is missing; null when it can leave.
   final String? help;
   final bool busy;
+  final String label;
   final VoidCallback onSend;
 
   @override
   Widget build(BuildContext context) {
-    final words = L10n.of(context);
     return SafeArea(
       minimum: const EdgeInsets.all(Hy.s4),
       child: Padding(
@@ -265,7 +282,7 @@ class _SendBar extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             MainButton(
-              label: words.send,
+              label: label,
               pic: Pic.sent,
               sends: true,
               busy: busy,

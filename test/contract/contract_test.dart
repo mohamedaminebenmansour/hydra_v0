@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/http_hydra_api.dart';
+import 'package:hydra_v0/core/api/models/evening_answer.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/money_answer.dart';
 import 'package:hydra_v0/core/api/models/places_answer.dart';
@@ -223,6 +224,98 @@ void main() {
       // Kept on the phone and read again: nothing changes.
       expect(EntryDraft.fromJson(draft.toJson()).toServer(), draft.toServer());
     }
+  });
+
+  test('« Il me faut » and « J\'ai pris » (T371)', () {
+    final start = StartAnswer.fromJson({
+      ...json('start-response'),
+      ...json('need-start-response'),
+      'sites': [
+        <String, dynamic>{
+          ...json('start-response')['sites'][0] as Map<String, dynamic>,
+          ...json('need-start-response')['sites'][0] as Map<String, dynamic>,
+        },
+      ],
+    });
+    expect(start.things!.single.name, "Tuyau d'essai");
+    expect(start.sites.single.usual, [start.things!.single.id]);
+    // The server of before does not say it: it would lose the request.
+    expect(StartAnswer.fromJson(json('start-response')).things, isEmpty);
+    expect(
+      StartAnswer.fromJson(json('start-response')..remove('things')).things,
+      isNull,
+    );
+    final kinds = [
+      for (final e in json('need-entries-request')['entries'] as List)
+        () {
+          final read = e as Map<String, dynamic>;
+          final draft = EntryDraft.fromJson(read);
+          final written = draft.toServer();
+          for (final key in ['kind', 'need', 'quantity', 'uom', 'note']) {
+            expect(written[key], read[key], reason: key);
+          }
+          expect(EntryDraft.fromJson(draft.toJson()).kind, draft.kind);
+          expect(EntryDraft.fromJson(draft.toJson()).toServer(), written);
+          return draft.kind;
+        }(),
+    ];
+    expect(kinds, [EntryKind.need, EntryKind.took, EntryKind.need]);
+  });
+
+  test('« C\'est arrivé » (T372)', () {
+    final awaited = StartAnswer.fromJson({
+      ...json('start-response'),
+      'sites': [
+        <String, dynamic>{
+          ...json('start-response')['sites'][0] as Map<String, dynamic>,
+          ...json('arrival-start-response')['sites'][0] as Map<String, dynamic>,
+        },
+      ],
+    }).sites.single.awaited.single;
+    expect(awaited.name, 'Fournisseur Exemple · BC-1');
+    expect((awaited.lines.single.left, awaited.lines.single.unit), (60, 'ML'));
+    for (final e in json('arrival-entries-request')['entries'] as List) {
+      final read = e as Map<String, dynamic>;
+      final draft = EntryDraft.fromJson(read);
+      for (final key in ['kind', 'orderId', 'arrived', 'note']) {
+        expect(draft.toServer()[key], read[key], reason: key);
+      }
+      // « Tout est là » alone is enough: the truck does not wait for a photo.
+      expect(draft.canSend, isTrue);
+      expect(EntryDraft.fromJson(draft.toJson()).toServer(), draft.toServer());
+    }
+  });
+
+  test('« Fin de journée » (T374)', () {
+    final e =
+        (json('day-entries-request')['entries'] as List).single
+            as Map<String, dynamic>;
+    final draft = EntryDraft.fromJson(e);
+    expect(draft.kind, EntryKind.day);
+    expect(draft.canSend, isTrue);
+    expect(
+      (draft.toServer()['kind'], draft.toServer()['day']),
+      (e['kind'], e['day']),
+    );
+    final evening = Evening.fromJson(json('evening-response'));
+    expect((evening.people, evening.machines), (12, null));
+    expect(evening.works.single.exact, isFalse);
+    expect(evening.missing, [EveningGap.machines, EveningGap.files]);
+    expect(evening.closed?.by, 'Chef Exemple');
+  });
+
+  test('earth, rock and sand of a stretch (T369)', () {
+    final e =
+        (json('ground-entries-request')['entries'] as List).single
+            as Map<String, dynamic>;
+    final draft = EntryDraft.fromJson(e);
+    expect(draft.toServer()['place'], e['place']);
+    expect(EntryDraft.fromJson(draft.toJson()).toServer(), draft.toServer());
+    final line = PlacesAnswer.fromJson(
+      json('places-response'),
+    ).site(siteId)!.lines.single;
+    expect(line.step('Tranchée')!.asksGround, isTrue);
+    expect(line.step('Pose')!.asksGround, isFalse);
   });
 
   test('places', () {

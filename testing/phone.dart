@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -36,21 +37,43 @@ const messageId = '00000000-0000-4000-8000-000000000041';
 String example(String name) =>
     File('contract/examples/$name.json').readAsStringSync();
 
+/// What the server says at the start: that of before, or that of the site mode.
+String startPage({required bool site}) {
+  final start = jsonDecode(example('start-response')) as Map<String, dynamic>
+    ..remove('things');
+  if (site) {
+    final more = jsonDecode(example('need-start-response')) as Map;
+    start['things'] = more['things'];
+    ((start['sites'] as List).single as Map)['usual'] =
+        ((more['sites'] as List).single as Map)['usual'];
+    final trucks = jsonDecode(example('arrival-start-response')) as Map;
+    ((start['sites'] as List).single as Map)['awaited'] =
+        ((trucks['sites'] as List).single as Map)['awaited'];
+  }
+  return jsonEncode(start);
+}
+
 /// A phone where only the plugins, the server and the clock are false.
 class FakePhone {
   /// [shareIn]: the switch of « Partager », off as in the product. [places]:
   /// the server knows the lines and the structures of the site. [test]: the
-  /// version tried by hand.
+  /// version tried by hand. [site]: the server of « Matériel » and of the
+  /// evening (T371 to T374); without it, a server of before.
   FakePhone({
     SignedIn? person = signedIn,
     AppDatabase? database,
     bool shareIn = false,
     bool places = false,
     TestVersion? test,
+    bool site = false,
   }) : db = database ?? AppDatabase(NativeDatabase.memory()),
        tokens = FakeTokenStore(person) {
-    server.pages[HydraPage.start] = Fetched(example('start-response'), 'v1');
+    server.pages[HydraPage.start] = Fetched(startPage(site: site), 'v1');
     server.pages[HydraPage.money] = Fetched(example('money-response'), 'v1');
+    if (site) {
+      server.eveningPage =
+          jsonDecode(example('evening-response')) as Map<String, dynamic>;
+    }
     if (places) {
       server.pages[HydraPage.places] = Fetched(
         example('places-response'),
@@ -135,12 +158,23 @@ Future<FakePhone> openApp(
   return it;
 }
 
-/// Lets the database answer, then the screen draw.
+/// Lets the database answer, then the screen draw. Dart ends some futures
+/// outside the time of the test: without a real turn, a synchronisation never
+/// finishes here, and the next one waits for it.
 Future<void> settle(WidgetTester tester) async {
+  await tester.runAsync(() => Future<void>.delayed(Duration.zero));
   for (var i = 0; i < 12; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
+
+/// Scrolls the home page of a small phone with a large text.
+Future<void> seeOnHome(WidgetTester tester, String label) =>
+    tester.scrollUntilVisible(
+      find.text(label),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
 
 /// Types a number on the keys of the app: « 48,5 ».
 Future<void> typeNumber(WidgetTester tester, String number) async {

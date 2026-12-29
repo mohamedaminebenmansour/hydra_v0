@@ -1,4 +1,5 @@
 import 'models/entry_answers.dart';
+import 'models/evening_answer.dart';
 import 'models/sign_in_answer.dart';
 
 /// What the app asks the server. `HttpHydraApi` in the app, a fake in tests.
@@ -29,6 +30,9 @@ abstract interface class HydraApi {
     List<Map<String, dynamic>> entries, {
     required DateTime sentAt,
   });
+
+  /// What the office holds of one day (yyyy-MM-dd) of one site.
+  Future<Evening> evening(String token, String siteId, String day);
 
   Future<void> sendFile(String token, OutgoingFile file);
 

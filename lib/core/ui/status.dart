@@ -61,6 +61,7 @@ class NoticeBar extends StatelessWidget {
     this.action,
     this.onAction,
     this.busy = false,
+    this.icon,
     super.key,
   });
 
@@ -69,6 +70,9 @@ class NoticeBar extends StatelessWidget {
   final String? action;
   final VoidCallback? onAction;
   final bool busy;
+
+  /// Another picture than that of the tone.
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -80,7 +84,10 @@ class NoticeBar extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: Hy.touch),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Hy.s4),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Hy.s4,
+            vertical: Hy.s1,
+          ),
           child: Row(
             spacing: Hy.s3,
             children: [
@@ -90,26 +97,33 @@ class NoticeBar extends StatelessWidget {
                   child: CircularProgressIndicator(color: tone.color),
                 )
               else
-                Icon(tone.icon, color: tone.color),
+                Icon(icon ?? tone.icon, color: tone.color),
+              // Large text: the action goes under the message.
               Expanded(
-                child: Text(
-                  text,
-                  style: TextStyle(
-                    fontSize: Hy.text,
-                    color: tone.color,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: Hy.s3,
+                  children: [
+                    Text(
+                      text,
+                      style: TextStyle(
+                        fontSize: Hy.text,
+                        color: tone.color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (action != null && !busy)
+                      Text(
+                        action!,
+                        style: const TextStyle(
+                          fontSize: Hy.text,
+                          color: Hy.brandDark,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (action != null && !busy)
-                Text(
-                  action!,
-                  style: const TextStyle(
-                    fontSize: Hy.text,
-                    color: Hy.brandDark,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
             ],
           ),
         ),

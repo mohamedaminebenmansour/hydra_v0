@@ -87,10 +87,10 @@ class Outbox {
     if (answer?.received ?? false) {
       return _setEntry(
         row.id,
-        // The office gives no answer to an answer: received, it is finished.
+        // The office gives no answer to an answer, nor to a day closed.
         EntryRowsCompanion(
           state: Value(
-            row.kind == EntryKind.reply.word
+            EntryKind.ofWord(row.kind)?.isEnd ?? false
                 ? EntryState.accepted.name
                 : EntryState.sent.name,
           ),

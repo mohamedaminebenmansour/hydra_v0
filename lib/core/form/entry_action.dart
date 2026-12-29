@@ -22,10 +22,13 @@ class EntryAction {
     this.nothingYet,
     this.camera = true,
     this.voice = false,
+    this.squares = false,
     this.position = true,
     this.onHome = true,
     this.daily = false,
     this.main = false,
+    this.bare = false,
+    this.sendLabel,
     this.after = '/',
   });
 
@@ -55,6 +58,9 @@ class EntryAction {
   /// touch away.
   final bool voice;
 
+  /// The form opens at once, photos and voice wait under the questions.
+  final bool squares;
+
   /// False: where the person stands says nothing here, so it is not asked.
   final bool position;
 
@@ -66,6 +72,12 @@ class EntryAction {
 
   /// The first and largest button of the home page: « Dire » (T197).
   final bool main;
+
+  /// No photo, no voice, no note: the page shows, and has one button.
+  final bool bare;
+
+  /// Another word than « Envoyer » on the button.
+  final String Function(L10n words)? sendLabel;
 
   /// The page shown after « Envoyer ».
   final String after;

@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 
 import '../capture/captured.dart';
+import 'arrival_facts.dart';
 import 'entry_place.dart';
 import 'machine_line.dart';
 import 'message_facts.dart';
+import 'need_facts.dart';
 import 'team_line.dart';
 
 /// What the server calls each kind of fact.
@@ -23,7 +25,16 @@ enum EntryKind {
   shared('SHARED'),
 
   /// The answer to a question of the office.
-  reply('REPLY');
+  reply('REPLY'),
+
+  /// « Il me faut » (T371).
+  need('NEED'),
+
+  /// « J'ai pris »: the same request, already served.
+  took('TOOK'),
+
+  /// « Fin de journée »: the day of a site is said complete (T374).
+  day('DAY');
 
   const EntryKind(this.word);
 
@@ -32,7 +43,15 @@ enum EntryKind {
 
   /// The three kinds of message are one for the server.
   bool get isMessage => this == message || this == shared || this == reply;
-  String get sentAs => isMessage ? message.word : word;
+  bool get isNeed => this == need || this == took;
+
+  /// Received is the end: the office has nothing to answer.
+  bool get isEnd => this == reply || this == day;
+  String get sentAs => isMessage
+      ? message.word
+      : isNeed
+      ? need.word
+      : word;
 
   static EntryKind? ofWord(String word) =>
       values.where((k) => k.word == word).firstOrNull;
@@ -66,13 +85,13 @@ class EntryDraft {
     this.note,
     this.correctsId,
     this.said = const MessageFacts(),
+    this.need,
+    this.arrival = const ArrivalFacts(),
   });
 
   factory EntryDraft.fromJson(Map<String, dynamic> json) => EntryDraft(
     id: json['id'] as String,
-    kind: EntryKind.ofWord(
-      (json['own'] as Map?)?['kind'] as String? ?? json['kind'] as String,
-    )!,
+    kind: _kindOf(json),
     siteId: json['projectId'] as String,
     capturedAt: DateTime.parse(json['capturedAt'] as String),
     files: [
@@ -112,7 +131,19 @@ class EntryDraft {
     said: MessageFacts.fromJson(
       (json['own'] as Map?)?['said'] as Map<String, dynamic>?,
     ),
+    need: json['need'] == null
+        ? null
+        : NeedFacts.fromJson(json['need'] as Map<String, dynamic>),
+    arrival: ArrivalFacts.fromJson(json),
   );
+
+  /// `taken`: beside the need, or on a line of the server.
+  static EntryKind _kindOf(Map<String, dynamic> json) {
+    final own = (json['own'] as Map?)?['kind'] as String?;
+    final kind = EntryKind.ofWord(own ?? json['kind'] as String)!;
+    final taken = (json['need'] as Map?)?['taken'] ?? json['taken'];
+    return kind == EntryKind.need && taken == true ? EntryKind.took : kind;
+  }
 
   /// Made on the phone at the first photo (rule A1).
   final String id;
@@ -153,6 +184,12 @@ class EntryDraft {
   /// Messages only.
   final MessageFacts said;
 
+  /// « Il me faut » and « J'ai pris » only.
+  final NeedFacts? need;
+
+  /// « C'est arrivé » only.
+  final ArrivalFacts arrival;
+
   Iterable<CapturedFile> get photos =>
       files.where((f) => f.kind == MediaKind.photo);
   CapturedFile? get voice =>
@@ -170,15 +207,21 @@ class EntryDraft {
       amount == null &&
       note == null &&
       team.isEmpty &&
-      machines.isEmpty;
+      machines.isEmpty &&
+      need == null &&
+      arrival.arrived == null;
 
   /// What gives the entry its sense is there (rule 4 of DESIGN.md).
   bool get canSend => switch (kind) {
+    // What is missing is said on the page; closing is never refused.
+    EntryKind.day => true,
     EntryKind.team => team.isNotEmpty || machines.isNotEmpty,
     EntryKind.shared => voices.isNotEmpty && said.speaker != null,
     EntryKind.money => (amount ?? 0) > 0 && boxId != null,
     // The place says the work; a problem needs more than its place.
     EntryKind.work => !isEmpty && !needsPlace,
+    EntryKind.need || EntryKind.took =>
+      (need?.saysSomething ?? false) || files.isNotEmpty || note != null,
     _ => !_saysNothing,
   };
 
@@ -198,6 +241,8 @@ class EntryDraft {
     List<TeamLine>? team,
     List<MachineLine>? machines,
     MessageFacts? said,
+    NeedFacts? Function()? need,
+    ArrivalFacts? arrival,
     EntryPlace? Function()? place,
     String? Function()? boxId,
     String? Function()? articleId,
@@ -222,6 +267,8 @@ class EntryDraft {
     team: team ?? this.team,
     machines: machines ?? this.machines,
     said: said ?? this.said,
+    need: need == null ? this.need : need(),
+    arrival: arrival ?? this.arrival,
     place: place == null ? this.place : place(),
     boxId: boxId == null ? this.boxId : boxId(),
     articleId: articleId == null ? this.articleId : articleId(),
@@ -257,13 +304,21 @@ class EntryDraft {
         ? null
         : [for (final m in machines) m.toJson()],
     'boxId': boxId,
+    'orderId': arrival.orderId,
+    'arrived': arrival.arrived?.word,
     'note': _noteForOffice,
     'correctsId': correctsId,
     'files': files.length,
     'position': position?.toJson(),
     'place': _placeForServer,
+    if (kind == EntryKind.day) 'day': _day,
     if (kind.isMessage) ..._messageForServer,
+    if (kind.isNeed) 'need': need?.toServer(taken: kind == EntryKind.took),
   }..removeWhere((_, value) => value == null);
+
+  /// The day on the clock of the person, not that of London.
+  String get _day =>
+      capturedAt.toLocal().toIso8601String().substring(0, 'yyyy-MM-dd'.length);
 
   Map<String, dynamic>? get _placeForServer => place == null
       ? null

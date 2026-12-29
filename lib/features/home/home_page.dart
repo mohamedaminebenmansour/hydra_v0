@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/models/start_answer.dart';
 import '../../core/entries/entry.dart';
+import '../../core/entries/entry_draft.dart';
 import '../../core/entries/providers.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/l10n/app_localizations.dart';
@@ -19,6 +22,8 @@ import '../../core/ui/pick_sheet.dart';
 import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/tokens.dart';
+import 'daily_row.dart';
+import 'first_minute.dart';
 
 /// Five buttons at most (DESIGN.md §1): one touch opens the camera.
 class HomePage extends ConsumerWidget {
@@ -49,24 +54,22 @@ class HomePage extends ConsumerWidget {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Hy.s4),
-        child: Column(
-          spacing: Hy.s3,
-          children: [
-            const SyncBar(),
-            if (ref.watch(sharedWaitsProvider).value ?? false)
-              NoticeBar(
-                tone: StatusTone.wait,
-                text: words.sharedWaits,
-                action: words.see,
-                onAction: () => context.push('/shared'),
-              ),
-            const _LeftBar(),
-            if (site != null) _SiteCard(site: site, sites: start!.sites),
-            Expanded(child: _body(ref, words, start, site)),
-          ],
-        ),
+      body: _Fill(
+        above: [
+          const SyncBar(),
+          if (ref.watch(sharedWaitsProvider).value ?? false)
+            NoticeBar(
+              tone: StatusTone.wait,
+              text: words.sharedWaits,
+              action: words.see,
+              onAction: () => context.push('/shared'),
+            ),
+          const _LeftBar(),
+          const FirstMinute(),
+          if (site != null) _SiteCard(site: site, sites: start!.sites),
+        ],
+        evening: start?.things != null,
+        child: _body(ref, words, start, site),
       ),
     );
   }
@@ -83,16 +86,97 @@ class HomePage extends ConsumerWidget {
     if (actions.isEmpty) {
       return EmptyState(icon: Icons.lock_outline, text: words.noAction);
     }
+    // A server of before does not read « Il me faut »: « Livraison » stays.
+    final material = start.things != null;
+    final daily = [
+      for (final a in ref.watch(actionsProvider))
+        if (a.daily && (a.onHome || material))
+          if (start.rights.contains(a.right)) a,
+    ];
     return Column(
       spacing: Hy.s3,
       children: [
-        Expanded(child: _Tiles(actions: [...actions.where((a) => !a.daily)])),
-        for (final a in actions)
-          if (a.daily) _DailyLine(action: a),
+        Expanded(
+          child: _Tiles(
+            buttons: [
+              for (final a in actions)
+                if (!a.daily)
+                  if (material && a.kind == EntryKind.delivery)
+                    (
+                      pic: a.pic,
+                      label: words.material,
+                      tone: a.tone,
+                      path: '/material',
+                      main: false,
+                    )
+                  else
+                    (
+                      pic: a.pic,
+                      label: a.label(words),
+                      tone: a.tone,
+                      path: a.path,
+                      main: a.main,
+                    ),
+            ],
+          ),
+        ),
+        if (daily.isNotEmpty) DailyRow(actions: daily),
         const SizedBox(height: Hy.s1),
       ],
     );
   }
+}
+
+/// What waits, then the buttons on all the height that is left. With several
+/// messages and a large text the page scrolls: a button is never crushed.
+class _Fill extends StatelessWidget {
+  const _Fill({
+    required this.above,
+    required this.child,
+    required this.evening,
+  });
+
+  final List<Widget> above;
+  final Widget child;
+
+  /// « Fin de journée » is there too.
+  final bool evening;
+
+  /// Each button stays a real button: with a large text the two lines of the
+  /// day are one under the other.
+  double _least(BuildContext context) =>
+      Hy.touch * (evening && DailyRow.isLarge(context) ? 8 : 5.5);
+
+  @override
+  Widget build(BuildContext context) => CustomScrollView(
+    // The buttons under the fold are there too, for who listens to the screen.
+    scrollCacheExtent: const ScrollCacheExtent.viewport(2),
+    slivers: [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: Hy.s4),
+        sliver: SliverToBoxAdapter(
+          child: Column(
+            spacing: Hy.s3,
+            children: [...above, const SizedBox.shrink()],
+          ),
+        ),
+      ),
+      SliverLayoutBuilder(
+        builder: (context, room) => SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: Hy.s4),
+          sliver: SliverToBoxAdapter(
+            child: SizedBox(
+              height: max(
+                _least(context),
+                room.viewportMainAxisExtent - room.precedingScrollExtent,
+              ),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// The owner spoke on the map: seen before the work begins. Once all is heard,
@@ -114,22 +198,24 @@ class _LeftBar extends ConsumerWidget {
   }
 }
 
+/// One of the five.
+typedef _Button = ({Pic pic, String label, Tone tone, String path, bool main});
+
 /// « Dire » first, the largest, alone on its line (T197). The others two by two;
 /// the last one takes the whole line when it is alone.
 class _Tiles extends StatelessWidget {
-  const _Tiles({required this.actions});
+  const _Tiles({required this.buttons});
 
-  final List<EntryAction> actions;
+  final List<_Button> buttons;
 
   @override
   Widget build(BuildContext context) {
-    final words = L10n.of(context);
-    final first = actions.where((a) => a.main).firstOrNull;
-    final others = [...actions.where((a) => a != first)];
-    Widget tile(EntryAction a, {bool wide = false}) => Expanded(
+    final first = buttons.where((a) => a.main).firstOrNull;
+    final others = [...buttons.where((a) => a != first)];
+    Widget tile(_Button a, {bool wide = false}) => Expanded(
       child: BigTile(
         pic: a.pic,
-        label: a.label(words),
+        label: a.label,
         tone: a.tone,
         wide: wide,
         onTap: () => context.push(a.path),
@@ -167,32 +253,6 @@ class _Tiles extends StatelessWidget {
       ],
     );
   }
-}
-
-/// What is said once a day, under the five.
-class _DailyLine extends StatelessWidget {
-  const _DailyLine({required this.action});
-
-  final EntryAction action;
-
-  @override
-  Widget build(BuildContext context) => HyCard(
-    lineColor: Hy.fieldLine,
-    onTap: () => context.push(action.path),
-    child: Row(
-      spacing: Hy.s3,
-      children: [
-        Picture(action.pic, size: Hy.icon, color: action.tone.color),
-        Expanded(
-          child: Text(
-            action.label(L10n.of(context)),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        const Icon(Icons.chevron_right, size: Hy.icon, color: Hy.ink2),
-      ],
-    ),
-  );
 }
 
 class _SiteCard extends ConsumerWidget {

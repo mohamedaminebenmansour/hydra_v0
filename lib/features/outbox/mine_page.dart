@@ -8,6 +8,7 @@ import '../../core/entries/entry.dart';
 import '../../core/entries/entry_draft.dart';
 import '../../core/entries/entry_place.dart';
 import '../../core/entries/entry_state.dart';
+import '../../core/entries/need_facts.dart';
 import '../../core/entries/providers.dart';
 import '../../core/entries/team_line.dart';
 import '../../core/form/entry_action.dart';
@@ -126,12 +127,22 @@ class EntryCard extends ConsumerWidget {
           else if (detail != null)
             Text(words.own(detail)),
           if (entry.draft.kind.isMessage) MessageCard(entry: entry),
+          if (_seen(words) case final seen?) Text(seen, style: text.bodySmall),
           StepsTrack(reached: _reached),
           _States(entry: entry),
           _EntryButtons(entry: entry, action: action),
         ],
       ),
     );
+  }
+
+  /// Somebody at the office looked at it: the person sees who (T373). A message
+  /// says it in its own words.
+  String? _seen(L10n words) {
+    final (by, at) = (entry.decidedBy, entry.decidedAt);
+    return by == null || at == null || entry.draft.kind.isMessage
+        ? null
+        : words.seenBy(words.own(by), _when(words, at.toLocal()));
   }
 
   /// The form of this kind of entry; a paper and a ticket share theirs.
@@ -167,11 +178,20 @@ class EntryCard extends ConsumerWidget {
             _ => words.paper,
           },
           EntryKind.team => words.team,
+          EntryKind.day => words.evening,
           EntryKind.money => words.askMoney,
           EntryKind.message || EntryKind.shared => words.say,
           EntryKind.reply => words.replyMine,
+          EntryKind.need || EntryKind.took => switch (d.need) {
+            final need? when need.words != null => need.words!,
+            NeedFacts(kind: NeedKind.machine) => words.needMachine,
+            NeedFacts(kind: NeedKind.people) => words.needPeople,
+            _ => words.needOther,
+          },
         };
     return [
+      if (d.kind == EntryKind.need) words.need,
+      if (d.kind == EntryKind.took) words.needTook,
       words.own(name),
       if (d.place case final place? when place.name.isNotEmpty)
         words.own([place.name, ?_placeStep(words, place)].join(', ')),
@@ -223,12 +243,25 @@ class _States extends StatelessWidget {
     'IN_TRANSIT' => words.moneyComing,
     'POSTED' => words.moneyGot,
     'VOID' => words.moneyCancelled,
+    // A request: in French the office also says who has it.
+    'DECIDE' => _office(words) ?? words.needDecide,
+    'SERVE' => _office(words) ?? words.needServe,
+    'ORDER_VISA' => _office(words) ?? words.needVisa,
+    'ORDERED' => _office(words) ?? words.needOrdered,
+    'DONE' => _office(words) ?? words.needDone,
     _ => null,
   };
+
+  /// The words of the office are French; its codes are said in any language.
+  String? _office(L10n words) =>
+      words.localeName == 'fr' ? entry.stateLabel : null;
 
   /// A message is not accepted or refused: it is heard, then something is made
   /// of it.
   String? _message(L10n words) {
+    if (entry.draft.kind == EntryKind.day) {
+      return entry.state == EntryState.accepted ? words.dayClosed : null;
+    }
     if (entry.draft.kind == EntryKind.reply) {
       return entry.state == EntryState.accepted ? words.replyGone : null;
     }
@@ -256,11 +289,7 @@ class _States extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = L10n.of(context);
-    // The words of the office are French; its codes are said in any language.
-    final fromOffice =
-        _message(words) ??
-        _step(words) ??
-        (words.localeName == 'fr' ? entry.stateLabel : null);
+    final fromOffice = _message(words) ?? _step(words) ?? _office(words);
     final (label, tone, icon) = switch (entry.state) {
       EntryState.saved => (
         words.stateSaved,

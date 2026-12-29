@@ -4,6 +4,7 @@ import 'dart:io' show FileSystemException;
 import 'package:flutter/widgets.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
+import 'package:hydra_v0/core/api/models/evening_answer.dart';
 import 'package:hydra_v0/core/api/models/sign_in_answer.dart';
 import 'package:hydra_v0/core/capture/captured.dart';
 import 'package:hydra_v0/core/capture/ports.dart';
@@ -122,6 +123,18 @@ class FakeServer implements HydraApi {
     return EntryResult(id: id, state: again ? 'duplicate' : 'created');
   }
 
+  /// What the office holds of the day; null for a server of before.
+  Map<String, dynamic>? eveningPage;
+  final eveningAsked = <String>[];
+
+  @override
+  Future<Evening> evening(String token, String siteId, String day) async {
+    _arrive(token);
+    eveningAsked.add('$siteId $day');
+    if (eveningPage case final page?) return Evening.fromJson(page);
+    throw const HydraRefusal(404, 'NOT_FOUND', null);
+  }
+
   @override
   Future<void> sendFile(String token, OutgoingFile file) async {
     _arrive(token);
@@ -237,6 +250,19 @@ class FakeLocation implements LocationPort {
   Completer<PhonePosition?>? answer;
   int readings = 0;
 
+  /// Where the person stands. Null: far from every line.
+  PhonePosition? stands;
+
+  /// In a good open sky, on the line of the examples or beside it.
+  static PhonePosition at(double lat, double lng, {double accuracyM = 6}) =>
+      PhonePosition(
+        lat: lat,
+        lng: lng,
+        accuracyM: accuracyM,
+        at: DateTime.utc(2026, 12, 24, 7, 42),
+        mocked: false,
+      );
+
   static final here = PhonePosition(
     lat: 36.806389,
     lng: 10.181667,
@@ -248,7 +274,7 @@ class FakeLocation implements LocationPort {
   @override
   Future<PhonePosition?> read() {
     readings++;
-    return answer?.future ?? Future.value(here);
+    return answer?.future ?? Future.value(stands ?? here);
   }
 }
 
