@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'captured.dart';
+import 'photo_image.dart';
 import 'ports.dart';
 import 'shared_sound.dart';
 
@@ -43,6 +44,10 @@ class PhoneFiles implements FileStore {
     );
     try {
       if (small == null) await File(rawPath).copy(path);
+      if (!await isWholePhoto(await File(path).readAsBytes())) {
+        await delete(path);
+        throw const UnreadablePhoto();
+      }
       return await _kept(id, MediaKind.photo, path);
     } on FileSystemException {
       // Half a photo proves nothing, and holds the last space.

@@ -27,6 +27,7 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Travail** in a trench: earth or rock | « Terre » or « Rocher » | 1 more; « Les deux » 1 more, plus one for each piece in rock; sand 1 |
 | **Travail**, the chantier has several big works (T393) | « Conduite », « Réservoir », « Station » or « Autre ouvrage » first, then its step | pipe 6, reservoir 6; the one of the last time is proposed |
 | **Travail** that the office has not drawn (T395) | Travail, photo, « Station », the step, Envoyer | 5; « Comme la dernière fois » 4 |
+| **A photo taken again** (T396) | the photo, « Reprendre », photo | 3 more; the first photo stays until the new one is taken |
 | **Travail** on a piece of a reservoir | Travail, photo, place, piece, step, Envoyer | 6 |
 | **Problème** at its place | Problème, photo, place, the line or the piece, Envoyer | 5 |
 | **A voice left on the map** | Voir, Écouter | 2 |
@@ -85,7 +86,8 @@ Left to do: a button « listen » that plays the words of the page, recorded by 
 | `BigTile` | A button of the home page. On a low screen its picture goes beside the word |
 | `MainButton` | The one big button. Green when the fact leaves the phone |
 | `PicChoice`, `PicTile`, `SquareGrid` | One answer among a few, each a picture |
-| `PhotoSquares` | Photos, « + Photo », « Parler » |
+| `PhotoSquares` | Photos, « + Photo », « Parler ». A photo pressed opens large |
+| `seePhoto` | One photo on the whole screen, its proof, « Reprendre » (only before it is sent), « Fermer » (T396) |
 | `NumberPad` (in a form: `NumberField`) | A number with our own large keys |
 | `NumberKeys` | The same keys alone: the code of the office |
 | `StepCard` | One more, one less |

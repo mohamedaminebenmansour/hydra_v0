@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +22,7 @@ import '../../core/session/heard_voices.dart';
 import '../../core/session/providers.dart';
 import '../../core/sync/providers.dart';
 import '../../core/ui/cards.dart';
+import '../../core/ui/photo_page.dart';
 import '../../core/ui/photos.dart';
 import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
@@ -107,6 +110,21 @@ class EntryCard extends ConsumerWidget {
                   image: photoImage(photo.path),
                   label: words.photo,
                   size: Hy.touch,
+                  openLabel: words.photoSee,
+                  // Sent: it is seen, never taken again.
+                  onOpen: photo.path == null
+                      ? null
+                      : () => unawaited(
+                          seePhoto(
+                            context,
+                            photoImage(photo.path),
+                            proof: PhotoProof.words(
+                              words,
+                              entry.draft.capturedAt,
+                              entry.draft.position,
+                            ),
+                          ),
+                        ),
                 ),
               if (action != null)
                 Picture(action.pic, size: Hy.bigIcon, color: action.tone.color),

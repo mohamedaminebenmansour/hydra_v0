@@ -24,6 +24,7 @@
 | Saving an entry | All actions, « Corriger », drafts, the airplane story | ● |
 | The shared form (`core/form`) | Every action, « Corriger », touch test | ● |
 | The sentence of a photo on the server (`common/PhotoProof`) | `photo_proof.dart`, words `proof*` in three languages, `photo_proof_test.dart` has the same sentences | |
+| Keeping a photo (`FileStore.keepPhoto`) | `UnreadablePhoto` is said by `CapturePage`; `see_photo_test.dart` with the drawn `testing/photo.jpg` | ● |
 | The kinds of big work (`place/WorkKind` on the server) | `WorkKind` in `places_answer.dart`, `big_work.dart`, a picture and a word in three languages, `big_work_test.dart` | |
 | The pictures of a step (`guard/StepPictures.KNOWN` on the server) | A file with this name in `assets/pictures` and in `frontend/public/pictures`; `stepPic` in `place_steps.dart` | |
 | `place.workKind`, `bigWorks` (work without a plan) | `EntryPlace`, `FreeSteps`, `work-without-plan-request.json` in both repositories, `big_work_test.dart` | |

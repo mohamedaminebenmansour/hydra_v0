@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../capture/captured.dart';
 import '../capture/photo_image.dart';
 import '../capture/providers.dart';
 import '../entries/entry_draft.dart';
@@ -12,6 +13,7 @@ import '../entries/providers.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/dates.dart';
 import '../ui/buttons.dart';
+import '../ui/photo_page.dart';
 import '../ui/photos.dart';
 import '../ui/pic_choice.dart';
 import '../ui/pictures.dart';
@@ -42,6 +44,9 @@ class _FormPageState extends ConsumerState<FormPage> {
   bool? _camera;
   bool _sending = false;
 
+  /// The photo that the next one replaces.
+  String? _again;
+
   /// The person speaks: « Envoyer » stops the microphone, then sends.
   bool _speaking = false;
 
@@ -58,7 +63,8 @@ class _FormPageState extends ConsumerState<FormPage> {
   }
 
   Future<void> _taken(String path, {required bool more}) async {
-    await _form.addPhoto(path);
+    await _form.addPhoto(path, instead: _again);
+    _again = null;
     if (mounted && !more) setState(() => _camera = false);
   }
 
@@ -132,7 +138,10 @@ class _FormPageState extends ConsumerState<FormPage> {
         hint: action.photoHint?.call(L10n.of(context)) ?? '',
         form: form,
         onTaken: _taken,
-        onLeave: () => setState(() => _camera = false),
+        onLeave: () => setState(() {
+          _camera = false;
+          _again = null;
+        }),
         before: action.kind == EntryKind.work ? PhotoBefore(form: form) : null,
       );
     }
@@ -225,6 +234,24 @@ class _FormPageState extends ConsumerState<FormPage> {
     ],
   );
 
+  Future<void> _see(CapturedFile photo) async {
+    final draft = ref.read(entryFormProvider(action.kind)).requireValue.draft;
+    final again = await seePhoto(
+      context,
+      photoImage(photo.path),
+      proof: PhotoProof.words(
+        L10n.of(context),
+        draft.capturedAt,
+        draft.position,
+      ),
+      again: true,
+    );
+    if (!again) return;
+    if (!mounted) return;
+    _again = photo.id;
+    _openCamera();
+  }
+
   Widget _photos(EntryForm form, L10n words) {
     final photos = form.draft.photos.toList();
     return PhotoSquares(
@@ -233,6 +260,8 @@ class _FormPageState extends ConsumerState<FormPage> {
       addLabel: words.addPhoto,
       removeLabel: words.removePhoto,
       onAdd: form.canAddPhoto && !_loud(form) ? _openCamera : null,
+      onOpen: (i) => unawaited(_see(photos[i])),
+      openLabel: words.photoSee,
       onRemove: (i) => _form.removeFile(photos[i].id),
       last: action.voice || _loud(form) ? null : _voiceTile(form),
     );

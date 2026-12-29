@@ -10,6 +10,8 @@ class PhotoThumb extends StatelessWidget {
     required this.image,
     required this.label,
     this.size = Hy.picture,
+    this.onOpen,
+    this.openLabel,
     this.onRemove,
     this.removeLabel,
     super.key,
@@ -19,6 +21,10 @@ class PhotoThumb extends StatelessWidget {
   final ImageProvider? image;
   final String label;
   final double size;
+
+  /// The whole photo is a button: it opens large (T396).
+  final VoidCallback? onOpen;
+  final String? openLabel;
   final VoidCallback? onRemove;
   final String? removeLabel;
 
@@ -31,7 +37,7 @@ class PhotoThumb extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (image == null)
-            const _Gone()
+            const PhotoGone()
           else
             Image(
               image: ResizeImage(
@@ -40,7 +46,16 @@ class PhotoThumb extends StatelessWidget {
               ),
               fit: BoxFit.cover,
               semanticLabel: label,
-              errorBuilder: (_, _, _) => const _Gone(),
+              errorBuilder: (_, _, _) => const PhotoGone(),
+            ),
+          if (onOpen != null)
+            Semantics(
+              button: true,
+              label: openLabel,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(onTap: onOpen),
+              ),
             ),
           if (onRemove != null)
             RemoveButton(label: removeLabel ?? '', onPressed: onRemove!),
@@ -69,8 +84,9 @@ class RemoveButton extends StatelessWidget {
   );
 }
 
-class _Gone extends StatelessWidget {
-  const _Gone();
+/// The place of a photo that is no longer on the phone.
+class PhotoGone extends StatelessWidget {
+  const PhotoGone({super.key});
 
   @override
   Widget build(BuildContext context) => const ColoredBox(
@@ -87,6 +103,8 @@ class PhotoSquares extends StatelessWidget {
     required this.addLabel,
     required this.removeLabel,
     required this.onAdd,
+    required this.onOpen,
+    required this.openLabel,
     required this.onRemove,
     this.last,
     super.key,
@@ -99,6 +117,8 @@ class PhotoSquares extends StatelessWidget {
 
   /// Null when the entry holds all the photos it can.
   final VoidCallback? onAdd;
+  final ValueChanged<int> onOpen;
+  final String openLabel;
   final ValueChanged<int> onRemove;
   final Widget? last;
 
@@ -110,6 +130,8 @@ class PhotoSquares extends StatelessWidget {
           image: image,
           label: photoLabel,
           size: Hy.square,
+          onOpen: () => onOpen(i),
+          openLabel: openLabel,
           removeLabel: removeLabel,
           onRemove: () => onRemove(i),
         ),

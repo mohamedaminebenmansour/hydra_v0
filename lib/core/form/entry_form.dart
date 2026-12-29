@@ -225,12 +225,14 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
     if (found != null) change((d) => d.copyWith(position: found));
   }
 
-  Future<void> addPhoto(String rawPath) async {
+  /// [instead]: the photo taken again; it leaves only now that the new one is
+  /// here (T396).
+  Future<void> addPhoto(String rawPath, {String? instead}) async {
     final now = ref.read(clockProvider)();
     final entries = _entries;
     final draft = state.requireValue.draft;
     final file = await _files.keepPhoto(EntryRepository.newId(), rawPath);
-    await _keepFile(file, now, entries, draft);
+    await _keepFile(file, now, entries, draft, instead: instead);
   }
 
   /// The page may close while the photo is written or the microphone stops:
@@ -239,13 +241,18 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
     CapturedFile file,
     DateTime at,
     EntryRepository entries,
-    EntryDraft before,
-  ) async {
-    EntryDraft added(EntryDraft d) => d.copyWith(
-      files: [...d.files, file],
-      // The fact happened at the first photo, not when the page opened.
-      capturedAt: d.files.isEmpty ? at : d.capturedAt,
-    );
+    EntryDraft before, {
+    String? instead,
+  }) async {
+    EntryDraft added(EntryDraft d) {
+      final others = [...d.files.where((f) => f.id != instead)];
+      return d.copyWith(
+        files: [...others, file],
+        // The fact happened at the first photo, not when the page opened.
+        capturedAt: others.isEmpty ? at : d.capturedAt,
+      );
+    }
+
     ref.mounted ? change(added) : await entries.saveDraft(added(before));
   }
 
