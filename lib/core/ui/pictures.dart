@@ -60,7 +60,10 @@ enum Pic {
   earth,
   rock,
   earthRock,
-  sand;
+  sand,
+  // « Matériel » (T371).
+  need,
+  took;
 
   const Pic({this.followsReading = false});
 

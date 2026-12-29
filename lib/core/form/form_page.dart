@@ -155,7 +155,7 @@ class _FormPageState extends ConsumerState<FormPage> {
             if (action.voice) _voiceTile(form),
             if (action.camera) _photos(form, words),
             action.fields,
-            if (action.voice) _photos(form, words),
+            if (action.voice || action.squares) _photos(form, words),
             WordsCard(
               key: ValueKey('note-${form.draft.id}'),
               label: words.note,

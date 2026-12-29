@@ -16,6 +16,7 @@ class StartAnswer {
     this.tradeLooks = const {},
     this.machines,
     this.news = const NewsHours(),
+    this.things,
   });
 
   factory StartAnswer.fromJson(Map<String, dynamic> json) => StartAnswer(
@@ -44,6 +45,12 @@ class StartAnswer {
     news: json.containsKey('news')
         ? NewsHours.of(json['news'])
         : const NewsHours(),
+    things: json['things'] == null
+        ? null
+        : [
+            for (final t in json['things'] as List)
+              Thing.fromJson(t as Map<String, dynamic>),
+          ],
   );
 
   final String personId;
@@ -63,10 +70,32 @@ class StartAnswer {
   final List<ProblemKind> problems;
   final CompanySetting setting;
 
+  /// The materials of the company, for « Matériel ». Null: a server of before,
+  /// which would lose a request (T371).
+  final List<Thing>? things;
+
   /// Null: the company wants no notification.
   final NewsHours? news;
 
   Site? site(String? id) => sites.where((s) => s.id == id).firstOrNull;
+}
+
+/// A material of the company: never a price, never what is left of it.
+@immutable
+class Thing {
+  const Thing({required this.id, required this.name, this.unit, this.picture});
+
+  factory Thing.fromJson(Map<String, dynamic> json) => Thing(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    unit: json['unit'] as String?,
+    picture: json['picture'] as String?,
+  );
+
+  final String id;
+  final String name;
+  final String? unit;
+  final String? picture;
 }
 
 /// A trade for people who do not read, or do not read French.
@@ -97,6 +126,7 @@ class Site {
     this.speakers = const [],
     this.companies = const [],
     this.machines = const [],
+    this.usual = const [],
   });
 
   factory Site.fromJson(Map<String, dynamic> json) => Site(
@@ -122,6 +152,7 @@ class Site {
       for (final m in json['machines'] as List? ?? const [])
         LastMachine.fromJson(m as Map<String, dynamic>),
     ],
+    usual: [...(json['usual'] as List? ?? const []).cast<String>()],
   );
 
   final String id;
@@ -140,6 +171,9 @@ class Site {
 
   /// The machines of the last sheet of the day.
   final List<LastMachine> machines;
+
+  /// The materials asked or taken here most often, by id.
+  final List<String> usual;
 
   /// The name of the subcontractor of this contract.
   String? companyName(String? contractId) {

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/models/start_answer.dart';
 import '../../core/entries/entry.dart';
+import '../../core/entries/entry_draft.dart';
 import '../../core/entries/providers.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/l10n/app_localizations.dart';
@@ -83,10 +84,35 @@ class HomePage extends ConsumerWidget {
     if (actions.isEmpty) {
       return EmptyState(icon: Icons.lock_outline, text: words.noAction);
     }
+    // A server of before does not read « Il me faut »: « Livraison » stays.
+    final material = start.things != null;
     return Column(
       spacing: Hy.s3,
       children: [
-        Expanded(child: _Tiles(actions: [...actions.where((a) => !a.daily)])),
+        Expanded(
+          child: _Tiles(
+            buttons: [
+              for (final a in actions)
+                if (!a.daily)
+                  if (material && a.kind == EntryKind.delivery)
+                    (
+                      pic: a.pic,
+                      label: words.material,
+                      tone: a.tone,
+                      path: '/material',
+                      main: false,
+                    )
+                  else
+                    (
+                      pic: a.pic,
+                      label: a.label(words),
+                      tone: a.tone,
+                      path: a.path,
+                      main: a.main,
+                    ),
+            ],
+          ),
+        ),
         for (final a in actions)
           if (a.daily) _DailyLine(action: a),
         const SizedBox(height: Hy.s1),
@@ -114,22 +140,24 @@ class _LeftBar extends ConsumerWidget {
   }
 }
 
+/// One of the five.
+typedef _Button = ({Pic pic, String label, Tone tone, String path, bool main});
+
 /// « Dire » first, the largest, alone on its line (T197). The others two by two;
 /// the last one takes the whole line when it is alone.
 class _Tiles extends StatelessWidget {
-  const _Tiles({required this.actions});
+  const _Tiles({required this.buttons});
 
-  final List<EntryAction> actions;
+  final List<_Button> buttons;
 
   @override
   Widget build(BuildContext context) {
-    final words = L10n.of(context);
-    final first = actions.where((a) => a.main).firstOrNull;
-    final others = [...actions.where((a) => a != first)];
-    Widget tile(EntryAction a, {bool wide = false}) => Expanded(
+    final first = buttons.where((a) => a.main).firstOrNull;
+    final others = [...buttons.where((a) => a != first)];
+    Widget tile(_Button a, {bool wide = false}) => Expanded(
       child: BigTile(
         pic: a.pic,
-        label: a.label(words),
+        label: a.label,
         tone: a.tone,
         wide: wide,
         onTap: () => context.push(a.path),

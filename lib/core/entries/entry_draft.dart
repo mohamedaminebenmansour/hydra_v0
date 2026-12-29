@@ -4,6 +4,7 @@ import '../capture/captured.dart';
 import 'entry_place.dart';
 import 'machine_line.dart';
 import 'message_facts.dart';
+import 'need_facts.dart';
 import 'team_line.dart';
 
 /// What the server calls each kind of fact.
@@ -23,7 +24,13 @@ enum EntryKind {
   shared('SHARED'),
 
   /// The answer to a question of the office.
-  reply('REPLY');
+  reply('REPLY'),
+
+  /// « Il me faut » (T371).
+  need('NEED'),
+
+  /// « J'ai pris »: the same request, already served.
+  took('TOOK');
 
   const EntryKind(this.word);
 
@@ -32,7 +39,12 @@ enum EntryKind {
 
   /// The three kinds of message are one for the server.
   bool get isMessage => this == message || this == shared || this == reply;
-  String get sentAs => isMessage ? message.word : word;
+  bool get isNeed => this == need || this == took;
+  String get sentAs => isMessage
+      ? message.word
+      : isNeed
+      ? need.word
+      : word;
 
   static EntryKind? ofWord(String word) =>
       values.where((k) => k.word == word).firstOrNull;
@@ -66,13 +78,12 @@ class EntryDraft {
     this.note,
     this.correctsId,
     this.said = const MessageFacts(),
+    this.need,
   });
 
   factory EntryDraft.fromJson(Map<String, dynamic> json) => EntryDraft(
     id: json['id'] as String,
-    kind: EntryKind.ofWord(
-      (json['own'] as Map?)?['kind'] as String? ?? json['kind'] as String,
-    )!,
+    kind: _kindOf(json),
     siteId: json['projectId'] as String,
     capturedAt: DateTime.parse(json['capturedAt'] as String),
     files: [
@@ -112,7 +123,18 @@ class EntryDraft {
     said: MessageFacts.fromJson(
       (json['own'] as Map?)?['said'] as Map<String, dynamic>?,
     ),
+    need: json['need'] == null
+        ? null
+        : NeedFacts.fromJson(json['need'] as Map<String, dynamic>),
   );
+
+  /// `taken`: beside the need, or on a line of the server.
+  static EntryKind _kindOf(Map<String, dynamic> json) {
+    final own = (json['own'] as Map?)?['kind'] as String?;
+    final kind = EntryKind.ofWord(own ?? json['kind'] as String)!;
+    final taken = (json['need'] as Map?)?['taken'] ?? json['taken'];
+    return kind == EntryKind.need && taken == true ? EntryKind.took : kind;
+  }
 
   /// Made on the phone at the first photo (rule A1).
   final String id;
@@ -153,6 +175,9 @@ class EntryDraft {
   /// Messages only.
   final MessageFacts said;
 
+  /// « Il me faut » and « J'ai pris » only.
+  final NeedFacts? need;
+
   Iterable<CapturedFile> get photos =>
       files.where((f) => f.kind == MediaKind.photo);
   CapturedFile? get voice =>
@@ -170,7 +195,8 @@ class EntryDraft {
       amount == null &&
       note == null &&
       team.isEmpty &&
-      machines.isEmpty;
+      machines.isEmpty &&
+      need == null;
 
   /// What gives the entry its sense is there (rule 4 of DESIGN.md).
   bool get canSend => switch (kind) {
@@ -179,6 +205,8 @@ class EntryDraft {
     EntryKind.money => (amount ?? 0) > 0 && boxId != null,
     // The place says the work; a problem needs more than its place.
     EntryKind.work => !isEmpty && !needsPlace,
+    EntryKind.need || EntryKind.took =>
+      (need?.saysSomething ?? false) || files.isNotEmpty || note != null,
     _ => !_saysNothing,
   };
 
@@ -198,6 +226,7 @@ class EntryDraft {
     List<TeamLine>? team,
     List<MachineLine>? machines,
     MessageFacts? said,
+    NeedFacts? Function()? need,
     EntryPlace? Function()? place,
     String? Function()? boxId,
     String? Function()? articleId,
@@ -222,6 +251,7 @@ class EntryDraft {
     team: team ?? this.team,
     machines: machines ?? this.machines,
     said: said ?? this.said,
+    need: need == null ? this.need : need(),
     place: place == null ? this.place : place(),
     boxId: boxId == null ? this.boxId : boxId(),
     articleId: articleId == null ? this.articleId : articleId(),
@@ -263,6 +293,7 @@ class EntryDraft {
     'position': position?.toJson(),
     'place': _placeForServer,
     if (kind.isMessage) ..._messageForServer,
+    if (kind.isNeed) 'need': need?.toServer(taken: kind == EntryKind.took),
   }..removeWhere((_, value) => value == null);
 
   Map<String, dynamic>? get _placeForServer => place == null

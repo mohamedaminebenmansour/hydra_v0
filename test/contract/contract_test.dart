@@ -225,6 +225,42 @@ void main() {
     }
   });
 
+  test('« Il me faut » and « J\'ai pris » (T371)', () {
+    final start = StartAnswer.fromJson({
+      ...json('start-response'),
+      ...json('need-start-response'),
+      'sites': [
+        <String, dynamic>{
+          ...json('start-response')['sites'][0] as Map<String, dynamic>,
+          ...json('need-start-response')['sites'][0] as Map<String, dynamic>,
+        },
+      ],
+    });
+    expect(start.things!.single.name, "Tuyau d'essai");
+    expect(start.sites.single.usual, [start.things!.single.id]);
+    // The server of before does not say it: it would lose the request.
+    expect(StartAnswer.fromJson(json('start-response')).things, isEmpty);
+    expect(
+      StartAnswer.fromJson(json('start-response')..remove('things')).things,
+      isNull,
+    );
+    final kinds = [
+      for (final e in json('need-entries-request')['entries'] as List)
+        () {
+          final read = e as Map<String, dynamic>;
+          final draft = EntryDraft.fromJson(read);
+          final written = draft.toServer();
+          for (final key in ['kind', 'need', 'quantity', 'uom', 'note']) {
+            expect(written[key], read[key], reason: key);
+          }
+          expect(EntryDraft.fromJson(draft.toJson()).kind, draft.kind);
+          expect(EntryDraft.fromJson(draft.toJson()).toServer(), written);
+          return draft.kind;
+        }(),
+    ];
+    expect(kinds, [EntryKind.need, EntryKind.took, EntryKind.need]);
+  });
+
   test('earth, rock and sand of a stretch (T369)', () {
     final e =
         (json('ground-entries-request')['entries'] as List).single

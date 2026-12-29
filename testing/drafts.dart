@@ -5,6 +5,7 @@ import 'package:hydra_v0/core/entries/entry_place.dart';
 import 'package:hydra_v0/core/entries/entry_repository.dart';
 import 'package:hydra_v0/core/entries/ground.dart';
 import 'package:hydra_v0/core/entries/message_facts.dart';
+import 'package:hydra_v0/core/entries/need_facts.dart';
 
 import 'phone.dart';
 
@@ -76,4 +77,16 @@ EntryDraft placedDraft({
         if (rock != null)
           GroundStretch(rock ? GroundKind.rock : GroundKind.earth, from, to),
       ]),
+);
+
+/// « Il me faut », or « J'ai pris ».
+EntryDraft needDraft({bool taken = false, DateTime? at}) => EntryDraft(
+  id: EntryRepository.newId(),
+  kind: taken ? EntryKind.took : EntryKind.need,
+  siteId: siteId,
+  capturedAt: at ?? DateTime(2026, 12, 24, 8),
+  quantity: 12,
+  unit: 'ML',
+  need: const NeedFacts(kind: NeedKind.material, words: "Tuyau d'essai"),
+  files: [photo()],
 );

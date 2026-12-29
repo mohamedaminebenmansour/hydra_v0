@@ -22,6 +22,7 @@ class EntryAction {
     this.nothingYet,
     this.camera = true,
     this.voice = false,
+    this.squares = false,
     this.position = true,
     this.onHome = true,
     this.daily = false,
@@ -54,6 +55,9 @@ class EntryAction {
   /// « Dire »: the form opens at once on a large microphone; a photo stays one
   /// touch away.
   final bool voice;
+
+  /// The form opens at once, photos and voice wait under the questions.
+  final bool squares;
 
   /// False: where the person stands says nothing here, so it is not asked.
   final bool position;

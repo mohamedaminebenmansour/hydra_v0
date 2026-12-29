@@ -11,7 +11,7 @@
 5. **No « are you sure? »**. « Annuler » stays 5 seconds after sending.
 6. **Always an answer**: on the phone, at the office, accepted, refused because.
 7. **No dead end.** No internet, no position, permission refused: the action still ends.
-8. **Five buttons at most on the home page.** A sixth must replace one, or live inside one. « Équipe », said once a day, is a line under the five (`EntryAction.daily`); « Dire » took its place. **« Dire » is the first and the largest** (`EntryAction.main`, T197): who does not know which button to take speaks.
+8. **Five buttons at most on the home page.** A sixth must replace one, or live inside one. « Équipe », said once a day, is a line under the five (`EntryAction.daily`); « Dire » took its place. **« Dire » is the first and the largest** (`EntryAction.main`, T197): who does not know which button to take speaks. **« Matériel » took the place of « Livraison »** (T371): it opens three pictures, « Il me faut », « C'est arrivé », « J'ai pris ». A server that does not read requests does not give `things`: then « Livraison » stays.
 9. **Understood without reading.** Every choice is a picture with its word, all seen together. A list to read is the last solution (articles, trades). Why: `RESEARCH.md`.
 
 ## 2. Touch budget
@@ -26,7 +26,9 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Travail** on a piece of a reservoir | Travail, photo, place, piece, step, Envoyer | 6 |
 | **Problème** at its place | Problème, photo, place, the line or the piece, Envoyer | 5 |
 | **A voice left on the map** | Voir, Écouter | 2 |
-| **Livraison** | Livraison, photo, Envoyer | 3; with « il manque » 5 |
+| **Matériel**, « Il me faut » (T371) | Matériel, Il me faut, the picture, Envoyer | 4, and the number typed; a voice instead of a picture 5 |
+| **Matériel**, « J'ai pris » | Matériel, J'ai pris, the picture, Envoyer | 4, and the number typed |
+| **Livraison** (a server of before) | Livraison, photo, Envoyer | 3; with « il manque » 5 |
 | **Problème** | Problème, photo, Envoyer | 3; with voice 5 |
 | **Papier** | Papier, photo, amount, Envoyer | 4; invoice instead of ticket 5 |
 | **Dire** | Dire, speak, Envoyer | 3; with « Danger » 4 |

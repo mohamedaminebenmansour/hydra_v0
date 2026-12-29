@@ -50,6 +50,14 @@ void main() {
   );
 
   test(
+    'what was asked and what was taken arrive once (T371)',
+    () => _oneDay([
+      for (var i = 0; i < 20; i++)
+        needDraft(taken: i % 4 == 0, at: DateTime(2026, 12, 24, 8, i)),
+    ]),
+  );
+
+  test(
     '20 messages said without network arrive once',
     () => _oneDay([
       for (var i = 0; i < 20; i++)
