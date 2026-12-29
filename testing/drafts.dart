@@ -1,5 +1,6 @@
 import 'package:hydra_v0/core/api/models/speaker.dart';
 import 'package:hydra_v0/core/capture/captured.dart';
+import 'package:hydra_v0/core/entries/arrival_facts.dart';
 import 'package:hydra_v0/core/entries/entry_draft.dart';
 import 'package:hydra_v0/core/entries/entry_place.dart';
 import 'package:hydra_v0/core/entries/entry_repository.dart';
@@ -88,5 +89,18 @@ EntryDraft needDraft({bool taken = false, DateTime? at}) => EntryDraft(
   quantity: 12,
   unit: 'ML',
   need: const NeedFacts(kind: NeedKind.material, words: "Tuyau d'essai"),
+  files: [photo()],
+);
+
+/// « C'est arrivé », with the photo of the paper.
+EntryDraft arrivalDraft({DateTime? at}) => EntryDraft(
+  id: EntryRepository.newId(),
+  kind: EntryKind.delivery,
+  siteId: siteId,
+  capturedAt: at ?? DateTime(2026, 12, 24, 9),
+  arrival: const ArrivalFacts(
+    orderId: '00000000-0000-4000-8000-0000000000e1',
+    arrived: Arrived.all,
+  ),
   files: [photo()],
 );

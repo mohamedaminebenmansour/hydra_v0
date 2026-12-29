@@ -287,5 +287,11 @@
   "needServe": "Agreed, being prepared",
   "needVisa": "Order to approve",
   "needOrdered": "Ordered",
-  "needDone": "Given"
+  "needDone": "Given",
+  "arrivedOrder": "Which order?",
+  "arrivedOne": "The order awaited here",
+  "arrivedNoOrder": "Another one, or I do not know",
+  "arrivedAwaited": "Still awaited: {what}",
+  "arrivedDamaged": "Damaged",
+  "arrivedSay": "Say what with your voice, a photo or a note. The truck may leave."
 }

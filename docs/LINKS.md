@@ -42,6 +42,7 @@
 | Lines, pieces and messages of the map on the server (`PhonePlaces`, `PhoneWork`) | `places_answer.dart`, `EntryPlace`, `place_choice.dart`; `contract/examples/places-*.json` in the two repositories | ● |
 | A step of a piece (`STEEL`, `FORM`, `POUR`, `DONE`) or what is asked before the concrete | `Piece.steps`, `place_steps.dart`, `mine_page.dart`, three languages | |
 | What may be asked on the server (`MobileNeeds`: `things`, `usual`, `MATERIAL`, `MACHINE`, `PEOPLE`, `OTHER`) and where a request is (`DECIDE`, `SERVE`, `ORDER_VISA`, `ORDERED`, `DONE`) | `Thing`, `NeedFacts`, `need_action.dart`, `mine_page.dart` in three languages; `contract/examples/need-*.json` in the two repositories. `things` absent = a server from before: « Livraison » stays | ● |
+| The orders awaited here on the server (`Arrivals`: `awaited`, `orderId`, `ALL`, `MISSING`, `DAMAGED`) | `Awaited`, `ArrivalFacts`, `arrival_fields.dart`; `contract/examples/arrival-*.json` in the two repositories | ● |
 | The points of a line and their place on the earth (`points[].lat`, `lng` of `places`) | `WorkLine.drawn`, `place_here.dart`, `here_card.dart` | ● |
 | The grounds of a stretch on the server (`EARTH`, `ROCK`, `SAND`, `asksGround`) | `ground.dart`, `ground_field.dart`; `contract/examples/ground-entries-request.json` in the two repositories | ● |
 | The subcontractors and the machines of a site on the server (`MobileStart.companies`, `machines`, `MobileTeam`) | `Company`, `LastMachine`, `MachineLine`, `machine_fields.dart`; `contract/examples/team-*.json` in the two repositories. `machines` absent = a server from before: no machine is asked, it would be lost | ● |
@@ -58,7 +59,7 @@ photo on site → entry (article, quantity) → office accepts → quantity of t
 |---|---|
 | Travail | Quantity done on the article, sheet of the day, attachment, bill, cost against work |
 | Travail with its place | « Avancement »: seen, about. It never pays: only the quantity accepted does |
-| Livraison | Stock, order, comparison with the invoice |
+| Livraison (« C'est arrivé ») | Opens the right order at the office with its photo; stock, comparison with the invoice. Only the office receives |
 | Matériel: « Il me faut » | « Besoins »: who decides, who gives or orders; its line comes back in « Mes envois » |
 | Matériel: « J'ai pris » | The same page, « Écrire la sortie »: the stock moves only when the storekeeper writes it |
 | Problème | « Signalement », who must act, delay; with its place, on the line or the piece of the map |

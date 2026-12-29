@@ -46,6 +46,9 @@ String startPage({required bool site}) {
     start['things'] = more['things'];
     ((start['sites'] as List).single as Map)['usual'] =
         ((more['sites'] as List).single as Map)['usual'];
+    final trucks = jsonDecode(example('arrival-start-response')) as Map;
+    ((start['sites'] as List).single as Map)['awaited'] =
+        ((trucks['sites'] as List).single as Map)['awaited'];
   }
   return jsonEncode(start);
 }

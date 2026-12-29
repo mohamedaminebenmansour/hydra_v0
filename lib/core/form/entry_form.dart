@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../capture/captured.dart';
 import '../capture/ports.dart';
 import '../capture/providers.dart';
+import '../entries/arrival_facts.dart';
 import '../entries/entry_draft.dart';
 import '../entries/entry_place.dart';
 import '../entries/entry_repository.dart';
@@ -118,6 +119,7 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
         : await _entries.last(kind, site.id);
     // An article stopped at the office is no longer proposed.
     final article = site?.article(last?.articleId);
+    final awaited = site?.awaited ?? const [];
     return EntryForm(
       proposed: article != null,
       draft: EntryDraft(
@@ -128,6 +130,12 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
         articleId: article?.id,
         unit: article?.unit,
         category: kind == EntryKind.problem ? _usualProblem(last) : null,
+        // One truck is awaited: it is this one, until the person says no.
+        arrival: ArrivalFacts(
+          orderId: kind == EntryKind.delivery && awaited.length == 1
+              ? awaited.single.id
+              : null,
+        ),
         said: MessageFacts(
           repliesTo: kind == EntryKind.reply
               ? ref.read(askedMessageProvider)

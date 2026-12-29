@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../capture/captured.dart';
+import 'arrival_facts.dart';
 import 'entry_place.dart';
 import 'machine_line.dart';
 import 'message_facts.dart';
@@ -79,6 +80,7 @@ class EntryDraft {
     this.correctsId,
     this.said = const MessageFacts(),
     this.need,
+    this.arrival = const ArrivalFacts(),
   });
 
   factory EntryDraft.fromJson(Map<String, dynamic> json) => EntryDraft(
@@ -126,6 +128,7 @@ class EntryDraft {
     need: json['need'] == null
         ? null
         : NeedFacts.fromJson(json['need'] as Map<String, dynamic>),
+    arrival: ArrivalFacts.fromJson(json),
   );
 
   /// `taken`: beside the need, or on a line of the server.
@@ -178,6 +181,9 @@ class EntryDraft {
   /// « Il me faut » and « J'ai pris » only.
   final NeedFacts? need;
 
+  /// « C'est arrivé » only.
+  final ArrivalFacts arrival;
+
   Iterable<CapturedFile> get photos =>
       files.where((f) => f.kind == MediaKind.photo);
   CapturedFile? get voice =>
@@ -196,7 +202,8 @@ class EntryDraft {
       note == null &&
       team.isEmpty &&
       machines.isEmpty &&
-      need == null;
+      need == null &&
+      arrival.arrived == null;
 
   /// What gives the entry its sense is there (rule 4 of DESIGN.md).
   bool get canSend => switch (kind) {
@@ -227,6 +234,7 @@ class EntryDraft {
     List<MachineLine>? machines,
     MessageFacts? said,
     NeedFacts? Function()? need,
+    ArrivalFacts? arrival,
     EntryPlace? Function()? place,
     String? Function()? boxId,
     String? Function()? articleId,
@@ -252,6 +260,7 @@ class EntryDraft {
     machines: machines ?? this.machines,
     said: said ?? this.said,
     need: need == null ? this.need : need(),
+    arrival: arrival ?? this.arrival,
     place: place == null ? this.place : place(),
     boxId: boxId == null ? this.boxId : boxId(),
     articleId: articleId == null ? this.articleId : articleId(),
@@ -287,6 +296,8 @@ class EntryDraft {
         ? null
         : [for (final m in machines) m.toJson()],
     'boxId': boxId,
+    'orderId': arrival.orderId,
+    'arrived': arrival.arrived?.word,
     'note': _noteForOffice,
     'correctsId': correctsId,
     'files': files.length,

@@ -63,7 +63,8 @@ enum Pic {
   sand,
   // « Matériel » (T371).
   need,
-  took;
+  took,
+  damaged;
 
   const Pic({this.followsReading = false});
 

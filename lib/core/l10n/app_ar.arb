@@ -287,5 +287,11 @@
   "needServe": "تمت الموافقة، قيد التحضير",
   "needVisa": "الطلبية في انتظار الموافقة",
   "needOrdered": "تم الطلب من المزود",
-  "needDone": "تم التسليم"
+  "needDone": "تم التسليم",
+  "arrivedOrder": "أي طلبية؟",
+  "arrivedOne": "الطلبية المنتظرة هنا",
+  "arrivedNoOrder": "أخرى، أو لا أعرف",
+  "arrivedAwaited": "ما زلنا ننتظر: {what}",
+  "arrivedDamaged": "متضرر",
+  "arrivedSay": "قل ما هو بصوتك أو بصورة أو بملاحظة. يمكن للشاحنة أن تغادر."
 }

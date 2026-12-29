@@ -516,5 +516,18 @@
   "needServe": "Accordé, à préparer",
   "needVisa": "Commande à valider",
   "needOrdered": "Commandé",
-  "needDone": "Servi"
+  "needDone": "Servi",
+  "arrivedOrder": "Quelle commande ?",
+  "arrivedOne": "La commande attendue ici",
+  "arrivedNoOrder": "Une autre, ou je ne sais pas",
+  "arrivedAwaited": "On attend encore : {what}",
+  "@arrivedAwaited": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "arrivedDamaged": "Abîmé",
+  "arrivedSay": "Dites quoi avec la voix, une photo ou une note. Le camion peut repartir."
 }

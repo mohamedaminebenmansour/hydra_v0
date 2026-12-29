@@ -127,6 +127,7 @@ class Site {
     this.companies = const [],
     this.machines = const [],
     this.usual = const [],
+    this.awaited = const [],
   });
 
   factory Site.fromJson(Map<String, dynamic> json) => Site(
@@ -153,6 +154,10 @@ class Site {
         LastMachine.fromJson(m as Map<String, dynamic>),
     ],
     usual: [...(json['usual'] as List? ?? const []).cast<String>()],
+    awaited: [
+      for (final o in json['awaited'] as List? ?? const [])
+        Awaited.fromJson(o as Map<String, dynamic>),
+    ],
   );
 
   final String id;
@@ -175,6 +180,9 @@ class Site {
   /// The materials asked or taken here most often, by id.
   final List<String> usual;
 
+  /// The orders this site still waits for, the first awaited first (T372).
+  final List<Awaited> awaited;
+
   /// The name of the subcontractor of this contract.
   String? companyName(String? contractId) {
     if (contractId == null) return null;
@@ -184,6 +192,43 @@ class Site {
   }
 
   Article? article(String? id) => articles.where((a) => a.id == id).firstOrNull;
+}
+
+/// An order on its way: what is left to come, never a price.
+@immutable
+class Awaited {
+  const Awaited({required this.id, required this.name, required this.lines});
+
+  factory Awaited.fromJson(Map<String, dynamic> json) => Awaited(
+    id: json['id'] as String,
+    name: [
+      json['supplier'] as String?,
+      json['label'] as String?,
+    ].nonNulls.join(' · '),
+    lines: [
+      for (final l in json['lines'] as List? ?? const [])
+        AwaitedLine(
+          item: (l as Map<String, dynamic>)['item'] as String,
+          left: l['left'] as num,
+          unit: l['unit'] as String?,
+        ),
+    ],
+  );
+
+  final String id;
+
+  /// Who brings it, and the number of the order.
+  final String name;
+  final List<AwaitedLine> lines;
+}
+
+@immutable
+class AwaitedLine {
+  const AwaitedLine({required this.item, required this.left, this.unit});
+
+  final String item;
+  final num left;
+  final String? unit;
 }
 
 /// A subcontractor of the site, with what he already had here (T354).

@@ -50,10 +50,12 @@ void main() {
   );
 
   test(
-    'what was asked and what was taken arrive once (T371)',
+    'what was asked, taken and brought arrives once (T371, T372)',
     () => _oneDay([
       for (var i = 0; i < 20; i++)
         needDraft(taken: i % 4 == 0, at: DateTime(2026, 12, 24, 8, i)),
+      for (var i = 0; i < 6; i++)
+        arrivalDraft(at: DateTime(2026, 12, 24, 9, i)),
     ]),
   );
 

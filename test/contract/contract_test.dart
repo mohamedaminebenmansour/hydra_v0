@@ -261,6 +261,30 @@ void main() {
     expect(kinds, [EntryKind.need, EntryKind.took, EntryKind.need]);
   });
 
+  test('« C\'est arrivé » (T372)', () {
+    final awaited = StartAnswer.fromJson({
+      ...json('start-response'),
+      'sites': [
+        <String, dynamic>{
+          ...json('start-response')['sites'][0] as Map<String, dynamic>,
+          ...json('arrival-start-response')['sites'][0] as Map<String, dynamic>,
+        },
+      ],
+    }).sites.single.awaited.single;
+    expect(awaited.name, 'Fournisseur Exemple · BC-1');
+    expect((awaited.lines.single.left, awaited.lines.single.unit), (60, 'ML'));
+    for (final e in json('arrival-entries-request')['entries'] as List) {
+      final read = e as Map<String, dynamic>;
+      final draft = EntryDraft.fromJson(read);
+      for (final key in ['kind', 'orderId', 'arrived', 'note']) {
+        expect(draft.toServer()[key], read[key], reason: key);
+      }
+      // « Tout est là » alone is enough: the truck does not wait for a photo.
+      expect(draft.canSend, isTrue);
+      expect(EntryDraft.fromJson(draft.toJson()).toServer(), draft.toServer());
+    }
+  });
+
   test('earth, rock and sand of a stretch (T369)', () {
     final e =
         (json('ground-entries-request')['entries'] as List).single
