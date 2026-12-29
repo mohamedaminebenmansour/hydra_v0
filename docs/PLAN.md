@@ -65,6 +65,7 @@ Each step is one or more small pull requests. « Server » means `hydraManagmnet
 | **4 b Dire** (done, not yet on a real phone; road step 22 of `hydraManagmnet`, T183, D298) | A voice for the office, a voice of WhatsApp shared into the app (switched off since T197, D304), a question answered by voice | 20 messages in airplane mode all arrive, once |
 | **4 c Prévenu** (done, not yet on a real phone; road step 23 of `hydraManagmnet`, T184, D299) | « Être prévenu quand le bureau répond ? », asked once on « Mes envois », switch in « Moi » | No server of its own: the phone looks and tells |
 | **4 d Endroits** (done, not yet on a real phone; T259, T276, T277 of `hydraManagmnet`) | « Jusqu'où ? », steps of a reservoir, a problem at its place, the voice of the owner left on the map, all without network | Two entries without network follow each other; the voice plays in airplane mode |
+| **4 e Version d'essai** (done, not yet on a real phone; road step 9 of `hydraManagmnet`, T368) | GitHub builds a file to install, for a server with invented data: `TEST-VERSION.md` | The owner installs it alone and tries twelve things |
 | **Gate** | One site, three phones, two weeks. See §5 | The numbers of §5 |
 | **5 Workers by name** | List of workers, checkbox, half day, advances, left to pay | One pay period equals the paper |
 | **6 Gestion and video** | Photos, « À décider », four figures; video of 30 s | A decision in 2 touches |

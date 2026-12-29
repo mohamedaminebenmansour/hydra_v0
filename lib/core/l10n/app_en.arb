@@ -249,5 +249,7 @@
   "leftNone": "No message on the map for you.",
   "leftWaits": "{count, plural, one{{count} voice message for you} other{{count} voice messages for you}}",
   "leftListen": "Listen to the message",
-  "leftNew": "Not heard yet"
+  "leftNew": "Not heard yet",
+  "testStrip": "Test version, invented data",
+  "testNumber": "Test version {number}, server {server}. Give this number when you tell a problem."
 }

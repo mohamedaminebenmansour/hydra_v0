@@ -39,6 +39,7 @@ The server accepts 5 files of 5 MB for an entry today. Reduce the photo with the
 `ListView.builder` always. Lists show the small picture (400 px), decoded at the size shown. Only the visible part rebuilds. Database and JSON work outside the drawing thread when they last more than a few milliseconds.
 
 ## 5. On a real phone, before each release
+The twelve things to try of `TEST-VERSION.md` first; then these.
 1. Airplane mode, 40 entries, 60 photos, then network: all arrive, once.
 2. App removed from the recent list during sending: nothing lost.
 3. Saving mode of the brand on (Samsung, Xiaomi): the reminder and the opening still send.

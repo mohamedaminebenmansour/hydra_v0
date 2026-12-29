@@ -451,5 +451,17 @@
     }
   },
   "leftListen": "Écouter le message",
-  "leftNew": "Pas encore écouté"
+  "leftNew": "Pas encore écouté",
+  "testStrip": "Version d'essai, données inventées",
+  "testNumber": "Version d'essai {number}, serveur {server}. Donnez ce numéro quand vous racontez un problème.",
+  "@testNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "server": {
+        "type": "String"
+      }
+    }
+  }
 }

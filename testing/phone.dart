@@ -13,6 +13,7 @@ import 'package:hydra_v0/core/db/app_database.dart';
 import 'package:hydra_v0/core/db/providers.dart';
 import 'package:hydra_v0/core/session/phone_lock.dart';
 import 'package:hydra_v0/core/session/providers.dart';
+import 'package:hydra_v0/core/session/test_version.dart';
 import 'package:hydra_v0/core/session/token_store.dart';
 import 'package:hydra_v0/core/sync/providers.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
@@ -38,12 +39,14 @@ String example(String name) =>
 /// A phone where only the plugins, the server and the clock are false.
 class FakePhone {
   /// [shareIn]: the switch of « Partager », off as in the product. [places]:
-  /// the server knows the lines and the structures of the site.
+  /// the server knows the lines and the structures of the site. [test]: the
+  /// version tried by hand.
   FakePhone({
     SignedIn? person = signedIn,
     AppDatabase? database,
     bool shareIn = false,
     bool places = false,
+    TestVersion? test,
   }) : db = database ?? AppDatabase(NativeDatabase.memory()),
        tokens = FakeTokenStore(person) {
     server.pages[HydraPage.start] = Fetched(example('start-response'), 'v1');
@@ -65,6 +68,7 @@ class FakePhone {
         voiceProvider.overrideWithValue(voice),
         shareProvider.overrideWithValue(share),
         shareInProvider.overrideWithValue(shareIn),
+        testVersionProvider.overrideWithValue(test),
         speakerProvider.overrideWithValue(speaker),
         locationProvider.overrideWithValue(location),
         fileStoreProvider.overrideWithValue(files),

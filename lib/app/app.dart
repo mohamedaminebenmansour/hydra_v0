@@ -10,6 +10,7 @@ import '../core/sync/providers.dart';
 import '../core/ui/theme.dart';
 import 'router.dart';
 import 'shared_sounds.dart';
+import 'test_strip.dart';
 
 class HydraApp extends ConsumerStatefulWidget {
   const HydraApp({super.key});
@@ -84,6 +85,7 @@ class _HydraAppState extends ConsumerState<HydraApp> {
       locale: language == null ? null : Locale(language),
       supportedLocales: L10n.supportedLocales,
       localizationsDelegates: L10n.localizationsDelegates,
+      builder: (_, page) => TestStrip(child: page ?? const SizedBox.shrink()),
       debugShowCheckedModeBanner: false,
     );
   }
