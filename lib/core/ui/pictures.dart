@@ -64,6 +64,7 @@ enum Pic {
   // « Matériel » (T371).
   need,
   took,
+  evening,
   damaged;
 
   const Pic({this.followsReading = false});

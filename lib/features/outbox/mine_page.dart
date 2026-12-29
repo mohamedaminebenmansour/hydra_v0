@@ -178,6 +178,7 @@ class EntryCard extends ConsumerWidget {
             _ => words.paper,
           },
           EntryKind.team => words.team,
+          EntryKind.day => words.evening,
           EntryKind.money => words.askMoney,
           EntryKind.message || EntryKind.shared => words.say,
           EntryKind.reply => words.replyMine,
@@ -258,6 +259,9 @@ class _States extends StatelessWidget {
   /// A message is not accepted or refused: it is heard, then something is made
   /// of it.
   String? _message(L10n words) {
+    if (entry.draft.kind == EntryKind.day) {
+      return entry.state == EntryState.accepted ? words.dayClosed : null;
+    }
     if (entry.draft.kind == EntryKind.reply) {
       return entry.state == EntryState.accepted ? words.replyGone : null;
     }

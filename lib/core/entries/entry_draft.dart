@@ -31,7 +31,10 @@ enum EntryKind {
   need('NEED'),
 
   /// « J'ai pris »: the same request, already served.
-  took('TOOK');
+  took('TOOK'),
+
+  /// « Fin de journée »: the day of a site is said complete (T374).
+  day('DAY');
 
   const EntryKind(this.word);
 
@@ -41,6 +44,9 @@ enum EntryKind {
   /// The three kinds of message are one for the server.
   bool get isMessage => this == message || this == shared || this == reply;
   bool get isNeed => this == need || this == took;
+
+  /// Received is the end: the office has nothing to answer.
+  bool get isEnd => this == reply || this == day;
   String get sentAs => isMessage
       ? message.word
       : isNeed
@@ -207,6 +213,8 @@ class EntryDraft {
 
   /// What gives the entry its sense is there (rule 4 of DESIGN.md).
   bool get canSend => switch (kind) {
+    // What is missing is said on the page; closing is never refused.
+    EntryKind.day => true,
     EntryKind.team => team.isNotEmpty || machines.isNotEmpty,
     EntryKind.shared => voices.isNotEmpty && said.speaker != null,
     EntryKind.money => (amount ?? 0) > 0 && boxId != null,
@@ -303,9 +311,14 @@ class EntryDraft {
     'files': files.length,
     'position': position?.toJson(),
     'place': _placeForServer,
+    if (kind == EntryKind.day) 'day': _day,
     if (kind.isMessage) ..._messageForServer,
     if (kind.isNeed) 'need': need?.toServer(taken: kind == EntryKind.took),
   }..removeWhere((_, value) => value == null);
+
+  /// The day on the clock of the person, not that of London.
+  String get _day =>
+      capturedAt.toLocal().toIso8601String().substring(0, 'yyyy-MM-dd'.length);
 
   Map<String, dynamic>? get _placeForServer => place == null
       ? null

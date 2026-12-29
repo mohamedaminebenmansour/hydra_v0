@@ -22,6 +22,7 @@ import '../../core/ui/pick_sheet.dart';
 import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/tokens.dart';
+import 'daily_row.dart';
 
 /// Five buttons at most (DESIGN.md §1): one touch opens the camera.
 class HomePage extends ConsumerWidget {
@@ -84,6 +85,11 @@ class HomePage extends ConsumerWidget {
     }
     // A server of before does not read « Il me faut »: « Livraison » stays.
     final material = start.things != null;
+    final daily = [
+      for (final a in ref.watch(actionsProvider))
+        if (a.daily && (a.onHome || material))
+          if (start.rights.contains(a.right)) a,
+    ];
     return Column(
       spacing: Hy.s3,
       children: [
@@ -111,8 +117,7 @@ class HomePage extends ConsumerWidget {
             ],
           ),
         ),
-        for (final a in actions)
-          if (a.daily) _DailyLine(action: a),
+        if (daily.isNotEmpty) DailyRow(actions: daily),
         const SizedBox(height: Hy.s1),
       ],
     );
@@ -235,32 +240,6 @@ class _Tiles extends StatelessWidget {
       ],
     );
   }
-}
-
-/// What is said once a day, under the five.
-class _DailyLine extends StatelessWidget {
-  const _DailyLine({required this.action});
-
-  final EntryAction action;
-
-  @override
-  Widget build(BuildContext context) => HyCard(
-    lineColor: Hy.fieldLine,
-    onTap: () => context.push(action.path),
-    child: Row(
-      spacing: Hy.s3,
-      children: [
-        Picture(action.pic, size: Hy.icon, color: action.tone.color),
-        Expanded(
-          child: Text(
-            action.label(L10n.of(context)),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        const Icon(Icons.chevron_right, size: Hy.icon, color: Hy.ink2),
-      ],
-    ),
-  );
 }
 
 class _SiteCard extends ConsumerWidget {

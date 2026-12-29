@@ -551,5 +551,48 @@
         "type": "String"
       }
     }
-  }
+  },
+  "evening": "Fin de journée",
+  "eveningYes": "C'est ça",
+  "eveningGot": "HYDRA a reçu aujourd'hui",
+  "eveningAsking": "HYDRA regarde ce qu'il a reçu…",
+  "eveningPhone": "Pas de réponse de HYDRA : voici ce que ce téléphone a noté aujourd'hui.",
+  "eveningClosed": "Journée fermée par {name}, à {time}",
+  "@eveningClosed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningNobody": "Pas dit",
+  "eveningAbout": "environ {value}",
+  "@eveningAbout": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningNoTeam": "Il manque l'équipe",
+  "eveningNoMachine": "Il manque les engins",
+  "eveningNoWork": "Aucun travail aujourd'hui",
+  "eveningNoFile": "Des photos sont encore sur un téléphone",
+  "eveningSay": "Dire",
+  "eveningStays": "{count, plural, one{{count} encore sur ce téléphone} other{{count} encore sur ce téléphone}}",
+  "@eveningStays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eveningPhotos": "Photos",
+  "eveningDeliveries": "Livraisons",
+  "eveningProblems": "Problèmes",
+  "eveningNeeds": "Demandes",
+  "dayClosed": "Journée fermée"
 }

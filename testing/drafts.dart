@@ -3,6 +3,7 @@ import 'package:hydra_v0/core/capture/captured.dart';
 import 'package:hydra_v0/core/entries/arrival_facts.dart';
 import 'package:hydra_v0/core/entries/entry_draft.dart';
 import 'package:hydra_v0/core/entries/entry_place.dart';
+import 'package:hydra_v0/core/entries/team_line.dart';
 import 'package:hydra_v0/core/entries/entry_repository.dart';
 import 'package:hydra_v0/core/entries/ground.dart';
 import 'package:hydra_v0/core/entries/message_facts.dart';
@@ -103,4 +104,21 @@ EntryDraft arrivalDraft({DateTime? at}) => EntryDraft(
     arrived: Arrived.all,
   ),
   files: [photo()],
+);
+
+/// Four people of the company, today.
+EntryDraft teamDraft({DateTime? at}) => EntryDraft(
+  id: EntryRepository.newId(),
+  kind: EntryKind.team,
+  siteId: siteId,
+  capturedAt: at ?? DateTime(2026, 12, 24, 8),
+  team: const [TeamLine(trade: 'Maçon', count: 4, hours: 8)],
+);
+
+/// « C'est ça ».
+EntryDraft dayDraft({required DateTime at}) => EntryDraft(
+  id: EntryRepository.newId(),
+  kind: EntryKind.day,
+  siteId: siteId,
+  capturedAt: at,
 );

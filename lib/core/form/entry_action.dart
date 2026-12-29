@@ -27,6 +27,8 @@ class EntryAction {
     this.onHome = true,
     this.daily = false,
     this.main = false,
+    this.bare = false,
+    this.sendLabel,
     this.after = '/',
   });
 
@@ -70,6 +72,12 @@ class EntryAction {
 
   /// The first and largest button of the home page: « Dire » (T197).
   final bool main;
+
+  /// No photo, no voice, no note: the page shows, and has one button.
+  final bool bare;
+
+  /// Another word than « Envoyer » on the button.
+  final String Function(L10n words)? sendLabel;
 
   /// The page shown after « Envoyer ».
   final String after;

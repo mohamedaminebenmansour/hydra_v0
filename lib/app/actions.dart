@@ -1,5 +1,6 @@
 import '../core/form/entry_action.dart';
 import '../features/delivery/delivery_action.dart';
+import '../features/evening/evening_action.dart';
 import '../features/material/need_action.dart';
 import '../features/money/ask_money_action.dart';
 import '../features/paper/paper_action.dart';
@@ -18,6 +19,7 @@ final entryActions = <EntryAction>[
   problemAction,
   paperAction,
   teamAction,
+  eveningAction,
   askMoneyAction,
   sharedAction,
   replyAction,

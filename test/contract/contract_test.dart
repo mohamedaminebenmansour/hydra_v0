@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/http_hydra_api.dart';
+import 'package:hydra_v0/core/api/models/evening_answer.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/money_answer.dart';
 import 'package:hydra_v0/core/api/models/places_answer.dart';
@@ -283,6 +284,24 @@ void main() {
       expect(draft.canSend, isTrue);
       expect(EntryDraft.fromJson(draft.toJson()).toServer(), draft.toServer());
     }
+  });
+
+  test('« Fin de journée » (T374)', () {
+    final e =
+        (json('day-entries-request')['entries'] as List).single
+            as Map<String, dynamic>;
+    final draft = EntryDraft.fromJson(e);
+    expect(draft.kind, EntryKind.day);
+    expect(draft.canSend, isTrue);
+    expect(
+      (draft.toServer()['kind'], draft.toServer()['day']),
+      (e['kind'], e['day']),
+    );
+    final evening = Evening.fromJson(json('evening-response'));
+    expect((evening.people, evening.machines), (12, null));
+    expect(evening.works.single.exact, isFalse);
+    expect(evening.missing, [EveningGap.machines, EveningGap.files]);
+    expect(evening.closed?.by, 'Chef Exemple');
   });
 
   test('earth, rock and sand of a stretch (T369)', () {

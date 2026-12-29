@@ -70,6 +70,10 @@ class FakePhone {
        tokens = FakeTokenStore(person) {
     server.pages[HydraPage.start] = Fetched(startPage(site: site), 'v1');
     server.pages[HydraPage.money] = Fetched(example('money-response'), 'v1');
+    if (site) {
+      server.eveningPage =
+          jsonDecode(example('evening-response')) as Map<String, dynamic>;
+    }
     if (places) {
       server.pages[HydraPage.places] = Fetched(
         example('places-response'),

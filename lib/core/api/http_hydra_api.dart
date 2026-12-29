@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'hydra_api.dart';
 import 'models/entry_answers.dart';
+import 'models/evening_answer.dart';
 import 'models/sign_in_answer.dart';
 
 /// One connection, reused: each new one keeps the radio awake (PERFORMANCE §1).
@@ -79,6 +80,21 @@ class HttpHydraApi implements HydraApi {
         EntryResult.fromJson(r as Map<String, dynamic>),
     ];
   }
+
+  @override
+  Future<Evening> evening(String token, String siteId, String day) async =>
+      Evening.fromJson(
+        _json(
+          await _send(
+            _request(
+              'GET',
+              '/api/mobile/evening',
+              token: token,
+              query: {'projectId': siteId, 'day': day},
+            ),
+          ),
+        ),
+      );
 
   @override
   Future<void> sendFile(String token, OutgoingFile file) async {

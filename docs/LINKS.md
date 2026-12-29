@@ -42,6 +42,7 @@
 | Lines, pieces and messages of the map on the server (`PhonePlaces`, `PhoneWork`) | `places_answer.dart`, `EntryPlace`, `place_choice.dart`; `contract/examples/places-*.json` in the two repositories | ● |
 | A step of a piece (`STEEL`, `FORM`, `POUR`, `DONE`) or what is asked before the concrete | `Piece.steps`, `place_steps.dart`, `mine_page.dart`, three languages | |
 | What may be asked on the server (`MobileNeeds`: `things`, `usual`, `MATERIAL`, `MACHINE`, `PEOPLE`, `OTHER`) and where a request is (`DECIDE`, `SERVE`, `ORDER_VISA`, `ORDERED`, `DONE`) | `Thing`, `NeedFacts`, `need_action.dart`, `mine_page.dart` in three languages; `contract/examples/need-*.json` in the two repositories. `things` absent = a server from before: « Livraison » stays | ● |
+| The day of a site (`MobileEvening`: `missing`, `closed`; kind `DAY`) | `Evening`, `EveningGap`, `eveningProvider`, `said_here.dart`; `contract/examples/day-*.json`, `evening-*.json` in the two repositories | ● |
 | The orders awaited here on the server (`Arrivals`: `awaited`, `orderId`, `ALL`, `MISSING`, `DAMAGED`) | `Awaited`, `ArrivalFacts`, `arrival_fields.dart`; `contract/examples/arrival-*.json` in the two repositories | ● |
 | The points of a line and their place on the earth (`points[].lat`, `lng` of `places`) | `WorkLine.drawn`, `place_here.dart`, `here_card.dart` | ● |
 | The grounds of a stretch on the server (`EARTH`, `ROCK`, `SAND`, `asksGround`) | `ground.dart`, `ground_field.dart`; `contract/examples/ground-entries-request.json` in the two repositories | ● |

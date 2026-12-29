@@ -59,6 +59,15 @@ void main() {
     ]),
   );
 
+  test('each day is closed once, after what was said (T374)', () async {
+    final sent = await _oneDay([
+      teamDraft(at: DateTime(2026, 12, 24, 7)),
+      placedDraft(at: DateTime(2026, 12, 24, 9)),
+      dayDraft(at: DateTime(2026, 12, 24, 17)),
+    ]);
+    expect(sent.values.last['day'], '2026-12-24');
+  });
+
   test(
     '20 messages said without network arrive once',
     () => _oneDay([
@@ -133,7 +142,15 @@ Future<Map<String, Map<String, dynamic>>> _oneDay(
       .watchMine()
       .first;
   expect(mine, hasLength(drafts.length));
-  expect(mine.every((e) => e.state == EntryState.sent), isTrue);
+  // The office answers nothing to a day closed: received, it is finished.
+  expect(
+    mine.every(
+      (e) =>
+          e.state ==
+          (e.draft.kind.isEnd ? EntryState.accepted : EntryState.sent),
+    ),
+    isTrue,
+  );
   expect(mine.every((e) => e.filesWaiting == 0), isTrue);
   await phone.close();
   return server.entries;

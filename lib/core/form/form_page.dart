@@ -158,13 +158,15 @@ class _FormPageState extends ConsumerState<FormPage> {
             if (action.camera) _photos(form, words),
             action.fields,
             if (action.voice || action.squares) _photos(form, words),
-            WordsCard(
-              key: ValueKey('note-${form.draft.id}'),
-              label: words.note,
-              value: form.draft.note,
-              lines: 4,
-              onChanged: (v) => _form.change((d) => d.copyWith(note: () => v)),
-            ),
+            if (!action.bare)
+              WordsCard(
+                key: ValueKey('note-${form.draft.id}'),
+                label: words.note,
+                value: form.draft.note,
+                lines: 4,
+                onChanged: (v) =>
+                    _form.change((d) => d.copyWith(note: () => v)),
+              ),
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: Hy.s3),
@@ -193,7 +195,7 @@ class _FormPageState extends ConsumerState<FormPage> {
         ? words.hereSend(
             words.placeMetres((place!.toPk! - place.fromPk!).round()),
           )
-        : words.send;
+        : action.sendLabel?.call(words) ?? words.send;
   }
 
   Widget _photos(EntryForm form, L10n words) {

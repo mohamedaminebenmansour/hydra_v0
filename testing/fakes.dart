@@ -4,6 +4,7 @@ import 'dart:io' show FileSystemException;
 import 'package:flutter/widgets.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
+import 'package:hydra_v0/core/api/models/evening_answer.dart';
 import 'package:hydra_v0/core/api/models/sign_in_answer.dart';
 import 'package:hydra_v0/core/capture/captured.dart';
 import 'package:hydra_v0/core/capture/ports.dart';
@@ -120,6 +121,18 @@ class FakeServer implements HydraApi {
     final again = entries.containsKey(id);
     entries.putIfAbsent(id, () => entry);
     return EntryResult(id: id, state: again ? 'duplicate' : 'created');
+  }
+
+  /// What the office holds of the day; null for a server of before.
+  Map<String, dynamic>? eveningPage;
+  final eveningAsked = <String>[];
+
+  @override
+  Future<Evening> evening(String token, String siteId, String day) async {
+    _arrive(token);
+    eveningAsked.add('$siteId $day');
+    if (eveningPage case final page?) return Evening.fromJson(page);
+    throw const HydraRefusal(404, 'NOT_FOUND', null);
   }
 
   @override
