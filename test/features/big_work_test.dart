@@ -9,6 +9,8 @@ import 'package:hydra_v0/core/l10n/app_localizations.dart';
 import 'package:hydra_v0/core/l10n/app_localizations_fr.dart';
 import 'package:hydra_v0/core/session/language.dart';
 import 'package:hydra_v0/core/sync/network_port.dart';
+import 'package:hydra_v0/core/ui/pic_choice.dart';
+import 'package:hydra_v0/core/ui/pictures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../testing/phone.dart';
@@ -57,6 +59,14 @@ void main() {
     expect(find.text('Tranchée'), findsNothing, reason: 'no work chosen yet');
     await touch(tester, find.text(words.bigPipe));
     expect(find.text(words.stepSteel), findsNothing);
+    expect(
+      [
+        for (final step in ['Tranchée', 'Pose', 'Essai', 'Remblai'])
+          tester.widget<PicTile>(find.widgetWithText(PicTile, step)).pic,
+      ],
+      [Pic.dig, Pic.layPipe, Pic.test, Pic.backfill],
+      reason: 'T394: each step its own picture',
+    );
     await touch(tester, find.text('Pose'));
     await touch(tester, row('P2'));
     await touch(tester, send());

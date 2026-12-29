@@ -79,7 +79,7 @@ class LineSteps extends ConsumerWidget {
         PicChoice<String?>(
           choices: {
             for (final s in line.steps)
-              s.label: PicWord(_pic(s), words.own(s.label)),
+              s.label: PicWord(stepPic(s), words.own(s.label)),
           },
           value: place.step,
           onChanged: (s) {
@@ -108,13 +108,17 @@ class LineSteps extends ConsumerWidget {
       ],
     );
   }
+}
 
-  static Pic _pic(LineStep step) => switch (step.nature) {
+/// Each step has its own picture (T394). A server of before names none.
+Pic stepPic(LineStep step) => Pic.named(
+  step.picture,
+  otherwise: switch (step.nature) {
     'PROOF' => Pic.test,
     'COVER' => Pic.backfill,
-    _ => Pic.work,
-  };
-}
+    _ => step.asksGround ? Pic.dig : Pic.work,
+  },
+);
 
 /// The step finished on a piece; those already said are no longer proposed.
 class PieceSteps extends ConsumerWidget {

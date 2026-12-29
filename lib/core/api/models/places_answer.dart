@@ -140,6 +140,7 @@ class LineStep {
     required this.next,
     required this.holes,
     this.asksGround = false,
+    this.picture,
   });
 
   factory LineStep.fromJson(Map<String, dynamic> json) => LineStep(
@@ -151,6 +152,7 @@ class LineStep {
         (from: (h as Map)['from'] as num, to: h['to'] as num),
     ],
     asksGround: json['asksGround'] as bool? ?? false,
+    picture: json['picture'] as String?,
   );
 
   final String label;
@@ -166,6 +168,9 @@ class LineStep {
 
   /// It is dug: earth or rock, and sand (T369). A server of before never asks.
   final bool asksGround;
+
+  /// Its picture, chosen by the server (T394).
+  final String? picture;
 }
 
 @immutable
