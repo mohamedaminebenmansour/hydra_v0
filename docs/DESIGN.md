@@ -27,6 +27,8 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Travail** in a trench: earth or rock | « Terre » or « Rocher » | 1 more; « Les deux » 1 more, plus one for each piece in rock; sand 1 |
 | **Travail**, the chantier has several big works (T393) | « Conduite », « Réservoir », « Station » or « Autre ouvrage » first, then its step | pipe 6, reservoir 6; the one of the last time is proposed |
 | **Travail** that the office has not drawn (T395) | Travail, photo, « Station », the step, Envoyer | 5; « Comme la dernière fois » 4 |
+| **Travail**, « Le rocher commence ici » (T398) | Travail, photo, « Le rocher commence ici », Envoyer | 4 |
+| « Le rocher finit ici », the same day or another | the bar of « Accueil », photo, Envoyer | 3 |
 | **A photo taken again** (T396) | the photo, « Reprendre », photo | 3 more; the first photo stays until the new one is taken |
 | **Travail** on a piece of a reservoir | Travail, photo, place, piece, step, Envoyer | 6 |
 | **Problème** at its place | Problème, photo, place, the line or the piece, Envoyer | 5 |

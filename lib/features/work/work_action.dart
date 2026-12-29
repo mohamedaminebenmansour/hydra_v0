@@ -36,14 +36,17 @@ class WorkFields extends ConsumerWidget {
       spacing: Hy.s3,
       children: [
         const PlaceField(form: EntryKind.work),
-        const ArticleField(form: EntryKind.work),
-        NumberField(
-          form: EntryKind.work,
-          label: L10n.of(context).quantity,
-          unit: draft.unit,
-          value: (d) => d.quantity,
-          onChanged: (d, v) => d.copyWith(quantity: () => v),
-        ),
+        // Where the rock begins or ends is a place, never a quantity (T398).
+        if (draft.place?.rock == null) ...[
+          const ArticleField(form: EntryKind.work),
+          NumberField(
+            form: EntryKind.work,
+            label: L10n.of(context).quantity,
+            unit: draft.unit,
+            value: (d) => d.quantity,
+            onChanged: (d, v) => d.copyWith(quantity: () => v),
+          ),
+        ],
       ],
     );
   }

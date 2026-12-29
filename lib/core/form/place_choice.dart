@@ -65,7 +65,9 @@ final saidHereProvider = Provider<List<EntryPlace>>((ref) {
   final mine = ref.watch(myEntriesProvider).value ?? const <Entry>[];
   return [
     for (final e in mine)
-      if (e.draft.kind == EntryKind.work && _counts(e, seen)) ?e.draft.place,
+      if (e.draft.kind == EntryKind.work && _counts(e, seen))
+        // The end of a rock is not « jusqu'où »: the server counts it.
+        if (e.draft.place case final place? when place.rock == null) place,
   ];
 });
 
@@ -75,6 +77,32 @@ bool _counts(Entry e, DateTime? seen) => switch (e.state) {
   EntryState.accepted => seen == null || e.draft.capturedAt.isAfter(seen),
   EntryState.refused || EntryState.stopped => false,
 };
+
+/// The rocks begun on this site and not ended: those of the server, and those
+/// that this phone says without internet.
+final openRocksProvider = Provider.family<List<OpenRock>, String>((ref, id) {
+  final known = ref.watch(placesProvider).value?.site(id)?.rocks;
+  if (known == null) return const [];
+  final seen = ref.watch(placesSeenProvider).value;
+  final mine = [
+    for (final e in ref.watch(myEntriesProvider).value ?? const <Entry>[])
+      if (e.draft.siteId == id && _counts(e, seen)) e,
+  ];
+  final gone = {
+    for (final e in mine) ?e.draft.correctsId,
+    for (final e in mine) ?e.draft.place?.rockId,
+  };
+  return [
+    for (final r in known)
+      if (!gone.contains(r.id)) r,
+    for (final e in mine)
+      if (e.draft.place
+          case EntryPlace(rock: RockSide.begin, :final lineId?, :final toPk?)
+          when !gone.contains(e.draft.id) &&
+              known.every((r) => r.id != e.draft.id))
+        OpenRock(e.draft.id, lineId, toPk, e.draft.capturedAt),
+  ];
+});
 
 /// Where [step] goes on, with what this phone already said.
 num nextOn(LineStep step, String lineId, List<EntryPlace> said) => said

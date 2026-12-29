@@ -24,6 +24,7 @@ import 'entry_action.dart';
 import 'entry_form.dart';
 import 'photo_before.dart';
 import 'photo_proof.dart';
+import 'rock_field.dart';
 import 'voice_tile.dart';
 import 'write_field.dart';
 
@@ -210,6 +211,9 @@ class _FormPageState extends ConsumerState<FormPage> {
   /// sends it (T370).
   String _sendLabel(L10n words, EntryForm form) {
     final place = form.draft.place;
+    if (place?.rock case final side? when form.canSend) {
+      return words.rockSend(words.rock(side));
+    }
     return form.here && form.canSend && place?.toPk != null
         ? words.hereSend(
             words.placeMetres((place!.toPk! - place.fromPk!).round()),

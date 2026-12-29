@@ -44,7 +44,8 @@ class SitePlaces {
       works = const [],
       difficult = const [],
       problems = const [],
-      solved = const [];
+      solved = const [],
+      rocks = null;
 
   const SitePlaces({
     required this.id,
@@ -55,6 +56,7 @@ class SitePlaces {
     required this.problems,
     required this.solved,
     this.works = const [],
+    this.rocks,
   });
 
   factory SitePlaces.fromJson(Map<String, dynamic> json) => SitePlaces(
@@ -74,6 +76,9 @@ class SitePlaces {
     problems: _all(json['problems'], KnownThing.fromJson),
     solved: _all(json['solved'], Solved.fromJson),
     works: _all(json['works'], FreeWork.fromJson),
+    rocks: json['rocks'] == null
+        ? null
+        : _all(json['rocks'], OpenRock.fromJson),
   );
 
   final String id;
@@ -89,9 +94,30 @@ class SitePlaces {
   final List<KnownThing> problems;
   final List<Solved> solved;
 
+  /// Rocks begun and not ended (T398). Null: a server of before.
+  final List<OpenRock>? rocks;
+
   bool get isEmpty => lines.isEmpty && pieces.isEmpty;
   WorkLine? line(String? id) => lines.where((l) => l.id == id).firstOrNull;
   Piece? piece(String? id) => pieces.where((p) => p.id == id).firstOrNull;
+}
+
+/// « Le rocher commence ici », and nobody said yet where it ends.
+@immutable
+class OpenRock {
+  const OpenRock(this.id, this.lineId, this.pk, this.day);
+
+  factory OpenRock.fromJson(Map<String, dynamic> json) => OpenRock(
+    json['id'] as String,
+    json['lineId'] as String,
+    json['pk'] as num,
+    DateTime.parse(json['day'] as String),
+  );
+
+  final String id;
+  final String lineId;
+  final num pk;
+  final DateTime day;
 }
 
 /// A big work of a chantier (T393). A server of before does not say it.

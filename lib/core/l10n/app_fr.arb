@@ -525,6 +525,66 @@
   "hereOne": "Vous êtes ici",
   "hereMany": "Plusieurs conduites passent ici. Laquelle ?",
   "hereFound": "Trouvé par le téléphone, à 10 m près. Changez si ce n'est pas là.",
+  "rockBegins": "Le rocher commence ici",
+  "rockEnds": "Le rocher finit ici",
+  "rockWhere": "À quel endroit ?",
+  "rockBetween": "entre {a} et {b}, à {m} de {a}",
+  "@rockBetween": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "rockAfter": "après {a}, à {m}",
+  "@rockAfter": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "rockAt": "à {a}",
+  "@rockAt": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "rockMetre": "Mètres",
+  "rockLess": "Un mètre avant",
+  "rockMore": "Un mètre après",
+  "rockOpen": "Rocher commencé {day}, {place}",
+  "@rockOpen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "rockNoMetres": "Rien n'est compté avant de dire où il finit.",
+  "rockNot": "Ce n'est pas du rocher",
+  "rockSend": "{side}, envoyer",
+  "@rockSend": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
   "material": "Matériel",
   "need": "Il me faut",
   "needArrived": "C'est arrivé",

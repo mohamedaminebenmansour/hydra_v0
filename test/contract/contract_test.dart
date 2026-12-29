@@ -213,6 +213,7 @@ void main() {
     for (final e in [
       ...json('places-entries-request')['entries'] as List,
       ...json('work-without-plan-request')['entries'] as List,
+      ...json('rock-entries-request')['entries'] as List,
     ]) {
       final read = e as Map<String, dynamic>;
       final place = read['place'] as Map<String, dynamic>;

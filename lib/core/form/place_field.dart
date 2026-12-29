@@ -18,6 +18,7 @@ import 'place_choice.dart';
 import 'place_known.dart';
 import 'place_seen.dart';
 import 'place_steps.dart';
+import 'rock_field.dart';
 
 /// The place of the fact, if the person wants: a line and « jusqu'où », or a
 /// piece of a structure. Hidden while the phone knows no place of this site.
@@ -53,6 +54,8 @@ class PlaceField extends ConsumerWidget {
       value: big,
       onChoose: (kind) => _askWhere(context, ref, site, null, kind, free.keys),
     );
+    if (place?.rock != null) return RockField(site: site);
+    final rock = _isWork && onPipe;
     // The phone found the place: it is said first, another work comes after.
     final found = ref.watch(entryFormProvider(form)).requireValue.here;
     return Column(
@@ -61,6 +64,7 @@ class PlaceField extends ConsumerWidget {
       children: [
         if (_isWork && !found) choice,
         if (_isWork && onPipe) HereCard(site: site),
+        if (rock && place == null) RockField(site: site),
         if (place == null && _isWork && onPipe) _LikeLast(site: site),
         if (place == null && free.isNotEmpty)
           _LikeLastFree(siteId: site.id, big: big),
@@ -73,6 +77,7 @@ class PlaceField extends ConsumerWidget {
           FreeSteps(steps: steps, place: place!),
         if (place != null) PlaceKnown(site: site, place: place),
         const PlaceSeen(),
+        if (rock && place != null) RockField(site: site),
         if (_isWork && found) choice,
       ],
     );
