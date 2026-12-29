@@ -175,11 +175,7 @@ void main() {
       await tester.runAsync(() => chooseLanguage(phone.db, language));
       await openApp(tester, phone: phone, textScale: 1.5);
       final said = lookupL10n(Locale(language));
-      await tester.scrollUntilVisible(
-        find.text(said.evening),
-        100,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await seeOnHome(tester, said.evening);
       await touch(tester, find.text(said.evening));
       await touch(tester, find.text(said.eveningYes));
       expect(find.text(said.saved), findsOneWidget);

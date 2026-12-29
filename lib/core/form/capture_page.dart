@@ -153,10 +153,11 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   }
 
   Widget _corner(Widget view, bool ready) => Stack(
-    alignment: AlignmentDirectional.topStart,
+    fit: StackFit.expand,
     children: [
-      Positioned.fill(child: view),
-      if (ready && widget.before != null) widget.before!,
+      view,
+      if (ready && widget.before != null)
+        PositionedDirectional(top: 0, start: Hy.s4, child: widget.before!),
     ],
   );
 

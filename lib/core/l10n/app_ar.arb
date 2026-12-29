@@ -317,5 +317,8 @@
   "eveningDeliveries": "التسليمات",
   "eveningProblems": "المشاكل",
   "eveningNeeds": "الطلبات",
-  "dayClosed": "أُغلق اليوم"
+  "dayClosed": "أُغلق اليوم",
+  "firstMinute": "التقط صورة للأشغال: يراها المكتب خلال دقيقة.",
+  "firstPhoto": "التقاط الصورة",
+  "firstArrived": "وصل إلى المكتب إرسالك في {time}."
 }

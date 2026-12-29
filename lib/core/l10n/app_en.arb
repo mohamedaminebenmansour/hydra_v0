@@ -317,5 +317,8 @@
   "eveningDeliveries": "Deliveries",
   "eveningProblems": "Problems",
   "eveningNeeds": "Requests",
-  "dayClosed": "Day closed"
+  "dayClosed": "Day closed",
+  "firstMinute": "Take a photo of the work: the office sees it within a minute.",
+  "firstPhoto": "Take the photo",
+  "firstArrived": "The office has what you sent at {time}."
 }

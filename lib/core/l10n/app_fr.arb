@@ -594,5 +594,15 @@
   "eveningDeliveries": "Livraisons",
   "eveningProblems": "Problèmes",
   "eveningNeeds": "Demandes",
-  "dayClosed": "Journée fermée"
+  "dayClosed": "Journée fermée",
+  "firstMinute": "Prenez une photo du travail : le bureau la voit dans la minute.",
+  "firstPhoto": "Prendre la photo",
+  "firstArrived": "Le bureau a votre envoi de {time}.",
+  "@firstArrived": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -23,6 +23,7 @@ import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/tokens.dart';
 import 'daily_row.dart';
+import 'first_minute.dart';
 
 /// Five buttons at most (DESIGN.md §1): one touch opens the camera.
 class HomePage extends ConsumerWidget {
@@ -64,8 +65,10 @@ class HomePage extends ConsumerWidget {
               onAction: () => context.push('/shared'),
             ),
           const _LeftBar(),
+          const FirstMinute(),
           if (site != null) _SiteCard(site: site, sites: start!.sites),
         ],
+        evening: start?.things != null,
         child: _body(ref, words, start, site),
       ),
     );
@@ -127,12 +130,22 @@ class HomePage extends ConsumerWidget {
 /// What waits, then the buttons on all the height that is left. With several
 /// messages and a large text the page scrolls: a button is never crushed.
 class _Fill extends StatelessWidget {
-  const _Fill({required this.above, required this.child});
+  const _Fill({
+    required this.above,
+    required this.child,
+    required this.evening,
+  });
 
   final List<Widget> above;
   final Widget child;
 
-  static const _least = Hy.touch * 4.5;
+  /// « Fin de journée » is there too.
+  final bool evening;
+
+  /// Each button stays a real button: with a large text the two lines of the
+  /// day are one under the other.
+  double _least(BuildContext context) =>
+      Hy.touch * (evening && DailyRow.isLarge(context) ? 8 : 5.5);
 
   @override
   Widget build(BuildContext context) => CustomScrollView(
@@ -154,7 +167,7 @@ class _Fill extends StatelessWidget {
           sliver: SliverToBoxAdapter(
             child: SizedBox(
               height: max(
-                _least,
+                _least(context),
                 room.viewportMainAxisExtent - room.precedingScrollExtent,
               ),
               child: child,

@@ -170,6 +170,7 @@ void main() {
       await openApp(tester, phone: phone, textScale: 1.5);
       final said = lookupL10n(Locale(language));
       for (final page in [said.need, said.needTook]) {
+        await seeOnHome(tester, said.material);
         await touch(tester, find.text(said.material));
         await touch(tester, find.text(page));
         await touch(tester, find.text(said.own(thing)));

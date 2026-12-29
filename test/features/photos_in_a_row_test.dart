@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/entries/entry_repository.dart';
 import 'package:hydra_v0/core/entries/providers.dart';
+import 'package:hydra_v0/core/form/photo_before.dart';
 import 'package:hydra_v0/core/l10n/app_localizations.dart';
 import 'package:hydra_v0/core/l10n/app_localizations_fr.dart';
 import 'package:hydra_v0/core/session/language.dart';
@@ -99,6 +100,21 @@ void main() {
     await openApp(tester, phone: phone);
     await touch(tester, find.text(words.work));
     expect(find.text(words.photoBefore), findsOneWidget);
+    // In the corner: the camera keeps all its room.
+    expect(tester.getTopLeft(find.byType(PhotoBefore)).dx, lessThan(40));
+    expect(
+      tester
+          .getSize(
+            find
+                .ancestor(
+                  of: find.byType(PhotoBefore),
+                  matching: find.byType(Stack),
+                )
+                .first,
+          )
+          .width,
+      greaterThanOrEqualTo(300),
+    );
     await goBack(tester);
     // Another line of the plan, far from here: nothing is shown.
     await touch(tester, find.text(words.problem));
@@ -130,11 +146,7 @@ void main() {
       phone.location.stands = FakeLocation.at(36.8009, 10.18);
       await openApp(tester, phone: phone, textScale: 1.5);
       final said = lookupL10n(Locale(language));
-      await tester.scrollUntilVisible(
-        find.text(said.work),
-        100,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await seeOnHome(tester, said.work);
       await touch(tester, find.text(said.work));
       await touch(tester, more());
       expect(find.text(said.photosTaken(1)), findsOneWidget);

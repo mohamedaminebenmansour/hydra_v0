@@ -115,6 +115,7 @@ void main() {
       await tester.runAsync(() => chooseLanguage(phone.db, language));
       await openApp(tester, phone: phone, textScale: 1.5);
       final said = lookupL10n(Locale(language));
+      await seeOnHome(tester, said.material);
       await touch(tester, find.text(said.material));
       await touch(tester, find.text(said.needArrived));
       await touch(tester, shutter());

@@ -15,23 +15,25 @@ class DailyRow extends StatelessWidget {
   final List<EntryAction> actions;
 
   static const _largeText = 1.2;
+  static bool isLarge(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1) > _largeText;
 
   @override
   Widget build(BuildContext context) {
-    final under =
-        actions.length == 1 ||
-        MediaQuery.textScalerOf(context).scale(1) > _largeText;
-    return under
+    return actions.length == 1 || isLarge(context)
         ? Column(
             spacing: Hy.s3,
             children: [for (final a in actions) _DailyLine(action: a)],
           )
-        : Row(
-            spacing: Hy.s3,
-            children: [
-              for (final a in actions)
-                Expanded(child: _DailyLine(action: a, half: true)),
-            ],
+        : IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Hy.s3,
+              children: [
+                for (final a in actions)
+                  Expanded(child: _DailyLine(action: a, half: true)),
+              ],
+            ),
           );
   }
 }

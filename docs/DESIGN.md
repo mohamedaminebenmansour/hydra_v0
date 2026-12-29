@@ -38,12 +38,16 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Répondre** to a question | Répondre, speak, Envoyer | 3 |
 | **Équipe du jour** | Équipe, « Comme la dernière fois », Envoyer | 3, plus one for each change; people of a subcontractor who were not there: 2; a machine: 1 |
 | **Fin de journée** (T374) | Fin de journée, « C'est ça » | 2 when nothing is missing; each thing missing is one touch away, and never holds the closing |
+| **First minute** (T375), nothing sent yet | « Prendre la photo », photo, Envoyer | 3 |
 | **Mon argent** | Mon argent | 1, then the lock of the phone |
 | **Demander de l'argent** | Mon argent, Demander, amount, Envoyer | 4 |
 | **Corriger** | Corriger, the change, Envoyer | 3 |
 | **Décider** (step 6) | Card, Accepter | 2 |
 
 After sending, the app returns to the home page: ready for the next one.
+
+### The first minute (T375)
+No tour, no film. Above the buttons, while the person has sent nothing: one sentence (« Prenez une photo du travail : le bureau la voit dans la minute »), one button, the camera. When the office has that first entry **with its photos**, the page says so. With the second one it is gone for ever. Without network it never says that the office has it. A new role follows the same three things: one sentence, one button, one real result.
 
 ## 3. Sizes and reading outside
 | | Rule |

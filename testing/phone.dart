@@ -168,6 +168,14 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
+/// Scrolls the home page of a small phone with a large text.
+Future<void> seeOnHome(WidgetTester tester, String label) =>
+    tester.scrollUntilVisible(
+      find.text(label),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+
 /// Types a number on the keys of the app: « 48,5 ».
 Future<void> typeNumber(WidgetTester tester, String number) async {
   for (final key in number.replaceAll(',', '.').split('')) {
