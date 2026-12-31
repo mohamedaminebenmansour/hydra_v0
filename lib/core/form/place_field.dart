@@ -19,6 +19,7 @@ import 'place_known.dart';
 import 'place_seen.dart';
 import 'place_steps.dart';
 import 'rock_field.dart';
+import 'rock_over.dart';
 
 /// The place of the fact, if the person wants: a line and « jusqu'où », or a
 /// piece of a structure. Hidden while the phone knows no place of this site.
@@ -70,6 +71,8 @@ class PlaceField extends ConsumerWidget {
           _LikeLastFree(siteId: site.id, big: big),
         _whereCard(context, ref, site, place, big, free.keys),
         if (line != null && _isWork) LineSteps(line: line, place: place!),
+        if (line != null && _isWork)
+          RockOver(site: site, line: line, place: place!),
         if (line != null && !_isWork) _metre(context, ref, line, place!),
         if (piece != null && _isWork) PieceSteps(piece: piece, place: place!),
         if (free[site.kindOf(place)] case final steps?

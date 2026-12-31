@@ -173,4 +173,51 @@ void main() {
       await closeApp(tester, phone);
     });
   }
+
+  testWidgets('the pipe over a rock not measured: one touch says why', (
+    tester,
+  ) async {
+    final phone = onSite();
+    final all =
+        jsonDecode(phone.server.pages[HydraPage.places]!.body)
+            as Map<String, dynamic>;
+    ((all['sites'] as List).first as Map)['rockToMeasure'] = [
+      {'lineId': lineId, 'from': 70, 'to': 90},
+    ];
+    phone.server.pages[HydraPage.places] = Fetched(jsonEncode(all), 'y');
+    await openApp(tester, phone: phone);
+    phone.network.link = Network.none;
+    await touch(tester, find.text(words.work));
+    await touch(tester, shutter());
+    Future<void> lay() async {
+      await touch(tester, find.text(words.placeTitle));
+      await touch(tester, find.text('Conduite 1'));
+      await touch(tester, find.text('Pose'));
+      await touch(tester, find.text('P2'));
+    }
+
+    await lay();
+    expect(find.textContaining('Rocher ici, 20'), findsOneWidget);
+    final before = touches;
+    await touch(tester, find.text(words.rockNoWait));
+    await touch(tester, find.widgetWithText(FilledButton, words.send));
+    expect(touches - before, 2, reason: 'one touch more than before');
+    final said = (await saved(tester, phone)).draft.toServer()['place'] as Map;
+    expect(said['why'], 'NO_WAIT');
+    await tester.pump(const Duration(seconds: 6));
+    await settle(tester);
+  });
+
+  testWidgets('no rock, or a server of before: nothing more is asked', (
+    tester,
+  ) async {
+    await openApp(tester, phone: onSite());
+    await touch(tester, find.text(words.work));
+    await touch(tester, shutter());
+    await touch(tester, find.text(words.placeTitle));
+    await touch(tester, find.text('Conduite 1'));
+    await touch(tester, find.text('Pose'));
+    await touch(tester, find.text('P2'));
+    expect(find.text(words.rockNoWait), findsNothing);
+  });
 }

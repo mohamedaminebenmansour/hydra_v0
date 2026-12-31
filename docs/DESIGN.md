@@ -28,6 +28,7 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Travail**, the chantier has several big works (T393) | « Conduite », « Réservoir », « Station » or « Autre ouvrage » first, then its step | pipe 6, reservoir 6; the one of the last time is proposed |
 | **Travail** that the office has not drawn (T395) | Travail, photo, « Station », the step, Envoyer | 5; « Comme la dernière fois » 4 |
 | **Travail**, « Le rocher commence ici » (T398) | Travail, photo, « Le rocher commence ici », Envoyer | 4 |
+| **Travail**, « Pose » over a rock not measured (T400) | one picture says why; « Envoyer » works without it | 1 more |
 | « Le rocher finit ici », the same day or another | the bar of « Accueil », photo, Envoyer | 3 |
 | **A photo taken again** (T396) | the photo, « Reprendre », photo | 3 more; the first photo stays until the new one is taken |
 | **Travail** on a piece of a reservoir | Travail, photo, place, piece, step, Envoyer | 6 |

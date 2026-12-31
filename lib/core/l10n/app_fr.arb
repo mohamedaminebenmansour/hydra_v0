@@ -527,6 +527,17 @@
   "hereFound": "Trouvé par le téléphone, à 10 m près. Changez si ce n'est pas là.",
   "rockBegins": "Le rocher commence ici",
   "rockEnds": "Le rocher finit ici",
+  "rockOver": "Rocher ici, {metres}, pas encore mesuré. Pourquoi le couvrir ?",
+  "@rockOver": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "rockNoWait": "On ne peut pas attendre",
+  "rockClientSaw": "Le client l'a vu",
+  "rockOfficeKnows": "Le bureau le sait",
   "rockWhere": "À quel endroit ?",
   "rockBetween": "entre {a} et {b}, à {m} de {a}",
   "@rockBetween": {

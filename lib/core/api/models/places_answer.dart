@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 /// `GET /api/mobile/places`: where the work is, for the hours without
@@ -45,7 +47,8 @@ class SitePlaces {
       difficult = const [],
       problems = const [],
       solved = const [],
-      rocks = null;
+      rocks = null,
+      rockToMeasure = const [];
 
   const SitePlaces({
     required this.id,
@@ -57,6 +60,7 @@ class SitePlaces {
     required this.solved,
     this.works = const [],
     this.rocks,
+    this.rockToMeasure = const [],
   });
 
   factory SitePlaces.fromJson(Map<String, dynamic> json) => SitePlaces(
@@ -79,6 +83,14 @@ class SitePlaces {
     rocks: json['rocks'] == null
         ? null
         : _all(json['rocks'], OpenRock.fromJson),
+    rockToMeasure: _all(
+      json['rockToMeasure'],
+      (r) => (
+        lineId: r['lineId'] as String,
+        from: r['from'] as num,
+        to: r['to'] as num,
+      ),
+    ),
   );
 
   final String id;
@@ -96,6 +108,16 @@ class SitePlaces {
 
   /// Rocks begun and not ended (T398). Null: a server of before.
   final List<OpenRock>? rocks;
+
+  /// Said and not measured (T400): a reason is asked before it is covered.
+  final List<RockThere> rockToMeasure;
+
+  /// The metres of it under a stretch of this line.
+  num rockUnder(String? lineId, num from, num to) => rockToMeasure
+      .where((r) => r.lineId == lineId)
+      .map((r) => min(r.to, to) - max(r.from, from))
+      .where((metres) => metres > 0)
+      .fold(0, (all, metres) => all + metres);
 
   bool get isEmpty => lines.isEmpty && pieces.isEmpty;
   WorkLine? line(String? id) => lines.where((l) => l.id == id).firstOrNull;
@@ -165,6 +187,9 @@ class FreeWork {
 /// A point of the plan with its place on the earth.
 typedef LinePoint = ({num pk, double lat, double lng});
 
+/// Rock said on a line, from its start.
+typedef RockThere = ({String lineId, num from, num to});
+
 /// Metres of a line, from its start.
 typedef Stretch = ({num from, num to});
 
@@ -221,6 +246,7 @@ class LineStep {
     required this.next,
     required this.holes,
     this.asksGround = false,
+    this.hidesRock = false,
     this.picture,
   });
 
@@ -233,6 +259,7 @@ class LineStep {
         (from: (h as Map)['from'] as num, to: h['to'] as num),
     ],
     asksGround: json['asksGround'] as bool? ?? false,
+    hidesRock: json['hidesRock'] as bool? ?? false,
     picture: json['picture'] as String?,
   );
 
@@ -249,6 +276,9 @@ class LineStep {
 
   /// It is dug: earth or rock, and sand (T369). A server of before never asks.
   final bool asksGround;
+
+  /// The pipe or the earth goes over the rock (T400).
+  final bool hidesRock;
 
   /// Its picture, chosen by the server (T394).
   final String? picture;

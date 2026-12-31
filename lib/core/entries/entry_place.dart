@@ -31,6 +31,7 @@ class EntryPlace {
     this.rock,
     this.rockId,
     this.found = false,
+    this.why,
   });
 
   /// [name] is kept beside: the server never sees it.
@@ -51,6 +52,7 @@ class EntryPlace {
         rock: RockSide.of(json['rock'] as String?),
         rockId: json['rockId'] as String?,
         found: json['found'] as bool? ?? false,
+        why: json['why'] as String?,
       );
 
   /// « Conduite 1 », « Réservoir — Voile 3 »: the words of the company.
@@ -82,6 +84,20 @@ class EntryPlace {
 
   /// The phone found the place on the line, the person left it.
   final bool found;
+
+  /// Why the pipe goes over a rock that nobody measured (T400): `NO_WAIT`,
+  /// `CLIENT_SAW` or `OFFICE_KNOWS`. Asked, never required.
+  final String? why;
+
+  EntryPlace because(String? why) => EntryPlace(
+    name: name,
+    lineId: lineId,
+    step: step,
+    fromPk: fromPk,
+    toPk: toPk,
+    grounds: grounds,
+    why: why,
+  );
 
   /// Work is said with its step, and on a line with « jusqu'où ».
   bool get isWorkSaid =>
@@ -150,6 +166,7 @@ class EntryPlace {
     'rock': rock?.code,
     'rockId': rockId,
     'found': found ? true : null,
+    'why': why,
     'grounds': grounds.isEmpty ? null : [for (final g in grounds) g.toJson()],
   }..removeWhere((_, value) => value == null);
 }
