@@ -102,6 +102,8 @@ class MainButton extends StatelessWidget {
     onPressed: busy ? null : onPressed,
     style: FilledButton.styleFrom(
       minimumSize: const Size.fromHeight(Hy.mainButton),
+      // Two or three lines in a large text do not touch the edge.
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       backgroundColor: sends ? Hy.ok : Hy.brand,
       foregroundColor: Hy.onBrand,
       textStyle: const TextStyle(
