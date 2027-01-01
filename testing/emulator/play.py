@@ -72,6 +72,17 @@ def find(words):
     return None
 
 
+def here(words):
+    """On a slow machine a finger that scrolls can be read by Android as « go home ». The person opens the app again. An app that died is a fault, and says so."""
+    if "launcher" not in phone.app_current().get("package", ""):
+        return
+    if not adb("pidof", APP):
+        died = subprocess.run(["adb", "logcat", "-d", "-b", "crash"], capture_output=True, text=True).stdout
+        raise SystemExit(f"the app died while looking for « {words} »:\n{died[-4000:]}")
+    print("note  Android showed its first page while looking for", words, "; the app lives, opened again", flush=True)
+    start()
+
+
 def see(words, seconds=30, scroll=False):
     end, turn = time.time() + seconds, 0
     while time.time() < end:
@@ -81,6 +92,7 @@ def see(words, seconds=30, scroll=False):
         if "Allow HYDRA" in text():
             allow()  # Android asks when it wants: a slow machine asks later
             continue
+        here(words)
         turn += 1
         if scroll and turn % 2 == 0:
             phone.swipe_ext("up" if turn % 12 < 8 else "down", scale=0.5)
