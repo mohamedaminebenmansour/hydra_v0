@@ -43,7 +43,7 @@
 | A setting of the company | Default in the app, server setting, screen « Entreprise », what an old app does | |
 | A package | Its adapter only. If a feature changes too, the adapter was wrong | |
 
-| The code of the office on the server (`PhoneCodes`: `HYDRA-` and 8 digits) | `scan_view.dart`, `office_code.dart` | |
+| The code of the office on the server (`PhoneCodes`: `HYDRA-` and 8 digits, never a 9 first; `SubTokens`: `HYDRA-ST-` and 10 digits, always a 9 first) | `scan_view.dart`, `office_code.dart` | |
 | What a message became on the server (`VoiceMine`), its subjects (`MATERIAL`, `DANGER`…) | `office_message.dart`, `message_card.dart`, `say_action.dart`; a subject the phone does not know is not shown | |
 | The hours of notices on the server (`PushService.siteHours`, `news` of the start) | `NewsHours`, `openingAfter`; null = the company wants none | ● |
 | What the phone tells by itself (`OfficeNews`) | `newsOf`, its words in three languages, `start.dart`; never a name, an amount or a site | ● |

@@ -57,12 +57,13 @@ void main() {
     await closeApp(tester, phone);
   });
 
-  testWidgets('without a camera: ten digits, in Arabic', (tester) async {
+  testWidgets('without a camera: ten digits in the same box, in Arabic', (
+    tester,
+  ) async {
     final phone = await openApp(tester, phone: his(person: null));
     await tester.tap(find.text('العربية'));
     await settle(tester);
     await touch(tester, ar.typeCode);
-    await touch(tester, ar.hisCode);
     await typeNumber(tester, FakeServer.hisCode);
     expect(find.text(ar.hisContracts), findsOneWidget);
     expect(find.textContaining('Chantier A'), findsOneWidget);

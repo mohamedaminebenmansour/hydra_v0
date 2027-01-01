@@ -815,7 +815,6 @@
   "lookLimit": "Montant à décider seul",
   "lookOther": "À vérifier au bureau",
   "manageIsLate": "En retard",
-  "hisCode": "Sous-traitant : mon code a 10 chiffres",
   "hisFor": "Chez {company}",
   "@hisFor": {
     "placeholders": {

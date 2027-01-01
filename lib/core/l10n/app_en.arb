@@ -411,7 +411,6 @@
   "lookLimit": "Amount to decide alone",
   "lookOther": "To check at the office",
   "manageIsLate": "Late",
-  "hisCode": "Subcontractor: my code has 10 digits",
   "hisFor": "At {company}",
   "hisContracts": "My contracts",
   "hisNoContract": "No contract for the moment.",
