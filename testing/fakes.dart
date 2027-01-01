@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/evening_answer.dart';
+import 'package:hydra_v0/core/api/models/manage_answer.dart';
+import 'package:hydra_v0/core/api/models/manage_warning.dart';
 import 'package:hydra_v0/core/api/models/sign_in_answer.dart';
 import 'package:hydra_v0/core/capture/captured.dart';
 import 'package:hydra_v0/core/capture/ports.dart';
@@ -80,6 +82,25 @@ class FakeServer implements HydraApi {
     return _enter(code);
   }
 
+  /// The good code of a subcontractor.
+  static const hisCode = '4827193566';
+
+  @override
+  Future<SignInAnswer> signInHis({
+    required String officeCode,
+    required String phoneName,
+  }) async {
+    if (signInError case final e?) throw e;
+    if (officeCode.replaceFirst('HYDRA-ST-', '') != hisCode) {
+      throw const HydraRefusal(401, 'WRONG_PHONE_CODE', 'Ce code…');
+    }
+    return const SignInAnswer(
+      token: 'his',
+      personId: 'his',
+      personName: 'Patron Exemple',
+    );
+  }
+
   SignInAnswer _enter(String? code) {
     if (needsCode && code == null) throw const CodeNeeded();
     return const SignInAnswer(
@@ -90,7 +111,8 @@ class FakeServer implements HydraApi {
   }
 
   @override
-  Future<void> signOut(String token) async => _arrive(token);
+  Future<void> signOut(String token, {bool his = false}) async =>
+      _arrive(token);
 
   @override
   Future<Fetched?> fetch(String token, HydraPage page, {String? etag}) async {
@@ -107,6 +129,7 @@ class FakeServer implements HydraApi {
     String token,
     List<Map<String, dynamic>> sent, {
     required DateTime sentAt,
+    bool his = false,
   }) async {
     _arrive(token);
     if (sent.any((e) => deadly.contains(e['id']))) throw const HydraFailed(500);
@@ -161,6 +184,16 @@ class FakeServer implements HydraApi {
     heard.add(messageId);
   }
 
+  /// « État du téléphone », the last one at the end. Null: a server of before.
+  List<Map<String, Object?>>? states = [];
+
+  @override
+  Future<void> tellState(String token, Map<String, Object?> state) async {
+    _arrive(token);
+    if (states == null) throw const HydraRefusal(404, 'NOT_FOUND', null);
+    states!.add(state);
+  }
+
   /// The voices of the office, by entry.
   final voices = <String, List<int>>{};
 
@@ -170,6 +203,55 @@ class FakeServer implements HydraApi {
     return voices[entryId] ??
         (throw const HydraRefusal(404, 'VOICE_NOT_FOUND', null));
   }
+
+  /// The decisions received, and what the server answers to the next ones.
+  final decisions = <ManageDecision>[];
+  Object? Function(ManageDecision decision) decideError = (_) => null;
+
+  @override
+  Future<void> decide(String token, ManageDecision decision) async {
+    _arrive(token);
+    if (decideError(decision) case final e?) throw e;
+    decisions.add(decision);
+  }
+
+  /// « Pas utile » and « Annuler », as they arrive.
+  final warningWords = <Map<String, Object?>>[];
+
+  @override
+  Future<void> warningWord(
+    String token,
+    ManageWarning warning, {
+    required bool back,
+  }) async {
+    _arrive(token);
+    warningWords.add(warning.word(back: back));
+  }
+
+  /// The pictures of the server, by address.
+  final pictures = <String, List<int>>{};
+
+  @override
+  Future<List<int>> picture(String token, String path) async {
+    _arrive(token);
+    return pictures[path] ??
+        (throw const HydraRefusal(404, 'PHOTO_NOT_FOUND', null));
+  }
+}
+
+class FakeFacts implements FactsPort {
+  /// Null: Android cannot be asked, as in the background.
+  PhoneFacts? facts = const PhoneFacts(
+    version: '2.0.0+20',
+    model: 'Samsung SM-A127F',
+    system: 'Android 11',
+    freeMb: 812,
+    camera: true,
+    place: false,
+  );
+
+  @override
+  Future<PhoneFacts?> read() async => facts;
 }
 
 class FakeSpeaker implements SpeakerPort {

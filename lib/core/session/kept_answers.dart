@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 
 import '../api/hydra_api.dart';
+import '../api/models/his_answer.dart';
+import '../api/models/his_work.dart';
+import '../api/models/manage_answer.dart';
 import '../api/models/money_answer.dart';
 import '../api/models/places_answer.dart';
 import '../api/models/start_answer.dart';
@@ -32,7 +35,7 @@ class KeptAnswers {
         KeptRowsCompanion.insert(
           key: _key(page),
           body: answer.body,
-          etag: Value.absentIfNull(answer.etag),
+          etag: Value(answer.etag),
           at: _now(),
         ),
       );
@@ -48,6 +51,24 @@ class KeptAnswers {
     (kept) => kept == null
         ? null
         : MoneyAnswer.fromJson(jsonDecode(kept.body) as Map<String, dynamic>),
+  );
+
+  Stream<ManageAnswer?> watchManage() => watch(HydraPage.manage).map(
+    (kept) => kept == null
+        ? null
+        : ManageAnswer.fromJson(jsonDecode(kept.body) as Map<String, dynamic>),
+  );
+
+  Stream<HisAnswer?> watchHis() => watch(HydraPage.his).map(
+    (kept) => kept == null
+        ? null
+        : HisAnswer.fromJson(jsonDecode(kept.body) as Map<String, dynamic>),
+  );
+
+  Stream<List<HisWork>?> watchHisWork() => watch(HydraPage.hisWork).map(
+    (kept) => kept == null
+        ? null
+        : HisWork.all(jsonDecode(kept.body) as Map<String, dynamic>),
   );
 
   Stream<PlacesAnswer?> watchPlaces() => watch(HydraPage.places).map(_places);

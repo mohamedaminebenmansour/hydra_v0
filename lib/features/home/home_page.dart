@@ -25,6 +25,7 @@ import '../../core/ui/tokens.dart';
 import 'daily_row.dart';
 import 'first_minute.dart';
 import 'rock_bar.dart';
+import 'sub_bar.dart';
 
 /// Five buttons at most (DESIGN.md §1): one touch opens the camera.
 class HomePage extends ConsumerWidget {
@@ -68,6 +69,7 @@ class HomePage extends ConsumerWidget {
           const _LeftBar(),
           const FirstMinute(),
           const RockBar(),
+          const SubBar(),
           if (site != null) _SiteCard(site: site, sites: start!.sites),
         ],
         evening: start?.things != null,

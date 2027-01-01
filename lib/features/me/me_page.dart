@@ -15,6 +15,7 @@ import '../../core/ui/language_choice.dart';
 import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/tokens.dart';
+import 'phone_state_card.dart';
 
 /// Moi: language, what is sent and who sees it (rule C6), leaving.
 class MePage extends ConsumerWidget {
@@ -53,6 +54,8 @@ class MePage extends ConsumerWidget {
             const SizedBox(height: Hy.s5),
           ],
           HyCard(child: Text(words.whoSees)),
+          const SizedBox(height: Hy.s5),
+          const PhoneStateCard(),
           const SizedBox(height: Hy.s5),
           if (ref.watch(testVersionProvider) case final test?) ...[
             HyCard(

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/ui/tokens.dart';
+import 'tokens.dart';
 
 /// « + Ajouter… », on the whole width.
 class AddButton extends StatelessWidget {

@@ -90,6 +90,26 @@ Photos stay 7 days after they are received, then a small picture remains. Entrie
 
 **News of the office** (T184, `hydraManagmnet/docs/modules/platform/prevenu.md`). `newsOf` compares each line of the server with what the phone knew: a new question, a refusal, an answer. The phone then shows one notification, without name, amount or site; several = the most urgent. At night it waits for the opening. Nothing when the app is in front of the person, nor for a line this phone never had. A touch opens « Mes envois ».
 
-## 9. Old versions
+## 9. « État du téléphone » (T408)
+The rule is TP12 of `hydraManagmnet/docs/modules/user/connexion-telephone.md`. `PhoneStateTeller` says: version, model, system, free space, rights given, how many entries and files wait and since when, how many were refused in 7 days, the last five different failures in closed words. **Never a photo, a text, a position or an amount**, and never the message of an error: it could hold a name.
+- By the person: one button in « Moi ». No network, or a server of before: the card says it.
+- Alone, at the end of a sending: when something waits for more than one day, or was refused. Every 12 hours at most, and once more when all is right again. It never stops the sending.
+- Android is asked by `PhoneFacts.kt`, without any question to the person. The background job cannot ask it: it says what the app read last.
+
+## 10. Old versions
 The app ignores fields it does not know, and a state it does not know is shown « Au bureau ». The server keeps reading what older apps send.
 « Too old » (the app sends what waits, then asks for the update) is left to do, before the first phone outside our hands.
+
+## 11. « Gestion »: read here, decided there (T382)
+- `GET /api/mobile/manage` is asked when the page opens and when it is pulled down, never in the background: it is the page of who is looking at it. The last copy is kept with its hour.
+- A decision is **not** an entry: no outbox, no second try. Without internet the page says « rien n'est décidé » and reads again when it can, because the answer may have been lost after the server decided.
+- The `seal` goes back as it came. 409 `MANAGE_CHANGED` or `MANAGE_DECIDED`: the sentence, then the new list.
+- Photos and papers come when they are on the screen and are never written on the phone.
+- « Pas utile » on a warning (T385) leaves at once too, and is never kept: without internet the phone says so.
+
+## 12. The phone of a subcontractor (T381)
+- The code of the office says who it is for: `HYDRA-ST-…` or ten digits open `/api/sub/`, the others `/api/mobile/`. `SignedIn.his` keeps it in the safe.
+- He has his pages, `/his`. The router sends him there from everywhere, and sends everybody else away from them. The phone asks `GET /api/sub/start`, then `GET /api/sub/work` (T383: his work and his money, behind the lock; the phone adds nothing up), `GET /api/sub/entries` (T384: what became of what he sent), and nothing of the company.
+- He sends his team, his machines and his problems with the same box and the same five seconds as everybody, to `POST /api/sub/entries` (`SyncEngine(his: true)`). The words are lists of the server: no name of a person, and no way to type one. A server of before gives no list, so no button is shown.
+- Our foreman reads them in `sites[].proposals` of his start page and answers with an entry of kind `PROPOSAL`. The card goes when he answers; « Annuler » or a refusal of the server brings it back.
+- 401: his access is closed. The page shows the message and hides what was kept. Without an answer, the last copy stays, and the page says so.

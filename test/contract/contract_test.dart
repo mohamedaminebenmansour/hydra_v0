@@ -7,9 +7,13 @@ import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/http_hydra_api.dart';
 import 'package:hydra_v0/core/api/models/evening_answer.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
+import 'package:hydra_v0/core/api/models/his_answer.dart';
+import 'package:hydra_v0/core/api/models/his_work.dart';
+import 'package:hydra_v0/core/api/models/manage_answer.dart';
 import 'package:hydra_v0/core/api/models/money_answer.dart';
 import 'package:hydra_v0/core/api/models/places_answer.dart';
 import 'package:hydra_v0/core/api/models/start_answer.dart';
+import 'package:hydra_v0/core/capture/ports.dart';
 import 'package:hydra_v0/core/entries/office_answer.dart';
 import 'package:hydra_v0/core/entries/entry_draft.dart';
 import 'package:hydra_v0/core/entries/office_message.dart';
@@ -65,6 +69,52 @@ void main() {
     );
     expect(jsonDecode(sent.body), expected);
     expect(sent.url.path, '/api/mobile/sign-in');
+  });
+
+  test(
+    'a subcontractor signs in at his own door, and reads his page',
+    () async {
+      late http.Request sent;
+      final expected = json('sub-sign-in-request');
+      final answer =
+          await api((r) async {
+            sent = r;
+            return ok('sub-sign-in-response');
+          }).signInHis(
+            officeCode: expected['code'] as String,
+            phoneName: expected['phoneName'] as String,
+          );
+      expect(jsonDecode(sent.body), expected);
+      expect(sent.url.path, '/api/sub/sign-in');
+      expect(answer.personName, json('sub-sign-in-response')['personName']);
+
+      final his = HisAnswer.fromJson(json('sub-start-response'));
+      expect(his.contracts.single.site, 'Chantier A');
+      expect((his.firm, his.company), ('Pose Exemple', 'Société Exemple'));
+      final work = HisWork.all(json('sub-work-response')).single;
+      expect(work.id, his.contracts.single.id);
+      expect((work.left, work.rows.last.amount), (942.868, 942.868));
+      expect((work.nextCode, work.nextHolder), ('CHECK_PAPER', 'OFFICE'));
+      expect(work.papers.last.amount, isNull);
+      expect(his.words!.trades.keys.first, 'Maçon');
+      expect(his.contracts.single.siteId, isNotNull);
+    },
+  );
+
+  test('the state of the phone', () async {
+    late http.Request sent;
+    final expected = json('phone-state-request');
+    await api((r) async {
+      sent = r;
+      return http.Response('', 204);
+    }).tellState('t', expected);
+    expect(sent.method, 'PUT');
+    expect(sent.url.path, '/api/mobile/state');
+    expect(jsonDecode(sent.body), expected);
+    final facts = PhoneFacts.fromJson(expected);
+    expect(facts.place, false);
+    expect(facts.microphone, isNull, reason: 'not known is not a no');
+    expect(expected, containsPair('model', facts.toJson()['model']));
   });
 
   test('sign-in in two steps', () {
@@ -140,6 +190,35 @@ void main() {
     expect((box.id, box.left, box.toReceive), (boxId, 420.5, 300));
     expect(box.lines.single.amount, -45.5);
     expect(HydraPage.money.path, '/api/mobile/money');
+  });
+
+  test('« Gestion »: what is read, and a decision (T382)', () async {
+    final page = ManageAnswer.fromJson(json('manage-response'));
+    expect(page.warnings, hasLength(3));
+    expect(
+      page.warnings.first.word(back: false),
+      json('manage-warning-request'),
+    );
+    final pay = page.steps.first;
+    expect((pay.type, pay.amount, pay.photo), (StepType.payment, 1250.5, true));
+    expect(page.steps.last.lines.single.price, 15);
+    expect(page.works.first.articles.single.quantity, 34.8);
+    expect((page.works.first.why, page.works.last.why), (null, 'TEAM'));
+    expect((page.office, page.figures.length, page.photos.length), (2, 4, 1));
+    expect(StartAnswer.fromJson(json('start-response')).manages, isFalse);
+    late http.Request sent;
+    await api((r) async {
+      sent = r;
+      return http.Response('{}', 200);
+    }).decide(
+      't',
+      ManageDecision.step(pay.id, pay.seal, yes: false, code: 'AMOUNT'),
+    );
+    expect(sent.url.path, '/api/mobile/manage/decide');
+    expect(
+      jsonDecode(sent.body),
+      json('manage-decide-request')..remove('reason'),
+    );
   });
 
   test('a picture that this version does not know is the general one', () {
@@ -229,6 +308,32 @@ void main() {
       // Kept on the phone and read again: nothing changes.
       expect(EntryDraft.fromJson(draft.toJson()).toServer(), draft.toServer());
     }
+  });
+
+  test('a subcontractor proposes, our foreman answers (T384)', () {
+    for (final name in ['sub-entries-request', 'proposal-entries-request']) {
+      for (final e in json(name)['entries'] as List) {
+        final read = e as Map<String, dynamic>;
+        final sent = EntryDraft.fromJson(_onPhone(read)).toServer();
+        for (final key in read.keys) {
+          if (read[key] == null || key == 'capturedAt' || key == 'files') {
+            continue;
+          }
+          expect(sent[key], read[key], reason: '$key of $name');
+        }
+      }
+    }
+    final site = StartAnswer.fromJson(
+      json('proposal-start-response'),
+    ).sites.single;
+    expect(site.proposals, hasLength(2));
+    expect(site.proposals.first.team.single.count, 3);
+    expect(site.proposals.last.problem, isNotNull);
+    // A server of before says nothing of it.
+    expect(
+      StartAnswer.fromJson(json('start-response')).sites.first.proposals,
+      isEmpty,
+    );
   });
 
   test('« Il me faut » and « J\'ai pris » (T371)', () {

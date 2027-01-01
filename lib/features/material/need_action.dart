@@ -102,7 +102,7 @@ class NeedFields extends ConsumerWidget {
   ) {
     final need = draft.need;
     final things = start?.things ?? const <Thing>[];
-    final shown = _shown(things, start?.site(draft.siteId)?.usual, need);
+    final shown = _shown(things, start?.site(draft.siteId)?.usual, draft);
     final next = need ?? const NeedFacts(kind: NeedKind.other);
     void other(NeedKind k) => _set(ref, next.of(k), unit: '');
     return SquareGrid(
@@ -171,12 +171,23 @@ class NeedFields extends ConsumerWidget {
   static List<Thing> _shown(
     List<Thing> things,
     List<String>? usual,
-    NeedFacts? need,
+    EntryDraft draft,
   ) {
+    final need = draft.need;
     final byId = {for (final t in things) t.id: t};
     final often = [for (final id in usual ?? const <String>[]) ?byId[id]];
     final first = [...(often.isEmpty ? things : often).take(_pictures)];
-    final chosen = byId[need?.itemId];
+    // A warning names a material that this list may not have yet (T385).
+    final chosen =
+        byId[need?.itemId] ??
+        switch (need) {
+          NeedFacts(itemId: final id?, words: final name?) => Thing(
+            id: id,
+            name: name,
+            unit: draft.unit,
+          ),
+          _ => null,
+        };
     return [...first, if (chosen != null && !first.contains(chosen)) chosen];
   }
 

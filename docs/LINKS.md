@@ -33,6 +33,10 @@
 | Camera, voice or position | Every action, permission texts for Android and iPhone, `PERFORMANCE.md` | |
 | A shared piece of `core/ui` | Every screen that uses it, large text, the three languages | |
 | The text of a button | The three languages, recorded name, help page, touch test | ● |
+| « Gestion » (`mobile/manage` on the server: codes of `looks`, `why`, `figures`) | `manage_words.dart` and the three languages (an unknown code gets a general sentence), `manage-response.json` in both repositories, `manage_test.dart` | |
+| The warnings of « Gestion » (`warning/WarningQuery` on the server: a kind, its figures) | `ManageWarning`, `warning_card.dart` and the three languages (an unknown kind shows the `reason` of the server), `manage-warning-request.json` in both repositories; what a press opens: « Il me faut » and « Équipe » | |
+| The account of a subcontractor (`subaccess/` on the server, `/api/sub/`) | `HydraPage.his`, `hisWork` and `hisMine`, `HisAnswer`, `HisWork`, `features/his/`, `SignedIn.his`, the redirection of `app/router.dart`, `SyncEngine(his:)`, `SubFacts`; `sub-*.json` in both repositories, `his_test.dart` | |
+| What a subcontractor proposes (`SubProposals`, `SubAnswers` on the server) | `SubFacts`, `EntryKind.proposal`, `SubProposal`, `features/home/sub_bar.dart`, `features/his/his_day_page.dart`, `his_problem_page.dart`, `his_sent.dart`; `core/form/machine_fields.dart` and `hours_card.dart` serve « Équipe » too; `proposal-*.json` in both repositories, `sub_bar_test.dart` | |
 | The home page | Budget of five buttons, rights, both faces | |
 | A setting of the company | Default in the app, server setting, screen « Entreprise », what an old app does | |
 | A package | Its adapter only. If a feature changes too, the adapter was wrong | |
@@ -55,6 +59,7 @@
 | The grounds of a stretch on the server (`EARTH`, `ROCK`, `SAND`, `asksGround`) | `ground.dart`, `ground_field.dart`; `contract/examples/ground-entries-request.json` in the two repositories | ● |
 | The subcontractors and the machines of a site on the server (`MobileStart.companies`, `machines`, `MobileTeam`) | `Company`, `LastMachine`, `MachineLine`, `machine_fields.dart`; `contract/examples/team-*.json` in the two repositories. `machines` absent = a server from before: no machine is asked, it would be lost | ● |
 | A reason why a machine did not work (`BREAKDOWN`, `WAITING`, `RAIN`) | `Idle`, `machine_fields.dart`: its picture and its word in three languages | |
+| What the phone says of itself (`PhoneStates.Sent` on the server, T408) | `PhoneStateTeller`, `PhoneFacts.kt`, `phone-state-request.json` in the two repositories, `phone_state_test.dart`; the words of a failure: `phone-state.ts` of the website | ● |
 | A word given when building (`HYDRA_URL`, `HYDRA_SHARE_IN`, `HYDRA_TEST`, `HYDRA_VERSION`) | `android/app/build.gradle.kts`, `.github/workflows/test-version.yml`, `docs/TEST-VERSION.md` | |
 | A language | `languages.dart`, its `.arb`, `appLanguages` of the guards, `DESIGN.md` §5 | ● |
 

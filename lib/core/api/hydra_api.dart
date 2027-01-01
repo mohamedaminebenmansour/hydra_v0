@@ -1,5 +1,7 @@
 import 'models/entry_answers.dart';
 import 'models/evening_answer.dart';
+import 'models/manage_answer.dart';
+import 'models/manage_warning.dart';
 import 'models/sign_in_answer.dart';
 
 /// What the app asks the server. `HttpHydraApi` in the app, a fake in tests.
@@ -19,16 +21,25 @@ abstract interface class HydraApi {
     String? code,
   });
 
-  Future<void> signOut(String token);
+  /// The same for a person of a subcontractor (T381): another door of the
+  /// server, and a token that opens only his own pages.
+  Future<SignInAnswer> signInHis({
+    required String officeCode,
+    required String phoneName,
+  });
+
+  Future<void> signOut(String token, {bool his = false});
 
   /// The answer of one address, or null when nothing changed since [etag].
   Future<Fetched?> fetch(String token, HydraPage page, {String? etag});
 
-  /// One answer per entry: a bad one never stops the others.
+  /// One answer per entry: a bad one never stops the others. [his]: what a
+  /// subcontractor proposes (T384).
   Future<List<EntryResult>> sendEntries(
     String token,
     List<Map<String, dynamic>> entries, {
     required DateTime sentAt,
+    bool his = false,
   });
 
   /// What the office holds of one day (yyyy-MM-dd) of one site.
@@ -39,16 +50,37 @@ abstract interface class HydraApi {
   /// This person played this voice of the map.
   Future<void> sayHeard(String token, String messageId);
 
+  /// « État du téléphone »: how this phone is (T408). Never what was recorded.
+  Future<void> tellState(String token, Map<String, Object?> state);
+
   /// What the office said with its voice when it refused this entry, or what
   /// was left on the map.
   Future<List<int>> officeVoice(String token, String entryId);
+
+  /// A decision of « Gestion » (T382). Throws [HydraRefusal] 409 when somebody
+  /// decided before, or when what was read changed.
+  Future<void> decide(String token, ManageDecision decision);
+
+  /// « Pas utile » on a warning of « Gestion », or [back] (T385).
+  Future<void> warningWord(
+    String token,
+    ManageWarning warning, {
+    required bool back,
+  });
+
+  /// A picture of « Gestion », by its address.
+  Future<List<int>> picture(String token, String path);
 }
 
 enum HydraPage {
   start('/api/mobile/start'),
   mine('/api/mobile/entries'),
   money('/api/mobile/money'),
-  places('/api/mobile/places');
+  places('/api/mobile/places'),
+  manage('/api/mobile/manage'),
+  his('/api/sub/start'),
+  hisWork('/api/sub/work'),
+  hisMine('/api/sub/entries');
 
   const HydraPage(this.path);
   final String path;

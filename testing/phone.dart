@@ -94,6 +94,7 @@ class FakePhone {
         testVersionProvider.overrideWithValue(test),
         speakerProvider.overrideWithValue(speaker),
         locationProvider.overrideWithValue(location),
+        factsProvider.overrideWithValue(facts),
         fileStoreProvider.overrideWithValue(files),
         clockProvider.overrideWithValue(clock.now),
         tokenStoreProvider.overrideWithValue(tokens),
@@ -116,6 +117,7 @@ class FakePhone {
   final speaker = FakeSpeaker();
   final share = FakeShare();
   final location = FakeLocation();
+  final facts = FakeFacts();
   final files = FakeFiles();
   final clock = FakeClock();
   final network = FakeNetwork();

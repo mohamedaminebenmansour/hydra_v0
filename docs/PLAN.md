@@ -22,7 +22,7 @@ An idea that fails one of them is changed or waits.
 | Internet | Never needed | Needed to decide; reading shows the last copy, with its hour |
 | Home | Five buttons | List « À décider », photos, four figures |
 
-The role opens the right face. A person who has both gets one switch in the menu, never a question at start.
+The role opens the right face. A person who has both gets one more tab, « Gestion », never a question at start.
 A decision is **never** queued without internet: somebody else may have decided meanwhile.
 
 ## 3. Every idea of the owner
@@ -67,10 +67,12 @@ Each step is one or more small pull requests. « Server » means `hydraManagmnet
 | **4 d Endroits** (done, not yet on a real phone; T259, T276, T277 of `hydraManagmnet`) | « Jusqu'où ? », steps of a reservoir, a problem at its place, the voice of the owner left on the map, all without network | Two entries without network follow each other; the voice plays in airplane mode |
 | **4 e Version d'essai** (done, not yet on a real phone; road step 9 of `hydraManagmnet`, T368) | GitHub builds a file to install, for a server with invented data: `TEST-VERSION.md` | The owner installs it alone and tries twelve things |
 | **4 f Mode chantier** (done, not yet on a real phone; road steps 10 to 16 of `hydraManagmnet`, T369 to T375) | Earth, rock, sand; « Jusqu'ici : 40 m, envoyer »; « Matériel » in the place of « Livraison »; several photos in a row; « Fin de journée »; the first minute. Needs the server of the same steps; with a server of before the app stays as it was | Each step within its touches (`DESIGN.md` §2); without network nothing is lost nor sent twice |
+| **4 g État du téléphone** (done, not yet on a real phone; T408 of `hydraManagmnet`) | One button in « Moi », and alone when something does not leave: `SYNC.md` §9 | The office sees a phone whose entries do not leave, without calling |
 | **Gate** | One site, three phones, two weeks. See §5 | The numbers of §5 |
 | **5 Workers by name** | List of workers, checkbox, half day, advances, left to pay | One pay period equals the paper |
-| **6 Gestion and video** | Photos, « À décider », four figures; video of 30 s | A decision in 2 touches |
-| **7 Subcontractor** | His work, his attachments, his money | He sees nothing of anybody else |
+| **6 Gestion** (done, not yet on a real phone; T382 of `hydraManagmnet`) | Last tab, for who checks: four figures, « À décider », photos of the day. With internet only | A decision in 2 touches |
+| **6 b Video** | Video of 30 s, sent in pieces | |
+| **7 Subcontractor** (T381 to T384 of `hydraManagmnet`) | His own door (`HYDRA-ST-…`, or ten digits) and his own page; then his work, his attachments, his money | He sees nothing of anybody else |
 | **8 Map** | My points, then a free offline map, then the line | Works in airplane mode |
 | **9 iPhone** | | |
 

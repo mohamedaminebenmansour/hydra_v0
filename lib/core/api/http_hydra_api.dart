@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'hydra_api.dart';
 import 'models/entry_answers.dart';
 import 'models/evening_answer.dart';
+import 'models/manage_answer.dart';
+import 'models/manage_warning.dart';
 import 'models/sign_in_answer.dart';
 
 /// One connection, reused: each new one keeps the radio awake (PERFORMANCE §1).
@@ -41,17 +43,30 @@ class HttpHydraApi implements HydraApi {
   }) =>
       _signIn({'phoneCode': officeCode, 'code': code, 'phoneName': phoneName});
 
-  Future<SignInAnswer> _signIn(Map<String, String?> who) async {
-    final answer = await _send(
-      _request('POST', '/api/mobile/sign-in')..body = jsonEncode(who),
-    );
+  @override
+  Future<SignInAnswer> signInHis({
+    required String officeCode,
+    required String phoneName,
+  }) =>
+      _signIn({'code': officeCode, 'phoneName': phoneName}, '/api/sub/sign-in');
+
+  Future<SignInAnswer> _signIn(
+    Map<String, String?> who, [
+    String door = '/api/mobile/sign-in',
+  ]) async {
+    final answer = await _send(_request('POST', door)..body = jsonEncode(who));
     if (answer.statusCode == HttpStatus.accepted) throw const CodeNeeded();
     return SignInAnswer.fromJson(_json(answer));
   }
 
   @override
-  Future<void> signOut(String token) =>
-      _send(_request('POST', '/api/mobile/sign-out', token: token));
+  Future<void> signOut(String token, {bool his = false}) => _send(
+    _request(
+      'POST',
+      his ? '/api/sub/sign-out' : '/api/mobile/sign-out',
+      token: token,
+    ),
+  );
 
   @override
   Future<Fetched?> fetch(String token, HydraPage page, {String? etag}) async {
@@ -67,9 +82,11 @@ class HttpHydraApi implements HydraApi {
     String token,
     List<Map<String, dynamic>> entries, {
     required DateTime sentAt,
+    bool his = false,
   }) async {
+    final page = his ? HydraPage.hisMine : HydraPage.mine;
     final answer = await _send(
-      _request('POST', '/api/mobile/entries', token: token)
+      _request('POST', page.path, token: token)
         ..body = jsonEncode({
           'sentAt': sentAt.toUtc().toIso8601String(),
           'entries': entries,
@@ -121,11 +138,37 @@ class HttpHydraApi implements HydraApi {
   );
 
   @override
+  Future<void> tellState(String token, Map<String, Object?> state) => _send(
+    _request('PUT', '/api/mobile/state', token: token)
+      ..body = jsonEncode(state),
+  );
+
+  @override
   Future<List<int>> officeVoice(String token, String entryId) async =>
       (await _send(
         _request('GET', '/api/mobile/answers/$entryId/voice', token: token),
         _fileTime,
       )).bodyBytes;
+
+  @override
+  Future<void> decide(String token, ManageDecision decision) => _send(
+    _request('POST', '/api/mobile/manage/decide', token: token)
+      ..body = jsonEncode(decision.toJson()),
+  );
+
+  @override
+  Future<void> warningWord(
+    String token,
+    ManageWarning warning, {
+    required bool back,
+  }) => _send(
+    _request('POST', '/api/mobile/manage/warnings', token: token)
+      ..body = jsonEncode(warning.word(back: back)),
+  );
+
+  @override
+  Future<List<int>> picture(String token, String path) async =>
+      (await _send(_request('GET', path, token: token), _fileTime)).bodyBytes;
 
   http.Request _request(
     String method,

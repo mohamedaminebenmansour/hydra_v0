@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/session/language.dart';
+import '../../core/session/providers.dart';
 import '../../core/sync/providers.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/language_choice.dart';
@@ -16,7 +17,7 @@ import 'password_fields.dart';
 import 'scan_view.dart';
 import 'sign_in_view_model.dart';
 
-enum _Way { choice, scan, digits, password }
+enum _Way { choice, scan, digits, hisDigits, password }
 
 /// First the code shown by the office, by the camera or by its digits: many
 /// people on site have no e-mail (RESEARCH.md). The password stays possible.
@@ -139,15 +140,14 @@ class _SignInPageState extends ConsumerState<SignInPage> {
         ),
       ],
       _Way.digits => [
-        Text(words.typeCode, style: Theme.of(context).textTheme.titleLarge),
+        ..._digits(words, 8, busy: busy),
         const SizedBox(height: Hy.s4),
-        OfficeCode(busy: busy, onFull: _withCode),
-        if (busy)
-          const Padding(
-            padding: EdgeInsets.only(top: Hy.s4),
-            child: LinearProgressIndicator(),
-          ),
+        TextButton(
+          onPressed: () => _go(_Way.hisDigits),
+          child: Text(words.hisCode, textAlign: TextAlign.center),
+        ),
       ],
+      _Way.hisDigits => _digits(words, Session.hisDigits, busy: busy),
       _Way.password => [
         Text(words.signInHelp),
         const SizedBox(height: Hy.s4),
@@ -161,6 +161,22 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       ],
     };
   }
+
+  List<Widget> _digits(L10n words, int digits, {required bool busy}) => [
+    Text(words.typeCode, style: Theme.of(context).textTheme.titleLarge),
+    const SizedBox(height: Hy.s4),
+    OfficeCode(
+      key: ValueKey(digits),
+      digits: digits,
+      busy: busy,
+      onFull: _withCode,
+    ),
+    if (busy)
+      const Padding(
+        padding: EdgeInsets.only(top: Hy.s4),
+        child: LinearProgressIndicator(),
+      ),
+  ];
 
   List<Widget> _choice(L10n words, {required bool busy}) => [
     Text(words.appName, style: Theme.of(context).textTheme.titleLarge),

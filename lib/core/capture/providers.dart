@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'phone_camera.dart';
+import 'phone_facts.dart';
 import 'phone_files.dart';
 import 'phone_location.dart';
 import 'phone_scanner.dart';
@@ -22,6 +23,7 @@ final shareInProvider = Provider<bool>((ref) => shareInSwitch);
 
 final shareProvider = Provider<SharePort>((ref) => PhoneShare());
 final locationProvider = Provider<LocationPort>((ref) => PhoneLocation());
+final factsProvider = Provider<FactsPort>((ref) => AndroidFacts());
 final fileStoreProvider = Provider<FileStore>((ref) => PhoneFiles());
 
 /// The hour of the phone, replaced in tests.

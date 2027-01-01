@@ -11,6 +11,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        PhoneFacts(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // Taken once: Android gives the same intent again when the activity is made again.
         share = ShareReceiver(applicationContext, flutterEngine.dartExecutor.binaryMessenger, { intent }, { intent = Intent(this, MainActivity::class.java) })
     }
