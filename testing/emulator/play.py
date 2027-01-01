@@ -91,6 +91,12 @@ def see(words, seconds=30, scroll=False):
 
 def tap(words, seconds=30, scroll=True):
     it = see(words, seconds, scroll)
+    for _ in range(6):  # a list that still moves: touch the thing where it stops
+        time.sleep(0.4)
+        now = find(words)
+        if now == it:
+            break
+        it = now or see(words, seconds, scroll)
     phone.click((it[1] + it[3]) // 2, (it[2] + it[4]) // 2)
     time.sleep(1)
 
@@ -170,7 +176,17 @@ def work(after="P7"):
     tap("Choisir la ligne", 40)
     tap("Conduite principale")
     tap("Tranchée")
-    tap(after)
+    for _ in range(3):
+        tap(after)
+        time.sleep(1)
+        phone.swipe_ext("up", scale=0.4)
+        time.sleep(1)
+        if find("Changer") and find(after):
+            break
+        tap("Jusqu'où ?")
+    else:
+        shot("perdu")
+        raise SystemExit(f"« {after} » is not kept:\n{text()}")
     shot("pret-a-envoyer")
 
 
