@@ -194,7 +194,7 @@ class Outbox {
             kind: row?.kind ?? item.kind,
             siteId: item.projectId,
             capturedAt: row?.capturedAt ?? item.capturedAt,
-            state: EntryState.ofServer(item.state).name,
+            state: EntryState.ofServer(item.state, item.json['step']).name,
             body: jsonEncode(body..remove('files')),
             stateLabel: Value(item.stateLabel),
             reason: Value(item.reason),

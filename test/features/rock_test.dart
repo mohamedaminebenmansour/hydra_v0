@@ -148,6 +148,30 @@ void main() {
     await closeApp(tester, phone);
   });
 
+  /// T415: nobody has to answer the mark of a rock. A server of before says
+  /// nothing of it: the entry stays « Au bureau ».
+  for (final (step, state, shown) in [
+    ('NOTED', 'PENDING', words.stateNoted),
+    (null, 'PENDING', words.stateSent),
+    (null, 'REFUSED', words.stateRefused),
+  ]) {
+    testWidgets('a mark at the office: $state, $step', (tester) async {
+      final phone = onSite();
+      phone.clock.time = DateTime.utc(2026, 12, 24, 12);
+      final page = jsonDecode(example('mine-response')) as Map<String, dynamic>;
+      final line = (page['items'] as List).first as Map<String, dynamic>;
+      page['items'] = [
+        {...line, 'state': state, 'step': step, 'result': null},
+      ];
+      phone.server.pages[HydraPage.mine] = Fetched(jsonEncode(page), 'mark');
+      await openApp(tester, phone: phone);
+      await touch(tester, find.text(words.tabMine));
+      expect(find.textContaining(shown), findsWidgets);
+      if (step != null) expect(find.text(words.stateSent), findsNothing);
+      await closeApp(tester, phone);
+    });
+  }
+
   testWidgets('a server of before: nothing of the rock is offered', (
     tester,
   ) async {

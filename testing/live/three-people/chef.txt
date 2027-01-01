@@ -1,0 +1,63 @@
+# He signs in (the one who leads the test does it before)
+tap mot de passe
+write E-mail | $EMAIL
+write Mot de passe | $SECRET
+tap Se connecter
+wait 3
+shot chef-0-accueil
+# 1. The trench arrived at P7, with a photo
+tap Travail
+shot chef-1a-photo
+press shutter
+tap Choisir la ligne
+tap Conduite principale
+tap Tranchée
+shot chef-1b-jusqu-ou
+tap P7
+shot chef-1c-pret
+tap Envoyer
+wait 7
+# 2. The team of today, like yesterday
+tap Équipe
+shot chef-2a-equipe
+tap Comme la dernière fois
+shot chef-2b-pareil
+tap Envoyer
+wait 7
+# 3. Water in the trench, the work is stopped
+tap Problème
+press shutter
+tap Eau dans la tranchée
+tap Le travail est arrêté
+shot chef-3-probleme
+tap Envoyer
+wait 7
+# 4. 30 bags of cement
+tap Matériel
+tap Il me faut
+tap Ciment sac 50 kg
+keys 30
+shot chef-4-ciment
+tap Envoyer
+wait 7
+# 5. What the office refused, corrected
+tap Mes envois
+see 30 U
+down
+down
+see La pose s'arrête à 30 m après P2
+shot chef-5a-refuse
+tap Corriger
+tap Choisir la ligne
+tap Conduite principale
+tap Pose
+tap P2 + 30 m
+shot chef-5b-corrige
+tap Envoyer
+wait 7
+tap Mes envois
+down
+down
+see Conduite principale, Pose
+shot chef-5c-envoye
+# The end

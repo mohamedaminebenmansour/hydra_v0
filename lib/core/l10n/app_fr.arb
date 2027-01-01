@@ -173,6 +173,7 @@
   "stateSaved": "Sur le téléphone",
   "stateSent": "Au bureau",
   "stateAccepted": "Accepté",
+  "stateNoted": "Noté au bureau",
   "stateRefused": "Refusé",
   "stateStopped": "À revoir",
   "filesWaiting": "{count, plural, one{{count} fichier en route} other{{count} fichiers en route}}",

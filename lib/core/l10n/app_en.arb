@@ -107,6 +107,7 @@
   "stateSaved": "On the phone",
   "stateSent": "At the office",
   "stateAccepted": "Accepted",
+  "stateNoted": "Noted at the office",
   "stateRefused": "Refused",
   "stateStopped": "To check",
   "filesWaiting": "{count, plural, one{{count} file on its way} other{{count} files on their way}}",

@@ -25,6 +25,7 @@ class EntryStates extends StatelessWidget {
     'IN_TRANSIT' => words.moneyComing,
     'POSTED' => words.moneyGot,
     'VOID' => words.moneyCancelled,
+    EntryState.noted => words.stateNoted,
     // A request: in French the office also says who has it.
     'DECIDE' => _office(words) ?? words.needDecide,
     'SERVE' => _office(words) ?? words.needServe,

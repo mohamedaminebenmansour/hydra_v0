@@ -36,7 +36,7 @@ lib/
     sign_in/  me/
     (later) workers/  decide/  map/
 test/                  same tree as lib/
-testing/               fakes shared by the tests
+testing/               fakes shared by the tests; `live/play.dart` touches the real app on a real server, by hand
 contract/examples/     JSON shared with the server tests
 tools/                 guards.dart, also.dart, links.json: a package of its own
 ```

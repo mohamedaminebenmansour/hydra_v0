@@ -1,0 +1,33 @@
+# 1. He enters with the code of the office
+shot st-0-entree
+tap Taper les chiffres
+tap mon code a 10 chiffres
+shot st-1a-code
+keys $CODE
+wait 3
+see Terrassement Essai
+shot st-1b-sa-page
+# 2. What is left to be paid
+tap ST-ESSAI-01
+see 1 470,04 TND
+shot st-2-reste
+back
+# 3. His team of today: three workers
+tap Mon équipe
+press Manœuvre : Plus
+press Manœuvre : Plus
+press Manœuvre : Plus
+shot st-3-equipe
+tap Envoyer
+wait 2
+# 4. A problem: the machine is broken
+tap Un problème
+tap Panne d'engin
+shot st-4-probleme
+tap Envoyer
+wait 2
+# 5. Why was the team of yesterday refused
+see Refusé : le nombre n'est pas juste
+say
+shot st-5-refuse
+# The end
