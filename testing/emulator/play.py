@@ -218,6 +218,7 @@ network(False)
 work()
 tap("Envoyer", scroll=False)
 time.sleep(8)  # the 5 seconds of « Annuler »
+allow()  # the first sending asks for the notices
 see("Travail", 30)
 tap("Mes envois")
 see("Sur le téléphone", 30, True)
