@@ -124,6 +124,33 @@ void main() {
     await closeApp(tester, phone);
   });
 
+  testWidgets('T431: « I do not agree » beside one payment, in French for '
+      'the office, and the answer of the office beside another line', (
+    tester,
+  ) async {
+    final phone = await openApp(tester, phone: his());
+    await touch(tester, 'Chantier A');
+    await tester.scrollUntilVisible(find.text(fr.hisTakenPayment), 200);
+    await tester.scrollUntilVisible(
+      find.text(fr.hisKept("Vous l'avez signée le 20")),
+      200,
+    );
+    expect(find.textContaining('Location'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('98,621'), 200);
+    await tester.ensureVisible(find.text(fr.hisDisagree).last);
+    await settle(tester);
+    await tester.tap(find.text(fr.hisDisagree).last);
+    await settle(tester);
+    await touch(tester, fr.hisNoNotReceived);
+    expect(phone.server.saidNo.single, {
+      'kind': 'PAYMENT',
+      'lineId': '00000000-0000-4000-8000-0000000000c1',
+      'reason': "Je n'ai pas reçu cet argent",
+    });
+    expect(find.text(fr.hisNoSent), findsOneWidget);
+    await closeApp(tester, phone);
+  });
+
   testWidgets('T383: a server of before says no work, his contracts stay', (
     tester,
   ) async {

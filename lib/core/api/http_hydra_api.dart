@@ -157,6 +157,24 @@ class HttpHydraApi implements HydraApi {
   );
 
   @override
+  Future<void> sayNo(
+    String token, {
+    required String contractId,
+    required String id,
+    required String kind,
+    required String lineId,
+    required String reason,
+  }) => _send(
+    _request('POST', '/api/sub/contracts/$contractId/answer', token: token)
+      ..body = jsonEncode({
+        'id': id,
+        'kind': kind,
+        'refId': lineId,
+        'reason': reason,
+      }),
+  );
+
+  @override
   Future<void> warningWord(
     String token,
     ManageWarning warning, {

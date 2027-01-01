@@ -946,6 +946,51 @@
   "hisPaidBefore": "Avant HYDRA",
   "hisPaidBack": "Rendu par vous",
   "hisNoWork": "Votre contrat n'a pas encore de travaux.",
+  "hisDisagree": "Je ne suis pas d'accord",
+  "hisNoWhy": "Qu'est-ce qui n'est pas juste ?",
+  "hisNoNotTaken": "Je n'ai pas pris ça",
+  "hisNoQuantity": "La quantité n'est pas juste",
+  "hisNoPrice": "Le prix n'est pas juste",
+  "hisNoNotReceived": "Je n'ai pas reçu cet argent",
+  "hisNoAmount": "Le montant n'est pas juste",
+  "hisNoSent": "Le bureau l'a reçu. Il vous répondra ici.",
+  "hisContested": "Vous contestez : {reason}",
+  "@hisContested": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "hisNotCounted": "Pas retiré tant que le bureau n'a pas répondu",
+  "hisKept": "Le bureau garde la ligne : {answer}",
+  "@hisKept": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "hisRight": "Le bureau vous donne raison : {answer}",
+  "@hisRight": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "hisWithheld": "dont {kept} gardés pour l'État, vous recevez {received}",
+  "@hisWithheld": {
+    "placeholders": {
+      "kept": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "hisNoWorkMissing": "Il manque du travail",
   "hisWrong": "Une ligne n'est pas juste ? Dites-le au bureau.",
   "hisDay": "Mon équipe",
   "hisProblem": "Un problème",

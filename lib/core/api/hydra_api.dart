@@ -61,6 +61,17 @@ abstract interface class HydraApi {
   /// decided before, or when what was read changed.
   Future<void> decide(String token, ManageDecision decision);
 
+  /// « Je ne suis pas d'accord » of a subcontractor, on one line of his account
+  /// (T431). Twice the same [id] is once. [kind]: ATTACHMENT, CHARGE, PAYMENT.
+  Future<void> sayNo(
+    String token, {
+    required String contractId,
+    required String id,
+    required String kind,
+    required String lineId,
+    required String reason,
+  });
+
   /// « Pas utile » on a warning of « Gestion », or [back] (T385).
   Future<void> warningWord(
     String token,

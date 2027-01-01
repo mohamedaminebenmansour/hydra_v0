@@ -215,6 +215,22 @@ class FakeServer implements HydraApi {
     decisions.add(decision);
   }
 
+  /// « Je ne suis pas d'accord » of a subcontractor, as it arrives (T431).
+  final saidNo = <Map<String, String>>[];
+
+  @override
+  Future<void> sayNo(
+    String token, {
+    required String contractId,
+    required String id,
+    required String kind,
+    required String lineId,
+    required String reason,
+  }) async {
+    _arrive(token);
+    saidNo.add({'kind': kind, 'lineId': lineId, 'reason': reason});
+  }
+
   /// « Pas utile » and « Annuler », as they arrive.
   final warningWords = <Map<String, Object?>>[];
 
