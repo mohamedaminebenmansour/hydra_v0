@@ -501,5 +501,18 @@
   "subMore": "{count, plural, other{بقي بعده: {count}}}",
   "subAnswer": "جواب لمقاول فرعي",
   "subYesSaid": "أكّدت",
-  "subNoSaid": "قلت لا"
+  "subNoSaid": "قلت لا",
+  "warnTitle": "قبل أن يتوقف العمل",
+  "warnStock": "{what}: قارب على النفاد",
+  "warnFuel": "{what}: مازوط أكثر من اللازم",
+  "warnMachine": "{what}: بلا أخبار",
+  "warnStockWhy": "بقي {left}. يخرج منه {perDay} كل يوم.",
+  "warnFuelWhy": "{litres} ل هذا الشهر، والعادة {expected} ل.",
+  "warnMachineWhy": "{days, plural, other{غير مكتوب في أي ورقة منذ: {days} يوم.}}",
+  "warnAsk": "اطلب",
+  "warnTeam": "اكتب عمله",
+  "warnFuelWhere": "يُفسَّر في المكتب: الآلات، المازوط.",
+  "warnUseless": "غير مفيد",
+  "warnAside": "وُضع جانبا",
+  "warnNotSaid": "لم يُسجَّل: يلزم الإنترنت."
 }

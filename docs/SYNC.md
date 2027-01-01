@@ -105,6 +105,7 @@ The app ignores fields it does not know, and a state it does not know is shown �
 - A decision is **not** an entry: no outbox, no second try. Without internet the page says « rien n'est décidé » and reads again when it can, because the answer may have been lost after the server decided.
 - The `seal` goes back as it came. 409 `MANAGE_CHANGED` or `MANAGE_DECIDED`: the sentence, then the new list.
 - Photos and papers come when they are on the screen and are never written on the phone.
+- « Pas utile » on a warning (T385) leaves at once too, and is never kept: without internet the phone says so.
 
 ## 12. The phone of a subcontractor (T381)
 - The code of the office says who it is for: `HYDRA-ST-…` or ten digits open `/api/sub/`, the others `/api/mobile/`. `SignedIn.his` keeps it in the safe.

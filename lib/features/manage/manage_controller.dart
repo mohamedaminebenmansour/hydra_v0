@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/hydra_api.dart';
 import '../../core/api/models/manage_answer.dart';
+import '../../core/api/models/manage_warning.dart';
 import '../../core/api/providers.dart';
 import '../../core/session/providers.dart';
 
@@ -103,6 +104,27 @@ class ManageController extends Notifier<Reading> {
     }
     await read();
     return const DecisionResult(Decided.done);
+  }
+
+  /// « Pas utile », or [back] with « Annuler » (T385). False: no internet, or
+  /// the warning is gone; the page is read again.
+  Future<bool> say(ManageWarning warning, {bool back = false}) async {
+    final token = ref.read(sessionProvider)?.token;
+    if (token == null) return false;
+    var done = true;
+    try {
+      await ref.read(hydraApiProvider).warningWord(token, warning, back: back);
+    } on HydraUnreachable {
+      done = false;
+    } on HydraRefusal catch (e) {
+      if (e.mustSignIn) {
+        await ref.read(sessionProvider.notifier).end();
+        return false;
+      }
+      done = false;
+    }
+    await read();
+    return done;
   }
 
   static Decided _why(String code) => switch (code) {

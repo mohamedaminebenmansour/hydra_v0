@@ -6,6 +6,7 @@ import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/evening_answer.dart';
 import 'package:hydra_v0/core/api/models/manage_answer.dart';
+import 'package:hydra_v0/core/api/models/manage_warning.dart';
 import 'package:hydra_v0/core/api/models/sign_in_answer.dart';
 import 'package:hydra_v0/core/capture/captured.dart';
 import 'package:hydra_v0/core/capture/ports.dart';
@@ -212,6 +213,19 @@ class FakeServer implements HydraApi {
     _arrive(token);
     if (decideError(decision) case final e?) throw e;
     decisions.add(decision);
+  }
+
+  /// « Pas utile » and « Annuler », as they arrive.
+  final warningWords = <Map<String, Object?>>[];
+
+  @override
+  Future<void> warningWord(
+    String token,
+    ManageWarning warning, {
+    required bool back,
+  }) async {
+    _arrive(token);
+    warningWords.add(warning.word(back: back));
   }
 
   /// The pictures of the server, by address.

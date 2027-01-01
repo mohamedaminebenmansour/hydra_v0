@@ -17,6 +17,7 @@ import 'decision_card.dart';
 import 'manage_controller.dart';
 import 'manage_words.dart';
 import 'server_photo.dart';
+import 'warning_card.dart';
 
 /// Gestion (T382): what waits for this person, four figures, the photos of the
 /// day. Two touches to decide, with internet only.
@@ -84,6 +85,13 @@ class _ManagementState extends ConsumerState<_Management> {
             NoticeBar(text: words.manageNothing, tone: StatusTone.ok),
           for (final card in cards) ...[card, const SizedBox(height: Hy.s3)],
           if (page.office > 0) Text(words.manageOffice(page.office)),
+          if (page.warnings.isNotEmpty) ...[
+            _Title(words.warnTitle),
+            for (final w in page.warnings) ...[
+              WarningCard(w),
+              const SizedBox(height: Hy.s3),
+            ],
+          ],
           _Title(words.managePhotos),
           if (page.photos.isEmpty)
             Text(words.manageNoPhotos)

@@ -1,6 +1,7 @@
 import 'models/entry_answers.dart';
 import 'models/evening_answer.dart';
 import 'models/manage_answer.dart';
+import 'models/manage_warning.dart';
 import 'models/sign_in_answer.dart';
 
 /// What the app asks the server. `HttpHydraApi` in the app, a fake in tests.
@@ -59,6 +60,13 @@ abstract interface class HydraApi {
   /// A decision of « Gestion » (T382). Throws [HydraRefusal] 409 when somebody
   /// decided before, or when what was read changed.
   Future<void> decide(String token, ManageDecision decision);
+
+  /// « Pas utile » on a warning of « Gestion », or [back] (T385).
+  Future<void> warningWord(
+    String token,
+    ManageWarning warning, {
+    required bool back,
+  });
 
   /// A picture of « Gestion », by its address.
   Future<List<int>> picture(String token, String path);

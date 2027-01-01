@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'manage_warning.dart';
+
 /// `GET /api/mobile/manage`: « Gestion » (SV28). The items, the figures and
 /// the rights are those of the office: the phone calculates none.
 @immutable
@@ -10,6 +12,7 @@ class ManageAnswer {
     required this.office,
     required this.figures,
     required this.photos,
+    this.warnings = const [],
   });
 
   factory ManageAnswer.fromJson(Map<String, dynamic> json) => ManageAnswer(
@@ -18,6 +21,7 @@ class ManageAnswer {
     office: json['office'] as int? ?? 0,
     figures: _all(json['figures'], ManageFigure.fromJson),
     photos: _all(json['photos'], DayPhoto.fromJson),
+    warnings: _all(json['warnings'], ManageWarning.fromJson),
   );
 
   /// Payments, orders and requests that wait for this person.
@@ -30,6 +34,9 @@ class ManageAnswer {
   final int office;
   final List<ManageFigure> figures;
   final List<DayPhoto> photos;
+
+  /// Three at most (T385). Empty with a server of before.
+  final List<ManageWarning> warnings;
 }
 
 List<T> _all<T>(Object? list, T Function(Map<String, dynamic>) read) => [

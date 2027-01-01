@@ -1045,5 +1045,66 @@
   },
   "subAnswer": "Réponse à un sous-traitant",
   "subYesSaid": "Vous avez confirmé",
-  "subNoSaid": "Vous avez dit non"
+  "subNoSaid": "Vous avez dit non",
+  "warnTitle": "Avant que ça bloque",
+  "warnStock": "{what} : bientôt fini",
+  "@warnStock": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "warnFuel": "{what} : trop de gasoil",
+  "@warnFuel": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "warnMachine": "{what} : sans nouvelle",
+  "@warnMachine": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "warnStockWhy": "Reste {left}. Il en sort {perDay} par jour.",
+  "@warnStockWhy": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "perDay": {
+        "type": "String"
+      }
+    }
+  },
+  "warnFuelWhy": "{litres} L ce mois, d'habitude {expected} L.",
+  "@warnFuelWhy": {
+    "placeholders": {
+      "litres": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "warnMachineWhy": "{days, plural, one{Sur aucune fiche depuis {days} jour.} other{Sur aucune fiche depuis {days} jours.}}",
+  "@warnMachineWhy": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "warnAsk": "Demander",
+  "warnTeam": "Écrire son travail",
+  "warnFuelWhere": "À expliquer au bureau : Engins, Gasoil.",
+  "warnUseless": "Pas utile",
+  "warnAside": "Mise de côté",
+  "warnNotSaid": "Pas noté : il faut internet."
 }

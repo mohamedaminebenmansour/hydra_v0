@@ -501,5 +501,18 @@
   "subMore": "{count, plural, one{{count} more after this one} other{{count} more after this one}}",
   "subAnswer": "Answer to a subcontractor",
   "subYesSaid": "You confirmed",
-  "subNoSaid": "You said no"
+  "subNoSaid": "You said no",
+  "warnTitle": "Before it stops",
+  "warnStock": "{what}: almost finished",
+  "warnFuel": "{what}: too much fuel",
+  "warnMachine": "{what}: no news",
+  "warnStockWhy": "{left} left. {perDay} goes out a day.",
+  "warnFuelWhy": "{litres} L this month, usually {expected} L.",
+  "warnMachineWhy": "{days, plural, one{On no sheet for {days} day.} other{On no sheet for {days} days.}}",
+  "warnAsk": "Ask for it",
+  "warnTeam": "Write its work",
+  "warnFuelWhere": "To explain at the office: Machines, Fuel.",
+  "warnUseless": "Not useful",
+  "warnAside": "Put aside",
+  "warnNotSaid": "Not noted: internet is needed."
 }

@@ -8,6 +8,7 @@ import 'hydra_api.dart';
 import 'models/entry_answers.dart';
 import 'models/evening_answer.dart';
 import 'models/manage_answer.dart';
+import 'models/manage_warning.dart';
 import 'models/sign_in_answer.dart';
 
 /// One connection, reused: each new one keeps the radio awake (PERFORMANCE §1).
@@ -153,6 +154,16 @@ class HttpHydraApi implements HydraApi {
   Future<void> decide(String token, ManageDecision decision) => _send(
     _request('POST', '/api/mobile/manage/decide', token: token)
       ..body = jsonEncode(decision.toJson()),
+  );
+
+  @override
+  Future<void> warningWord(
+    String token,
+    ManageWarning warning, {
+    required bool back,
+  }) => _send(
+    _request('POST', '/api/mobile/manage/warnings', token: token)
+      ..body = jsonEncode(warning.word(back: back)),
   );
 
   @override

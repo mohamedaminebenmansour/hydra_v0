@@ -194,6 +194,11 @@ void main() {
 
   test('« Gestion »: what is read, and a decision (T382)', () async {
     final page = ManageAnswer.fromJson(json('manage-response'));
+    expect(page.warnings, hasLength(3));
+    expect(
+      page.warnings.first.word(back: false),
+      json('manage-warning-request'),
+    );
     final pay = page.steps.first;
     expect((pay.type, pay.amount, pay.photo), (StepType.payment, 1250.5, true));
     expect(page.steps.last.lines.single.price, 15);

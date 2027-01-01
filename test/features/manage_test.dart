@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/l10n/app_localizations_fr.dart';
+import 'package:hydra_v0/features/manage/warning_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../testing/phone.dart';
@@ -11,9 +12,9 @@ final words = L10nFr();
 
 /// T382, « Gestion »: two touches, with internet only, never queued.
 void main() {
-  FakePhone manager({Map<String, dynamic>? page}) {
-    final phone = FakePhone();
-    final start = jsonDecode(startPage(site: false)) as Map<String, dynamic>
+  FakePhone manager({Map<String, dynamic>? page, bool site = false}) {
+    final phone = FakePhone(site: site);
+    final start = jsonDecode(startPage(site: site)) as Map<String, dynamic>
       ..['manages'] = true;
     phone.server.pages[HydraPage.start] = Fetched(jsonEncode(start), 'm');
     phone.server.pages[HydraPage.manage] = Fetched(
@@ -157,6 +158,56 @@ void main() {
     final phone = await openApp(tester);
     expect(find.text(words.tabMine), findsOneWidget);
     expect(find.text(words.manageTitle), findsNothing);
+    await closeApp(tester, phone);
+  });
+
+  /// T385: one press opens what to do; « Pas utile » goes at once.
+  Finder warning(String title) =>
+      find.ancestor(of: find.text(title), matching: find.byType(WarningCard));
+
+  Future<void> seeWarnings(WidgetTester tester) async {
+    await tester.scrollUntilVisible(
+      find.text(words.warnStock('Tube DN 200')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await settle(tester);
+  }
+
+  testWidgets('T385: the material of a warning is asked in one press', (
+    tester,
+  ) async {
+    final phone = manager(site: true);
+    await open(tester, phone);
+    await seeWarnings(tester);
+    expect(
+      find.text(words.warnStockWhy('10 ML', '9 ML')),
+      findsOneWidget,
+      reason: 'the reason, in figures',
+    );
+    await tap(tester, find.text(words.warnAsk));
+    expect(find.text(words.need), findsWidgets);
+    expect(find.textContaining('Tube DN 200'), findsWidgets);
+    expect(phone.server.entries, isEmpty, reason: 'nothing leaves alone');
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('T385: « Pas utile », then « Annuler »', (tester) async {
+    final phone = manager();
+    await open(tester, phone);
+    await seeWarnings(tester);
+    expect(find.text(words.warnAsk), findsNothing, reason: 'an old server');
+    await tap(
+      tester,
+      find.descendant(
+        of: warning(words.warnStock('Tube DN 200')),
+        matching: find.text(words.warnUseless),
+      ),
+    );
+    final given = jsonDecode(example('manage-warning-request')) as Map;
+    expect(phone.server.warningWords.single, given);
+    await tap(tester, find.text(words.undo));
+    expect(phone.server.warningWords.last['back'], isTrue);
     await closeApp(tester, phone);
   });
 }
