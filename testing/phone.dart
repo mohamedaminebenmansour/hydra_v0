@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,7 @@ import 'package:hydra_v0/core/session/providers.dart';
 import 'package:hydra_v0/core/session/test_version.dart';
 import 'package:hydra_v0/core/session/token_store.dart';
 import 'package:hydra_v0/core/sync/providers.dart';
+import 'package:hydra_v0/core/ui/tokens.dart';
 import 'package:material_ui/material_ui.dart' show Icons, TextField;
 
 import 'fakes.dart';
@@ -234,4 +236,20 @@ Future<void> closeApp(WidgetTester tester, FakePhone phone) async {
   phone.container.dispose();
   await tester.pump(const Duration(seconds: 10));
   await phone.db.close();
+}
+
+/// The real letters of Android, from the Flutter tools, for a test that
+/// measures a width. Arabic has none there: its squares are wider than the
+/// real letters, so a page that holds them holds the real ones.
+Future<void> loadLetters() async {
+  final tools = File(Platform.resolvedExecutable).parent.parent;
+  final sdk = Platform.environment['FLUTTER_ROOT'] ?? tools.parent.path;
+  final letters = FontLoader(Hy.font);
+  for (final weight in ['Regular', 'Medium', 'Bold']) {
+    final file = File(
+      '$sdk/bin/cache/artifacts/material_fonts/Roboto-$weight.ttf',
+    );
+    letters.addFont(Future.value(file.readAsBytesSync().buffer.asByteData()));
+  }
+  await letters.load();
 }

@@ -42,7 +42,7 @@ class StatusChip extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: Hy.textSmall,
-                color: tone.color,
+                color: Hy.ink,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -108,7 +108,7 @@ class NoticeBar extends StatelessWidget {
                       text,
                       style: TextStyle(
                         fontSize: Hy.text,
-                        color: tone.color,
+                        color: Hy.ink,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

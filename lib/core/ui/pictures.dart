@@ -139,7 +139,14 @@ class PicTitle extends StatelessWidget {
         color: tone?.color ?? Hy.ink,
         ground: Hy.ground,
       ),
-      Flexible(child: Text(label)),
+      // With a large text the title becomes a little smaller, never « Mes e… ».
+      Flexible(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(label),
+        ),
+      ),
     ],
   );
 }
