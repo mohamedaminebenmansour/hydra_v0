@@ -72,6 +72,17 @@ def find(words):
     return None
 
 
+def here(words):
+    """On a slow machine a finger that scrolls can be read by Android as « go home ». The person opens the app again. An app that died is a fault, and says so."""
+    if "launcher" not in phone.app_current().get("package", ""):
+        return
+    if not adb("pidof", APP):
+        died = subprocess.run(["adb", "logcat", "-d", "-b", "crash"], capture_output=True, text=True).stdout
+        raise SystemExit(f"the app died while looking for « {words} »:\n{died[-4000:]}")
+    print("note  Android showed its first page while looking for", words, "; the app lives, opened again", flush=True)
+    start()
+
+
 def see(words, seconds=30, scroll=False):
     end, turn = time.time() + seconds, 0
     while time.time() < end:
@@ -81,6 +92,7 @@ def see(words, seconds=30, scroll=False):
         if "Allow HYDRA" in text():
             allow()  # Android asks when it wants: a slow machine asks later
             continue
+        here(words)
         turn += 1
         if scroll and turn % 2 == 0:
             phone.swipe_ext("up" if turn % 12 < 8 else "down", scale=0.5)
@@ -299,7 +311,13 @@ good("corrects and sends", "the correction names the first one", last("corrects_
 
 until("its photo arrives", lambda: photos(fixed) >= 1)
 
-metres = sql(f"select count(*), min(from_pk), max(to_pk) from lin_measure where entry_id = '{fixed}'")
+# What a phone says of a line is in lin_seen; the office writes lin_measure only when it accepts. The correction keeps the place of what it corrects.
+both = f"'{entry}', '{fixed}'"
+metres = sql(
+    "select count(*), min(from_pk), max(to_pk) from lin_seen s"
+    f" where (s.id in ({both}) or s.entry_id in ({both})) and s.cancelled_at is null and s.implied_by is null"
+    " and s.id not in (select hydra_seen_away(s.org_id))"
+)
 good("the metres of the trench are said once", metres, metres.startswith("1|"))
 good("two entries in all: the refused one and its correction", new(), new() == 2)
 twice = sql(f"select count(*) from (select 1 from site_media where entry_id in ('{entry}', '{fixed}') group by entry_id, sha256 having count(*) > 1) x")
