@@ -6,6 +6,7 @@ import 'entry_place.dart';
 import 'machine_line.dart';
 import 'message_facts.dart';
 import 'need_facts.dart';
+import 'sub_facts.dart';
 import 'team_line.dart';
 
 /// What the server calls each kind of fact.
@@ -34,7 +35,10 @@ enum EntryKind {
   took('TOOK'),
 
   /// « Fin de journée »: the day of a site is said complete (T374).
-  day('DAY');
+  day('DAY'),
+
+  /// Our foreman answers what a subcontractor proposes (T384).
+  proposal('PROPOSAL');
 
   const EntryKind(this.word);
 
@@ -46,7 +50,7 @@ enum EntryKind {
   bool get isNeed => this == need || this == took;
 
   /// Received is the end: the office has nothing to answer.
-  bool get isEnd => this == reply || this == day;
+  bool get isEnd => this == reply || this == day || this == proposal;
   String get sentAs => isMessage
       ? message.word
       : isNeed
@@ -87,6 +91,7 @@ class EntryDraft {
     this.said = const MessageFacts(),
     this.need,
     this.arrival = const ArrivalFacts(),
+    this.sub,
   });
 
   factory EntryDraft.fromJson(Map<String, dynamic> json) => EntryDraft(
@@ -135,6 +140,7 @@ class EntryDraft {
         ? null
         : NeedFacts.fromJson(json['need'] as Map<String, dynamic>),
     arrival: ArrivalFacts.fromJson(json),
+    sub: SubFacts.of(json),
   );
 
   /// `taken`: beside the need, or on a line of the server.
@@ -190,6 +196,9 @@ class EntryDraft {
   /// « C'est arrivé » only.
   final ArrivalFacts arrival;
 
+  /// Between a subcontractor and our foreman only.
+  final SubFacts? sub;
+
   Iterable<CapturedFile> get photos =>
       files.where((f) => f.kind == MediaKind.photo);
   CapturedFile? get voice =>
@@ -214,7 +223,7 @@ class EntryDraft {
   /// What gives the entry its sense is there (rule 4 of DESIGN.md).
   bool get canSend => switch (kind) {
     // What is missing is said on the page; closing is never refused.
-    EntryKind.day => true,
+    EntryKind.day || EntryKind.proposal => true,
     EntryKind.team => team.isNotEmpty || machines.isNotEmpty,
     EntryKind.shared => voices.isNotEmpty && said.speaker != null,
     EntryKind.money => (amount ?? 0) > 0 && boxId != null,
@@ -269,6 +278,7 @@ class EntryDraft {
     said: said ?? this.said,
     need: need == null ? this.need : need(),
     arrival: arrival ?? this.arrival,
+    sub: sub,
     place: place == null ? this.place : place(),
     boxId: boxId == null ? this.boxId : boxId(),
     articleId: articleId == null ? this.articleId : articleId(),
@@ -312,6 +322,7 @@ class EntryDraft {
     'position': position?.toJson(),
     'place': _placeForServer,
     if (kind == EntryKind.day) 'day': _day,
+    ...?sub?.toServer(),
     if (kind.isMessage) ..._messageForServer,
     if (kind.isNeed) 'need': need?.toServer(taken: kind == EntryKind.took),
   }..removeWhere((_, value) => value == null);

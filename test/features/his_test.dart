@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
+import 'package:hydra_v0/core/entries/entry_repository.dart';
 import 'package:hydra_v0/core/l10n/app_localizations.dart';
 import 'package:hydra_v0/core/session/token_store.dart';
+import 'package:hydra_v0/core/sync/network_port.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../testing/fakes.dart';
@@ -136,6 +140,88 @@ void main() {
     final phone = await openApp(tester);
     expect(find.text(fr.work), findsOneWidget);
     expect(find.text(fr.hisContracts), findsNothing);
+    await closeApp(tester, phone);
+  });
+
+  /// Up to the top, then once more: the pages are read again.
+  Future<void> pull(WidgetTester tester) async {
+    for (var i = 0; i < 2; i++) {
+      await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
+      await settle(tester);
+    }
+    await settle(tester);
+  }
+
+  /// What he sent, as the server reads it.
+  Map<String, dynamic> only(FakePhone phone) =>
+      phone.server.entries.values.single;
+
+  testWidgets('T384: his team from lists, nothing typed, then the answer', (
+    tester,
+  ) async {
+    final phone = await openApp(tester, phone: his());
+    await touch(tester, fr.hisDay);
+    expect(find.text(fr.teamNobody), findsOneWidget);
+    await tester.tap(find.byTooltip('Maçon : ${fr.more}'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Maçon : ${fr.more}'));
+    await settle(tester);
+    await seeOnHome(tester, fr.machineAdd);
+    await touch(tester, fr.machineAdd);
+    expect(
+      find.byType(TextField),
+      findsNothing,
+      reason: 'never the name of a person',
+    );
+    await tester.tapAt(const Offset(20, 20));
+    await settle(tester);
+    await touch(tester, fr.send);
+    expect(find.text(fr.hisStatePhone), findsOneWidget);
+    phone.clock.add(EntryRepository.undoTime);
+    await tester.pump(const Duration(seconds: 6));
+    await settle(tester);
+    final sent = only(phone);
+    expect(sent['kind'], 'TEAM');
+    expect(sent['contractId'], '00000000-0000-4000-8000-0000000000f3');
+    expect(sent['team'], [
+      {'trade': 'Maçon', 'count': 2, 'hours': 8},
+    ]);
+    expect(find.text(fr.hisStateWaits), findsOneWidget);
+    phone.server.pages[HydraPage.hisMine] = Fetched(
+      example('sub-entries-response'),
+      '1',
+    );
+    await pull(tester);
+    expect(find.text(fr.hisStateNo(fr.hisNoCount)), findsOneWidget);
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('T384: his problem, kept without internet', (tester) async {
+    final phone = await openApp(tester, phone: his());
+    phone.network.link = Network.none;
+    await touch(tester, fr.hisProblem);
+    expect(find.text(fr.hisNotSaid), findsOneWidget);
+    await touch(tester, fr.problemMachine);
+    await touch(tester, fr.send);
+    phone.clock.add(EntryRepository.undoTime);
+    await tester.pump(const Duration(seconds: 6));
+    await settle(tester);
+    expect(phone.server.entries, isEmpty);
+    expect(find.text(fr.hisStatePhone), findsOneWidget);
+    phone.network.link = Network.wifi;
+    await pull(tester);
+    expect(only(phone)['category'], 'PANNE_ENGIN');
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('T384: a server of before asks him nothing', (tester) async {
+    final phone = his();
+    final old = jsonDecode(example('sub-start-response')) as Map
+      ..remove('words');
+    phone.server.pages[HydraPage.his] = Fetched(jsonEncode(old), '1');
+    await openApp(tester, phone: phone);
+    expect(find.text('Chantier A'), findsOneWidget);
+    expect(find.text(fr.hisDay), findsNothing);
     await closeApp(tester, phone);
   });
 }

@@ -945,5 +945,105 @@
   "hisPaidBefore": "Avant HYDRA",
   "hisPaidBack": "Rendu par vous",
   "hisNoWork": "Votre contrat n'a pas encore de travaux.",
-  "hisWrong": "Une ligne n'est pas juste ? Dites-le au bureau."
+  "hisWrong": "Une ligne n'est pas juste ? Dites-le au bureau.",
+  "hisDay": "Mon équipe",
+  "hisProblem": "Un problème",
+  "hisDayHelp": "Le chef de chantier confirme. Avant son oui, rien ne compte.",
+  "hisSent": "Ce que j'ai envoyé",
+  "hisSentTeam": "Mon équipe, {day}",
+  "@hisSentTeam": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "hisSentProblem": "Problème, {day}",
+  "@hisSentProblem": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "hisStateWaits": "Attend le oui du chef de chantier",
+  "hisStateYes": "Confirmé",
+  "hisStateNo": "Refusé : {reason}",
+  "@hisStateNo": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "hisStatePhone": "Encore sur ce téléphone",
+  "hisStateStopped": "Pas parti : {reason}",
+  "@hisStateStopped": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "hisNoCount": "le nombre n'est pas juste",
+  "hisNoAbsent": "pas vu sur le chantier",
+  "hisNoKnown": "déjà dit au bureau",
+  "hisNoReplaced": "remplacé par votre nouvel envoi",
+  "hisNoSilent": "personne n'a répondu, voyez le chef",
+  "hisNoteHint": "Dites-le en quelques mots (facultatif)",
+  "hisNotSaid": "Choisissez le type de problème.",
+  "subSays": "{company} dit, {day}",
+  "@subSays": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "subTradeLine": "{count} {trade}, {hours} h",
+  "@subTradeLine": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "trade": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "subMachineLine": "{name}, {state}",
+  "@subMachineLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "subConfirm": "Oui, c'est juste",
+  "subConfirmProblem": "Oui, je le signale",
+  "subNo": "Non",
+  "subWhy": "Pourquoi non ?",
+  "subNoCount": "Le nombre n'est pas juste",
+  "subNoAbsent": "Pas vu sur le chantier",
+  "subNoKnown": "Déjà dit au bureau",
+  "subMore": "{count, plural, one{Encore {count} envoi après celui-ci} other{Encore {count} envois après celui-ci}}",
+  "@subMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subAnswer": "Réponse à un sous-traitant",
+  "subYesSaid": "Vous avez confirmé",
+  "subNoSaid": "Vous avez dit non"
 }

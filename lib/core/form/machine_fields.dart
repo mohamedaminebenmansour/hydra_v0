@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/api/models/start_answer.dart';
-import '../../core/entries/machine_line.dart';
-import '../../core/l10n/app_localizations.dart';
-import '../../core/l10n/languages.dart';
-import '../../core/ui/cards.dart';
-import '../../core/ui/pick_sheet.dart';
-import '../../core/ui/pictures.dart';
-import '../../core/ui/tokens.dart';
-import 'add_button.dart';
+import '../api/models/start_answer.dart';
+import '../entries/machine_line.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/languages.dart';
+import '../ui/add_button.dart';
+import '../ui/cards.dart';
+import '../ui/pick_sheet.dart';
+import '../ui/pictures.dart';
+import '../ui/tokens.dart';
 
 /// The machines of the day, ours or of a subcontractor: one touch says that a
 /// machine worked, or why it did not. A machine not touched is not said.
@@ -19,6 +19,7 @@ class MachineFields extends StatelessWidget {
     required this.machines,
     required this.hours,
     required this.onChanged,
+    this.free = true,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class MachineFields extends StatelessWidget {
   /// Hours of a machine that worked, the same as those of the people.
   final num hours;
   final ValueChanged<List<MachineLine>> onChanged;
+
+  /// A machine that is not in the list may be typed.
+  final bool free;
 
   @override
   Widget build(BuildContext context) {
@@ -105,8 +109,12 @@ class MachineFields extends StatelessWidget {
       context,
       title: words.machineAdd,
       searchLabel: words.machine,
-      create: (typed) =>
-          Choice(MachineLine(name: typed, hours: hours), words.teamNew(typed)),
+      create: free
+          ? (typed) => Choice(
+              MachineLine(name: typed, hours: hours),
+              words.teamNew(typed),
+            )
+          : null,
       choices: [
         for (final m in known)
           if (!rows.any(m.isSame))

@@ -34,7 +34,8 @@
 | A shared piece of `core/ui` | Every screen that uses it, large text, the three languages | |
 | The text of a button | The three languages, recorded name, help page, touch test | ● |
 | « Gestion » (`mobile/manage` on the server: codes of `looks`, `why`, `figures`) | `manage_words.dart` and the three languages (an unknown code gets a general sentence), `manage-response.json` in both repositories, `manage_test.dart` | |
-| The account of a subcontractor (`subaccess/` on the server, `/api/sub/`) | `HydraPage.his` and `hisWork`, `HisAnswer`, `HisWork`, `features/his/`, `SignedIn.his`, the redirection of `app/router.dart`, `Sync._readHis`; `sub-*.json` in both repositories, `his_test.dart` | |
+| The account of a subcontractor (`subaccess/` on the server, `/api/sub/`) | `HydraPage.his`, `hisWork` and `hisMine`, `HisAnswer`, `HisWork`, `features/his/`, `SignedIn.his`, the redirection of `app/router.dart`, `SyncEngine(his:)`, `SubFacts`; `sub-*.json` in both repositories, `his_test.dart` | |
+| What a subcontractor proposes (`SubProposals`, `SubAnswers` on the server) | `SubFacts`, `EntryKind.proposal`, `SubProposal`, `features/home/sub_bar.dart`, `features/his/his_day_page.dart`, `his_problem_page.dart`, `his_sent.dart`; `core/form/machine_fields.dart` and `hours_card.dart` serve « Équipe » too; `proposal-*.json` in both repositories, `sub_bar_test.dart` | |
 | The home page | Budget of five buttons, rights, both faces | |
 | A setting of the company | Default in the app, server setting, screen « Entreprise », what an old app does | |
 | A package | Its adapter only. If a feature changes too, the adapter was wrong | |

@@ -11,13 +11,10 @@ import '../entries/entry.dart';
 import '../entries/entry_repository.dart';
 import '../entries/providers.dart';
 import '../session/heard_voices.dart';
-import '../session/kept_answers.dart';
 import '../session/news_choice.dart';
 import '../session/providers.dart';
-import '../session/token_store.dart';
 import 'background_job.dart';
 import 'cleaning.dart';
-import 'his_pages.dart';
 import 'network_port.dart';
 import 'office_news.dart';
 import 'office_voices.dart';
@@ -107,7 +104,6 @@ class Sync extends Notifier<SyncStatus> {
     final person = ref.read(sessionProvider);
     final kept = ref.read(keptAnswersProvider);
     if (person == null || person.ended || kept == null) return null;
-    if (person.his) return _readHis(person, kept);
     state = SyncStatus(sending: true, offline: state.offline);
     SyncResult? result;
     try {
@@ -122,9 +118,10 @@ class Sync extends Notifier<SyncStatus> {
         token: person.token,
         now: ref.read(clockProvider),
         photosOnWifi: ref.read(settingProvider).photosOnWifi,
+        his: person.his,
       );
       result = await engine.run(byPerson: byPerson);
-      if (ref.mounted) await _tell(engine.news);
+      if (ref.mounted && !person.his) await _tell(engine.news);
       if (!ref.mounted) return result;
       if (result == SyncResult.mustSignIn) {
         await ref.read(sessionProvider.notifier).end();
@@ -139,22 +136,6 @@ class Sync extends Notifier<SyncStatus> {
     if (!ref.mounted) return result;
     state = SyncStatus(offline: result == SyncResult.offline);
     await remind();
-    return result;
-  }
-
-  /// The phone of a subcontractor asks his own page and nothing else (T381).
-  Future<SyncResult> _readHis(SignedIn person, KeptAnswers kept) async {
-    state = SyncStatus(sending: true, offline: state.offline);
-    final result = await readHis(
-      ref.read(hydraApiProvider),
-      kept,
-      person.token,
-    );
-    if (!ref.mounted) return result;
-    if (result == SyncResult.mustSignIn) {
-      await ref.read(sessionProvider.notifier).end();
-    }
-    if (ref.mounted) state = SyncStatus(offline: result == SyncResult.offline);
     return result;
   }
 

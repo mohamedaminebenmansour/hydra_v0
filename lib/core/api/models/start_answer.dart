@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'speaker.dart';
+import 'sub_proposal.dart';
 
 /// `GET /api/mobile/start`: what the app needs to work without internet.
 @immutable
@@ -133,6 +134,7 @@ class Site {
     this.machines = const [],
     this.usual = const [],
     this.awaited = const [],
+    this.proposals = const [],
   });
 
   factory Site.fromJson(Map<String, dynamic> json) => Site(
@@ -163,6 +165,10 @@ class Site {
       for (final o in json['awaited'] as List? ?? const [])
         Awaited.fromJson(o as Map<String, dynamic>),
     ],
+    proposals: [
+      for (final p in json['proposals'] as List? ?? const [])
+        SubProposal.fromJson(p as Map<String, dynamic>),
+    ],
   );
 
   final String id;
@@ -187,6 +193,9 @@ class Site {
 
   /// The orders this site still waits for, the first awaited first (T372).
   final List<Awaited> awaited;
+
+  /// What his subcontractors say, to confirm (T384).
+  final List<SubProposal> proposals;
 
   /// The name of the subcontractor of this contract.
   String? companyName(String? contractId) {

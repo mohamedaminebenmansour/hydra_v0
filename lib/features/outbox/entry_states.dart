@@ -44,6 +44,14 @@ class EntryStates extends StatelessWidget {
     if (entry.draft.kind == EntryKind.day) {
       return entry.state == EntryState.accepted ? words.dayClosed : null;
     }
+    if (entry.draft.kind == EntryKind.proposal) {
+      final yes = entry.draft.sub?.accepted ?? false;
+      return entry.state != EntryState.accepted
+          ? null
+          : yes
+          ? words.subYesSaid
+          : words.subNoSaid;
+    }
     if (entry.draft.kind == EntryKind.reply) {
       return entry.state == EntryState.accepted ? words.replyGone : null;
     }

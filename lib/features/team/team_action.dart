@@ -6,17 +6,18 @@ import '../../core/entries/entry_draft.dart';
 import '../../core/entries/team_line.dart';
 import '../../core/form/entry_action.dart';
 import '../../core/form/entry_form.dart';
+import '../../core/form/hours_card.dart';
 import '../../core/form/looks.dart';
+import '../../core/form/machine_fields.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/dates.dart';
 import '../../core/l10n/languages.dart';
 import '../../core/session/providers.dart';
+import '../../core/ui/add_button.dart';
 import '../../core/ui/cards.dart';
 import '../../core/ui/pick_sheet.dart';
 import '../../core/ui/pictures.dart';
 import '../../core/ui/tokens.dart';
-import 'add_button.dart';
-import 'machine_fields.dart';
 
 /// Équipe: who is present today, by trade. At the office it is the sheet of
 /// the day. Said again the same day, it replaces the people of the sheet.
@@ -97,7 +98,7 @@ class TeamFields extends ConsumerWidget {
             onChanged: (now) => form.change((d) => d.copyWith(machines: now)),
           ),
         if (team.isNotEmpty || draft.machines.any((m) => m.idle == null))
-          _Hours(
+          HoursCard(
             team: team,
             hours: hours ?? _usualHours,
             onChanged: (to) => form.change((d) => _withHours(d, to)),
@@ -230,35 +231,6 @@ class _LastTeam extends StatelessWidget {
       value: words.people(lines.people.round()),
       hint: words.teamTake,
       onTap: () => onTake(lines),
-    );
-  }
-}
-
-/// The same hours for all, the usual case. Other hours are kept until touched.
-class _Hours extends StatelessWidget {
-  const _Hours({
-    required this.team,
-    required this.hours,
-    required this.onChanged,
-  });
-
-  final List<TeamLine> team;
-  final num hours;
-  final ValueChanged<num> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = L10n.of(context);
-    final mixed = team.any((l) => l.hours != hours);
-    return StepCard(
-      pic: Pic.clock,
-      label: words.teamHours,
-      detail: mixed ? words.teamHoursMixed : null,
-      value: words.number(hours),
-      lessLabel: words.less,
-      moreLabel: words.more,
-      onLess: hours <= 1 ? null : () => onChanged(hours - 1),
-      onMore: hours >= 24 ? null : () => onChanged(hours + 1),
     );
   }
 }

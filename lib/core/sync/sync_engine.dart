@@ -31,6 +31,7 @@ class SyncEngine {
     required this.token,
     required this.now,
     required this.photosOnWifi,
+    this.his = false,
   });
 
   final HydraApi api;
@@ -43,6 +44,9 @@ class SyncEngine {
   final String token;
   final DateTime Function() now;
   final bool photosOnWifi;
+
+  /// The phone of a subcontractor: his addresses and nothing of the company.
+  final bool his;
 
   /// What the office did since the last time.
   final news = <OfficeNews>[];
@@ -59,6 +63,7 @@ class SyncEngine {
     if (link == Network.none) return SyncResult.offline;
     try {
       await _sendEntries(all: byPerson);
+      if (his) return await _readHis();
       await _sayHeard();
       final problem = await _readAnswers();
       if (problem != null && problem.nothingRead) return SyncResult.offline;
@@ -78,6 +83,21 @@ class SyncEngine {
     } on HydraRefusal catch (e) {
       if (e.mustSignIn) return SyncResult.mustSignIn;
       rethrow;
+    }
+  }
+
+  /// His contracts, his work, and what became of what he proposed.
+  Future<SyncResult> _readHis() async {
+    try {
+      await _read(HydraPage.his);
+      await _readNew(HydraPage.hisWork);
+      if (await _readNew(HydraPage.hisMine) case final body?) {
+        await outbox.applyMine(body);
+      }
+      return SyncResult.done;
+    } on HydraRefusal catch (e) {
+      // Refused for a reason of the company: what was read stays.
+      return e.mustSignIn ? SyncResult.mustSignIn : SyncResult.offline;
     }
   }
 
@@ -117,9 +137,12 @@ class SyncEngine {
     final Map<String?, EntryResult> answers;
     try {
       answers = {
-        for (final a in await api.sendEntries(token, [
-          for (final row in rows) _toServer(row),
-        ], sentAt: now()))
+        for (final a in await api.sendEntries(
+          token,
+          [for (final row in rows) _toServer(row)],
+          sentAt: now(),
+          his: his,
+        ))
           a.id: a,
       };
     } on Exception catch (e) {

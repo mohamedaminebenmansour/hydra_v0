@@ -81,9 +81,11 @@ class HttpHydraApi implements HydraApi {
     String token,
     List<Map<String, dynamic>> entries, {
     required DateTime sentAt,
+    bool his = false,
   }) async {
+    final page = his ? HydraPage.hisMine : HydraPage.mine;
     final answer = await _send(
-      _request('POST', '/api/mobile/entries', token: token)
+      _request('POST', page.path, token: token)
         ..body = jsonEncode({
           'sentAt': sentAt.toUtc().toIso8601String(),
           'entries': entries,

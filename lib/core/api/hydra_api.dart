@@ -32,11 +32,13 @@ abstract interface class HydraApi {
   /// The answer of one address, or null when nothing changed since [etag].
   Future<Fetched?> fetch(String token, HydraPage page, {String? etag});
 
-  /// One answer per entry: a bad one never stops the others.
+  /// One answer per entry: a bad one never stops the others. [his]: what a
+  /// subcontractor proposes (T384).
   Future<List<EntryResult>> sendEntries(
     String token,
     List<Map<String, dynamic>> entries, {
     required DateTime sentAt,
+    bool his = false,
   });
 
   /// What the office holds of one day (yyyy-MM-dd) of one site.
@@ -69,7 +71,8 @@ enum HydraPage {
   places('/api/mobile/places'),
   manage('/api/mobile/manage'),
   his('/api/sub/start'),
-  hisWork('/api/sub/work');
+  hisWork('/api/sub/work'),
+  hisMine('/api/sub/entries');
 
   const HydraPage(this.path);
   final String path;

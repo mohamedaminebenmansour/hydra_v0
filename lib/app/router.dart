@@ -8,7 +8,9 @@ import '../core/l10n/app_localizations.dart';
 import '../core/session/providers.dart';
 import '../core/ui/pictures.dart';
 import '../core/ui/tokens.dart';
+import '../features/his/his_day_page.dart';
 import '../features/his/his_page.dart';
+import '../features/his/his_problem_page.dart';
 import '../features/his/his_work_page.dart';
 import '../features/home/home_page.dart';
 import '../features/left/left_page.dart';
@@ -44,6 +46,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'work/:id',
             builder: (_, state) =>
                 HisWorkPage(contractId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'day/:id',
+            builder: (_, state) =>
+                HisDayPage(contractId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'problem/:id',
+            builder: (_, state) =>
+                HisProblemPage(contractId: state.pathParameters['id']!),
           ),
         ],
       ),

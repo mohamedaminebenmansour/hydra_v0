@@ -208,6 +208,7 @@ class EntryCard extends ConsumerWidget {
           },
           EntryKind.team => words.team,
           EntryKind.day => words.evening,
+          EntryKind.proposal => words.subAnswer,
           EntryKind.money => words.askMoney,
           EntryKind.message || EntryKind.shared => words.say,
           EntryKind.reply => words.replyMine,

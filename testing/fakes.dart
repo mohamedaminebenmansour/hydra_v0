@@ -128,6 +128,7 @@ class FakeServer implements HydraApi {
     String token,
     List<Map<String, dynamic>> sent, {
     required DateTime sentAt,
+    bool his = false,
   }) async {
     _arrive(token);
     if (sent.any((e) => deadly.contains(e['id']))) throw const HydraFailed(500);

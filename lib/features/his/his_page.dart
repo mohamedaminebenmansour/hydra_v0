@@ -11,16 +11,13 @@ import '../../core/l10n/languages.dart';
 import '../../core/session/language.dart';
 import '../../core/session/providers.dart';
 import '../../core/sync/providers.dart';
-import '../../core/ui/cards.dart';
 import '../../core/ui/language_choice.dart';
-import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/tokens.dart';
+import 'his_contract_card.dart';
+import 'his_send.dart';
+import 'his_sent.dart';
 import 'his_work_page.dart';
-
-final _hisProvider = StreamProvider<HisAnswer?>(
-  (ref) => ref.watch(keptAnswersProvider)?.watchHis() ?? Stream.value(null),
-);
 
 /// The home of a subcontractor (T381): his contracts. One press opens his
 /// work and his money (T383).
@@ -46,7 +43,7 @@ class HisPage extends ConsumerWidget {
               if (!(ref.watch(sessionProvider)?.ended ?? false))
                 ..._contracts(
                   context,
-                  ref.watch(_hisProvider).value,
+                  ref.watch(hisAnswerProvider).value,
                   ref.watch(hisWorkProvider).value ?? const [],
                 ),
               const SizedBox(height: Hy.s5),
@@ -84,31 +81,13 @@ class HisPage extends ConsumerWidget {
       ),
       const SizedBox(height: Hy.s3),
       if (his.contracts.isEmpty) Text(words.hisNoContract),
-      for (final c in his.contracts) ...[
-        HyCard(
-          onTap: read.contains(c.id)
-              ? () => unawaited(context.push('/his/work/${c.id}'))
-              : null,
-          child: Row(
-            spacing: Hy.s3,
-            children: [
-              const Picture(Pic.site, size: Hy.bigIcon),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(words.own(c.site), style: text.titleMedium),
-                    if (c.title case final title?) Text(words.own(title)),
-                    Text(words.own(c.reference), style: text.bodySmall),
-                  ],
-                ),
-              ),
-              if (read.contains(c.id)) const Picture(Pic.money, size: Hy.icon),
-            ],
-          ),
+      for (final c in his.contracts)
+        HisContractCard(
+          contract: c,
+          hasWork: read.contains(c.id),
+          says: his.words != null,
         ),
-        const SizedBox(height: Hy.s3),
-      ],
+      const HisSent(),
     ];
   }
 }
@@ -121,7 +100,7 @@ class _Network extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = L10n.of(context);
     final sync = ref.watch(syncProvider);
-    final read = ref.watch(_hisProvider).value != null;
+    final read = ref.watch(hisAnswerProvider).value != null;
     final ended = ref.watch(sessionProvider)?.ended ?? false;
     final bar = ended
         ? NoticeBar(

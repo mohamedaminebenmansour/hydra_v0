@@ -96,6 +96,8 @@ void main() {
       expect((work.left, work.rows.last.amount), (942.868, 942.868));
       expect((work.nextCode, work.nextHolder), ('CHECK_PAPER', 'OFFICE'));
       expect(work.papers.last.amount, isNull);
+      expect(his.words!.trades.keys.first, 'Maçon');
+      expect(his.contracts.single.siteId, isNotNull);
     },
   );
 
@@ -301,6 +303,32 @@ void main() {
       // Kept on the phone and read again: nothing changes.
       expect(EntryDraft.fromJson(draft.toJson()).toServer(), draft.toServer());
     }
+  });
+
+  test('a subcontractor proposes, our foreman answers (T384)', () {
+    for (final name in ['sub-entries-request', 'proposal-entries-request']) {
+      for (final e in json(name)['entries'] as List) {
+        final read = e as Map<String, dynamic>;
+        final sent = EntryDraft.fromJson(_onPhone(read)).toServer();
+        for (final key in read.keys) {
+          if (read[key] == null || key == 'capturedAt' || key == 'files') {
+            continue;
+          }
+          expect(sent[key], read[key], reason: '$key of $name');
+        }
+      }
+    }
+    final site = StartAnswer.fromJson(
+      json('proposal-start-response'),
+    ).sites.single;
+    expect(site.proposals, hasLength(2));
+    expect(site.proposals.first.team.single.count, 3);
+    expect(site.proposals.last.problem, isNotNull);
+    // A server of before says nothing of it.
+    expect(
+      StartAnswer.fromJson(json('start-response')).sites.first.proposals,
+      isEmpty,
+    );
   });
 
   test('« Il me faut » and « J\'ai pris » (T371)', () {

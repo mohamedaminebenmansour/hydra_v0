@@ -108,5 +108,7 @@ The app ignores fields it does not know, and a state it does not know is shown �
 
 ## 12. The phone of a subcontractor (T381)
 - The code of the office says who it is for: `HYDRA-ST-…` or ten digits open `/api/sub/`, the others `/api/mobile/`. `SignedIn.his` keeps it in the safe.
-- He has his pages, `/his`. The router sends him there from everywhere, and sends everybody else away from them. The phone asks `GET /api/sub/start`, then `GET /api/sub/work` (T383: his work and his money, behind the lock; the phone adds nothing up), and nothing of the company.
+- He has his pages, `/his`. The router sends him there from everywhere, and sends everybody else away from them. The phone asks `GET /api/sub/start`, then `GET /api/sub/work` (T383: his work and his money, behind the lock; the phone adds nothing up), `GET /api/sub/entries` (T384: what became of what he sent), and nothing of the company.
+- He sends his team, his machines and his problems with the same box and the same five seconds as everybody, to `POST /api/sub/entries` (`SyncEngine(his: true)`). The words are lists of the server: no name of a person, and no way to type one. A server of before gives no list, so no button is shown.
+- Our foreman reads them in `sites[].proposals` of his start page and answers with an entry of kind `PROPOSAL`. The card goes when he answers; « Annuler » or a refusal of the server brings it back.
 - 401: his access is closed. The page shows the message and hides what was kept. Without an answer, the last copy stays, and the page says so.
