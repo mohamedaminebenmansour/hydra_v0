@@ -55,6 +55,7 @@
 | The grounds of a stretch on the server (`EARTH`, `ROCK`, `SAND`, `asksGround`) | `ground.dart`, `ground_field.dart`; `contract/examples/ground-entries-request.json` in the two repositories | ● |
 | The subcontractors and the machines of a site on the server (`MobileStart.companies`, `machines`, `MobileTeam`) | `Company`, `LastMachine`, `MachineLine`, `machine_fields.dart`; `contract/examples/team-*.json` in the two repositories. `machines` absent = a server from before: no machine is asked, it would be lost | ● |
 | A reason why a machine did not work (`BREAKDOWN`, `WAITING`, `RAIN`) | `Idle`, `machine_fields.dart`: its picture and its word in three languages | |
+| What the phone says of itself (`PhoneStates.Sent` on the server, T408) | `PhoneStateTeller`, `PhoneFacts.kt`, `phone-state-request.json` in the two repositories, `phone_state_test.dart`; the words of a failure: `phone-state.ts` of the website | ● |
 | A word given when building (`HYDRA_URL`, `HYDRA_SHARE_IN`, `HYDRA_TEST`, `HYDRA_VERSION`) | `android/app/build.gradle.kts`, `.github/workflows/test-version.yml`, `docs/TEST-VERSION.md` | |
 | A language | `languages.dart`, its `.arb`, `appLanguages` of the guards, `DESIGN.md` §5 | ● |
 

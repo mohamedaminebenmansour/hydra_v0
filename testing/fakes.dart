@@ -161,6 +161,16 @@ class FakeServer implements HydraApi {
     heard.add(messageId);
   }
 
+  /// « État du téléphone », the last one at the end. Null: a server of before.
+  List<Map<String, Object?>>? states = [];
+
+  @override
+  Future<void> tellState(String token, Map<String, Object?> state) async {
+    _arrive(token);
+    if (states == null) throw const HydraRefusal(404, 'NOT_FOUND', null);
+    states!.add(state);
+  }
+
   /// The voices of the office, by entry.
   final voices = <String, List<int>>{};
 
@@ -170,6 +180,21 @@ class FakeServer implements HydraApi {
     return voices[entryId] ??
         (throw const HydraRefusal(404, 'VOICE_NOT_FOUND', null));
   }
+}
+
+class FakeFacts implements FactsPort {
+  /// Null: Android cannot be asked, as in the background.
+  PhoneFacts? facts = const PhoneFacts(
+    version: '2.0.0+20',
+    model: 'Samsung SM-A127F',
+    system: 'Android 11',
+    freeMb: 812,
+    camera: true,
+    place: false,
+  );
+
+  @override
+  Future<PhoneFacts?> read() async => facts;
 }
 
 class FakeSpeaker implements SpeakerPort {

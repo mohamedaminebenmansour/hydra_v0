@@ -50,6 +50,55 @@ abstract interface class LocationPort {
   Future<PhonePosition?> read();
 }
 
+/// What the app may know of the phone without asking the person (T408).
+abstract interface class FactsPort {
+  /// Null where Android cannot be asked.
+  Future<PhoneFacts?> read();
+}
+
+/// A null is « not known », never a no.
+class PhoneFacts {
+  const PhoneFacts({
+    this.version,
+    this.model,
+    this.system,
+    this.freeMb,
+    this.camera,
+    this.place,
+    this.microphone,
+  });
+
+  factory PhoneFacts.fromJson(Map<String, Object?> json) => PhoneFacts(
+    version: json['version'] as String?,
+    model: json['model'] as String?,
+    system: json['system'] as String?,
+    freeMb: json['freeMb'] as int?,
+    camera: json['camera'] as bool?,
+    place: json['place'] as bool?,
+    microphone: json['microphone'] as bool?,
+  );
+
+  final String? version;
+  final String? model;
+  final String? system;
+  final int? freeMb;
+
+  /// The rights that the person gave to the app.
+  final bool? camera;
+  final bool? place;
+  final bool? microphone;
+
+  Map<String, Object?> toJson() => {
+    'version': version,
+    'model': model,
+    'system': system,
+    'freeMb': freeMb,
+    'camera': camera,
+    'place': place,
+    'microphone': microphone,
+  };
+}
+
 /// What another app gives with « Partager »: sounds only (rule C1).
 abstract interface class SharePort {
   /// Gives each sound one time.

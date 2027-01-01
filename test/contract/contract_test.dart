@@ -10,6 +10,7 @@ import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/money_answer.dart';
 import 'package:hydra_v0/core/api/models/places_answer.dart';
 import 'package:hydra_v0/core/api/models/start_answer.dart';
+import 'package:hydra_v0/core/capture/ports.dart';
 import 'package:hydra_v0/core/entries/office_answer.dart';
 import 'package:hydra_v0/core/entries/entry_draft.dart';
 import 'package:hydra_v0/core/entries/office_message.dart';
@@ -65,6 +66,22 @@ void main() {
     );
     expect(jsonDecode(sent.body), expected);
     expect(sent.url.path, '/api/mobile/sign-in');
+  });
+
+  test('the state of the phone', () async {
+    late http.Request sent;
+    final expected = json('phone-state-request');
+    await api((r) async {
+      sent = r;
+      return http.Response('', 204);
+    }).tellState('t', expected);
+    expect(sent.method, 'PUT');
+    expect(sent.url.path, '/api/mobile/state');
+    expect(jsonDecode(sent.body), expected);
+    final facts = PhoneFacts.fromJson(expected);
+    expect(facts.place, false);
+    expect(facts.microphone, isNull, reason: 'not known is not a no');
+    expect(expected, containsPair('model', facts.toJson()['model']));
   });
 
   test('sign-in in two steps', () {

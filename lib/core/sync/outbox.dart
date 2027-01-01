@@ -228,6 +228,64 @@ class Outbox {
     return row != null;
   }
 
+  /// What is still on this phone, for « État du téléphone » (T408). Older than
+  /// a week, a refusal is known.
+  Future<StillHere> stillHere() async {
+    final week = _now().subtract(const Duration(days: 7));
+    final entries =
+        await (_db.select(_db.entryRows)..where(
+              (e) =>
+                  e.ownerId.equals(ownerId) &
+                  e.state.isIn([
+                    EntryState.saved.name,
+                    EntryState.stopped.name,
+                  ]),
+            ))
+            .get();
+    final files = [
+      for (final r
+          in await (_db.select(_db.mediaRows).join([
+                innerJoin(
+                  _db.entryRows,
+                  _db.entryRows.id.equalsExp(_db.mediaRows.entryId),
+                  useColumns: false,
+                ),
+              ])..where(
+                _db.entryRows.ownerId.equals(ownerId) &
+                    _db.entryRows.state.equals(EntryState.stopped.name).not() &
+                    _db.mediaRows.state.equals(MediaState.received.name).not(),
+              ))
+              .get())
+        r.readTable(_db.mediaRows),
+    ];
+    final saved = entries.where((e) => e.state == EntryState.saved.name);
+    final waiting = files.where((m) => m.state == MediaState.waiting.name);
+    final hours = [
+      for (final e in saved) e.capturedAt,
+      for (final m in waiting) m.createdAt,
+    ]..sort();
+    return (
+      entries: saved.length,
+      files: waiting.length,
+      since: hours.firstOrNull,
+      stopped:
+          entries
+              .where(
+                (e) =>
+                    e.state == EntryState.stopped.name &&
+                    e.capturedAt.isAfter(week),
+              )
+              .length +
+          files
+              .where(
+                (m) =>
+                    m.state == MediaState.stuck.name &&
+                    m.createdAt.isAfter(week),
+              )
+              .length,
+    );
+  }
+
   /// The voices of the office of the last days, to hear without internet: a
   /// refusal, a question, an answer.
   Future<List<String>> officeVoices() async {
@@ -275,6 +333,9 @@ class Outbox {
         ),
       );
 }
+
+/// stopped: refused by the server in the last 7 days, they never leave alone.
+typedef StillHere = ({int entries, int files, DateTime? since, int stopped});
 
 OutgoingFile toOutgoing(MediaRow row) => OutgoingFile(
   id: row.id,

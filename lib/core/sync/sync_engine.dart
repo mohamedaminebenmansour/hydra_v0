@@ -4,6 +4,7 @@ import 'dart:io';
 import '../api/hydra_api.dart';
 import '../api/models/entry_answers.dart';
 import '../api/models/places_answer.dart';
+import '../capture/captured.dart';
 import '../db/app_database.dart';
 import '../entries/entry_draft.dart';
 import '../session/heard_voices.dart';
@@ -12,6 +13,7 @@ import 'network_port.dart';
 import 'office_news.dart';
 import 'office_voices.dart';
 import 'outbox.dart';
+import 'phone_state.dart';
 
 enum SyncResult { done, offline, mustSignIn }
 
@@ -25,6 +27,7 @@ class SyncEngine {
     required this.voices,
     required this.heard,
     required this.network,
+    required this.state,
     required this.token,
     required this.now,
     required this.photosOnWifi,
@@ -36,6 +39,7 @@ class SyncEngine {
   final OfficeVoices voices;
   final HeardVoices heard;
   final NetworkPort network;
+  final PhoneStateTeller state;
   final String token;
   final DateTime Function() now;
   final bool photosOnWifi;
@@ -62,12 +66,14 @@ class SyncEngine {
         all: byPerson,
         photos: byPerson || !photosOnWifi || link == Network.wifi,
       );
+      await state.alone(token);
       return switch (problem?.cause) {
         null => SyncResult.done,
         HydraUnreachable() => SyncResult.offline,
         final refusal => throw refusal,
       };
     } on HydraUnreachable {
+      await state.failed(FailureWhat.entry, FailureWhy.network);
       return SyncResult.offline;
     } on HydraRefusal catch (e) {
       if (e.mustSignIn) return SyncResult.mustSignIn;
@@ -91,6 +97,7 @@ class SyncEngine {
     try {
       return await _ask(rows);
     } on HydraFailed {
+      await state.failed(FailureWhat.entry, FailureWhy.server);
       if (rows.length == 1) return 0;
     }
     var received = 0;
@@ -123,7 +130,11 @@ class SyncEngine {
       rethrow;
     }
     for (final row in rows) {
-      await outbox.entryAnswered(row, answers[row.id]);
+      final answer = answers[row.id];
+      await outbox.entryAnswered(row, answer);
+      if (answer?.rejected ?? false) {
+        await state.failed(FailureWhat.entry, FailureWhy.refused);
+      }
     }
     return rows.where((r) => answers[r.id]?.received ?? false).length;
   }
@@ -145,12 +156,15 @@ class SyncEngine {
       } on HydraUnreachable catch (e) {
         await outbox.fileFailed(row, counts: false);
         if (e is! HydraFailed) rethrow;
+        await state.failed(_what(row), FailureWhy.server);
         failed.add(row);
         if (++failures == _failuresInARow) break;
       } on HydraRefusal catch (e) {
         if (e.mustSignIn) rethrow;
+        await state.failed(_what(row), FailureWhy.refused);
         await outbox.fileFailed(row, counts: true);
       } on FileSystemException {
+        await state.failed(_what(row), FailureWhy.gone);
         await outbox.fileStuck(row.id);
       }
     }
@@ -160,6 +174,9 @@ class SyncEngine {
       await outbox.fileFailed(row, counts: true);
     }
   }
+
+  static FailureWhat _what(MediaRow row) =>
+      row.kind == MediaKind.voice.name ? FailureWhat.voice : FailureWhat.photo;
 
   /// One page that fails does not stop the others, nor the photos after them.
   /// Null when all went well.

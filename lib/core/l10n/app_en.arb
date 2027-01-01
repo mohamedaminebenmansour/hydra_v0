@@ -354,5 +354,11 @@
   "dayClosed": "Day closed",
   "firstMinute": "Take a photo of the work: the office sees it within a minute.",
   "firstPhoto": "Take the photo",
-  "firstArrived": "The office has what you sent at {time}."
+  "firstArrived": "The office has what you sent at {time}.",
+  "phoneState": "State of the phone",
+  "phoneStateWhat": "The office sees the version, the free space, the permissions and what is waiting. Never your photos, your messages, your position or your money.",
+  "phoneStateSend": "Send the state of the phone",
+  "phoneStateSent": "Sent to the office",
+  "phoneStateOffline": "No network. Try again later.",
+  "phoneStateOld": "The office cannot receive it yet."
 }

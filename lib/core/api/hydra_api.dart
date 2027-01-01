@@ -39,6 +39,9 @@ abstract interface class HydraApi {
   /// This person played this voice of the map.
   Future<void> sayHeard(String token, String messageId);
 
+  /// « État du téléphone »: how this phone is (T408). Never what was recorded.
+  Future<void> tellState(String token, Map<String, Object?> state);
+
   /// What the office said with its voice when it refused this entry, or what
   /// was left on the map.
   Future<List<int>> officeVoice(String token, String entryId);

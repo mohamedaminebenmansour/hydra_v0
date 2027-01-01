@@ -19,6 +19,7 @@ import 'network_port.dart';
 import 'office_news.dart';
 import 'office_voices.dart';
 import 'outbox.dart';
+import 'phone_state.dart';
 import 'reminder.dart';
 import 'sync_engine.dart';
 
@@ -51,6 +52,16 @@ final outboxProvider = Provider<Outbox>(
     ref.watch(databaseProvider),
     ref.watch(clockProvider),
     ref.watch(personIdProvider) ?? '',
+  ),
+);
+
+final phoneStateProvider = Provider<PhoneStateTeller>(
+  (ref) => PhoneStateTeller(
+    db: ref.watch(databaseProvider),
+    outbox: ref.watch(outboxProvider),
+    api: ref.watch(hydraApiProvider),
+    facts: ref.watch(factsProvider),
+    now: ref.watch(clockProvider),
   ),
 );
 
@@ -103,6 +114,7 @@ class Sync extends Notifier<SyncStatus> {
         voices: _voices(person.token),
         heard: ref.read(heardVoicesProvider),
         network: ref.read(networkProvider),
+        state: ref.read(phoneStateProvider),
         token: person.token,
         now: ref.read(clockProvider),
         photosOnWifi: ref.read(settingProvider).photosOnWifi,

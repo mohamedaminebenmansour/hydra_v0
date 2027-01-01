@@ -90,6 +90,12 @@ Photos stay 7 days after they are received, then a small picture remains. Entrie
 
 **News of the office** (T184, `hydraManagmnet/docs/modules/platform/prevenu.md`). `newsOf` compares each line of the server with what the phone knew: a new question, a refusal, an answer. The phone then shows one notification, without name, amount or site; several = the most urgent. At night it waits for the opening. Nothing when the app is in front of the person, nor for a line this phone never had. A touch opens « Mes envois ».
 
-## 9. Old versions
+## 9. « État du téléphone » (T408)
+The rule is TP12 of `hydraManagmnet/docs/modules/user/connexion-telephone.md`. `PhoneStateTeller` says: version, model, system, free space, rights given, how many entries and files wait and since when, how many were refused in 7 days, the last five different failures in closed words. **Never a photo, a text, a position or an amount**, and never the message of an error: it could hold a name.
+- By the person: one button in « Moi ». No network, or a server of before: the card says it.
+- Alone, at the end of a sending: when something waits for more than one day, or was refused. Every 12 hours at most, and once more when all is right again. It never stops the sending.
+- Android is asked by `PhoneFacts.kt`, without any question to the person. The background job cannot ask it: it says what the app read last.
+
+## 10. Old versions
 The app ignores fields it does not know, and a state it does not know is shown « Au bureau ». The server keeps reading what older apps send.
 « Too old » (the app sends what waits, then asks for the update) is left to do, before the first phone outside our hands.

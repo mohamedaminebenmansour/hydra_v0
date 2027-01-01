@@ -716,5 +716,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "phoneState": "État du téléphone",
+  "phoneStateWhat": "Le bureau voit la version, la place libre, les autorisations et ce qui attend. Jamais vos photos, vos messages, votre position ni votre argent.",
+  "phoneStateSend": "Envoyer l'état du téléphone",
+  "phoneStateSent": "Envoyé au bureau",
+  "phoneStateOffline": "Pas de réseau. Réessayez plus tard.",
+  "phoneStateOld": "Le bureau ne peut pas encore le recevoir."
 }
