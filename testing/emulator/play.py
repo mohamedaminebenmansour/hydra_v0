@@ -199,6 +199,7 @@ def last(column):
 start()
 allow()
 shot("premiere-page")
+tap("Français")  # the emulator speaks English
 tap("J'ai un e-mail et un mot de passe")
 fields = [p for p in page() if p[5].endswith("EditText")]
 for box, words in zip(fields, ("chef.essai@demo.hydra.tn", SECRET)):

@@ -73,6 +73,13 @@ jobs:
             ~/.pub-cache
           key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'tools/pubspec.lock') }}
           restore-keys: flutter-${{ env.FLUTTER_VERSION }}-
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: gradle-
       - name: Flutter
         run: |
           if [ ! -x ~/flutter/bin/flutter ]; then
@@ -124,6 +131,17 @@ jobs:
             adb install -r build/app/outputs/flutter-apk/app-release.apk
             adb emu geo fix 9.0500 36.4500
             python3 testing/emulator/play.py
+      - name: The pictures, small, in the journal (for who cannot open the file below)
+        if: always()
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for p in sorted(glob.glob("pictures/*.png")):
+              i = Image.open(p).convert("RGB"); i.thumbnail((390, 860)); b = io.BytesIO(); i.save(b, "JPEG", quality=55)
+              print("PICTURE", p.split("/")[-1], base64.b64encode(b.getvalue()).decode())
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
