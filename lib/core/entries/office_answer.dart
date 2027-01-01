@@ -27,7 +27,8 @@ class OfficeAnswer {
     delivery: DeliveryAnswer.of(json?['answer']),
   );
 
-  /// Where the money is: `DRAFT`, `IN_TRANSIT`, `POSTED` or `VOID`.
+  /// Where the money is: `DRAFT`, `IN_TRANSIT`, `POSTED` or `VOID`. `NOTED`:
+  /// the mark of a rock, which nobody has to accept.
   final String? step;
 
   /// A reason of the short list of HYDRA, and what was added to it.

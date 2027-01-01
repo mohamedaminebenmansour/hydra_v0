@@ -107,6 +107,7 @@
   "stateSaved": "في الهاتف",
   "stateSent": "في المكتب",
   "stateAccepted": "مقبول",
+  "stateNoted": "مسجّل في المكتب",
   "stateRefused": "مرفوض",
   "stateStopped": "للمراجعة",
   "filesWaiting": "ملفات في الطريق: {count}",

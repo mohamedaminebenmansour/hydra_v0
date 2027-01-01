@@ -23,13 +23,19 @@ enum EntryState {
     stopped: <EntryState>{},
   };
 
+  static const noted = 'NOTED';
+
   bool canBecome(EntryState next) =>
       next == this || _allowed[this]!.contains(next);
 
   /// The word of the server. A problem follows its ticket, whose states have
   /// their own words: it stays [sent] and shows them.
-  static EntryState ofServer(String word) => switch (word) {
+  ///
+  /// [step] `NOTED` (T415): the mark of a rock. Nobody has to answer, so it
+  /// does not wait; `OfficeAnswer.step` keeps the word that is shown.
+  static EntryState ofServer(String word, [Object? step]) => switch (word) {
     'ACCEPTED' => accepted,
+    'PENDING' when step == noted => accepted,
     'REFUSED' => refused,
     _ => sent,
   };

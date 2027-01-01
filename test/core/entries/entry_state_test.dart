@@ -27,4 +27,17 @@ void main() {
     expect(EntryState.ofServer('PENDING'), EntryState.sent);
     expect(EntryState.ofServer('IN_PROGRESS'), EntryState.sent);
   });
+
+  test('the mark of a rock waits for nobody, and may still be refused', () {
+    expect(
+      EntryState.ofServer('PENDING', EntryState.noted),
+      EntryState.accepted,
+    );
+    expect(EntryState.ofServer('PENDING'), EntryState.sent);
+    expect(
+      EntryState.ofServer('REFUSED', EntryState.noted),
+      EntryState.refused,
+    );
+    expect(EntryState.accepted.canBecome(EntryState.refused), isTrue);
+  });
 }
