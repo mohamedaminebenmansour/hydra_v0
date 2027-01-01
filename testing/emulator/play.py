@@ -78,6 +78,9 @@ def see(words, seconds=30, scroll=False):
         it = find(words)
         if it:
             return it
+        if "Allow HYDRA" in text():
+            allow()  # Android asks when it wants: a slow machine asks later
+            continue
         turn += 1
         if scroll and turn % 2 == 0:
             phone.swipe_ext("up" if turn % 12 < 8 else "down", scale=0.5)
