@@ -68,7 +68,8 @@ enum HydraPage {
   money('/api/mobile/money'),
   places('/api/mobile/places'),
   manage('/api/mobile/manage'),
-  his('/api/sub/start');
+  his('/api/sub/start'),
+  hisWork('/api/sub/work');
 
   const HydraPage(this.path);
   final String path;

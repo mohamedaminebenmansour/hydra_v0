@@ -108,5 +108,5 @@ The app ignores fields it does not know, and a state it does not know is shown Â
 
 ## 12. The phone of a subcontractor (T381)
 - The code of the office says who it is for: `HYDRA-ST-â€¦` or ten digits open `/api/sub/`, the others `/api/mobile/`. `SignedIn.his` keeps it in the safe.
-- He has one page, `/his`. The router sends him there from everywhere, and sends everybody else away from it. The phone asks `GET /api/sub/start` and nothing of the company.
+- He has his pages, `/his`. The router sends him there from everywhere, and sends everybody else away from them. The phone asks `GET /api/sub/start`, then `GET /api/sub/work` (T383: his work and his money, behind the lock; the phone adds nothing up), and nothing of the company.
 - 401: his access is closed. The page shows the message and hides what was kept. Without an answer, the last copy stays, and the page says so.

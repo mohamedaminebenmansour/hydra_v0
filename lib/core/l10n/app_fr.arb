@@ -827,5 +827,123 @@
   "hisNoContract": "Aucun contrat pour le moment.",
   "hisFirst": "Il faut internet une première fois pour lire vos contrats.",
   "hisOffline": "Le bureau ne répond pas. Voici ce qui a été lu la dernière fois.",
-  "hisEnded": "Votre accès est arrêté. Demandez un nouveau code au bureau."
+  "hisEnded": "Votre accès est arrêté. Demandez un nouveau code au bureau.",
+  "hisWork": "Mon travail",
+  "hisMoney": "Mon argent",
+  "hisLeft": "Il vous reste à recevoir",
+  "hisAhead": "Vous avez reçu en avance",
+  "hisNext": "La suite",
+  "hisNextPayment": "Votre paiement est en route",
+  "hisNextCheckPaper": "Votre attachement est à vérifier",
+  "hisNextPay": "Votre paiement est à préparer",
+  "hisNextMakePaper": "Votre attachement est à faire",
+  "hisNextRock": "Le rocher attend une réponse",
+  "hisNextWork": "Rien n'attend : le travail continue",
+  "hisHolderOffice": "Chez le bureau",
+  "hisHolderClient": "Chez le client",
+  "hisHolderHim": "Chez vous",
+  "hisDone": "Sur vos attachements : {done}",
+  "@hisDone": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      }
+    }
+  },
+  "hisDoneOf": "Sur vos attachements : {done} sur {planned}",
+  "@hisDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "planned": {
+        "type": "String"
+      }
+    }
+  },
+  "hisAccepted": "Accepté sur le chantier, pas encore sur un attachement : {quantity}",
+  "@hisAccepted": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "hisAmount": "{price} l'unité, en tout {amount}",
+  "@hisAmount": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "hisRock": "Mon rocher",
+  "hisRockYes": "Accepté par le client : {metres}",
+  "@hisRockYes": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "hisRockWait": "Attend la réponse du client : {metres}",
+  "@hisRockWait": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "hisRockNo": "Refusé par le client : {metres}",
+  "@hisRockNo": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "hisRockNoPrice": "Votre contrat ne dit pas de prix pour le rocher.",
+  "hisPapers": "Mes attachements",
+  "hisPaper": "Attachement n° {number}, {day}",
+  "@hisPaper": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "hisPaperChecking": "En préparation, ne compte pas encore",
+  "hisPaperBefore": "Avant HYDRA",
+  "hisAccount": "Le calcul",
+  "hisRowWorks": "Travaux",
+  "hisRowWorksHt": "Travaux hors taxe",
+  "hisRowVat": "TVA",
+  "hisRowWorksTtc": "Travaux avec la TVA",
+  "hisRowRetention": "Retenue de garantie",
+  "hisRowSupplied": "Fourni ou prêté",
+  "hisRowPaidFor": "Payé pour vous",
+  "hisRowLate": "Retard",
+  "hisRowDue": "Votre dû",
+  "hisRowPaid": "Déjà reçu",
+  "hisRowProgress": "Paiement en route",
+  "hisRowAdvance": "Avance encore à rendre",
+  "hisRowLeft": "Reste à recevoir",
+  "hisTaken": "Ce qui est retiré",
+  "hisTakenPayment": "Un achat payé pour vous",
+  "hisTakenLate": "Retard sur le contrat",
+  "hisTakenBefore": "Avant HYDRA",
+  "hisTakenThing": "Matériel ou matériau",
+  "hisPaid": "Ce que j'ai reçu",
+  "hisPaidNothing": "Aucun paiement pour le moment.",
+  "hisPaidProgress": "En route",
+  "hisPaidBefore": "Avant HYDRA",
+  "hisPaidBack": "Rendu par vous",
+  "hisNoWork": "Votre contrat n'a pas encore de travaux.",
+  "hisWrong": "Une ligne n'est pas juste ? Dites-le au bureau."
 }

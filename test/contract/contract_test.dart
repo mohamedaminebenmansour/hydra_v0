@@ -8,6 +8,7 @@ import 'package:hydra_v0/core/api/http_hydra_api.dart';
 import 'package:hydra_v0/core/api/models/evening_answer.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/his_answer.dart';
+import 'package:hydra_v0/core/api/models/his_work.dart';
 import 'package:hydra_v0/core/api/models/manage_answer.dart';
 import 'package:hydra_v0/core/api/models/money_answer.dart';
 import 'package:hydra_v0/core/api/models/places_answer.dart';
@@ -90,6 +91,11 @@ void main() {
       final his = HisAnswer.fromJson(json('sub-start-response'));
       expect(his.contracts.single.site, 'Chantier A');
       expect((his.firm, his.company), ('Pose Exemple', 'Société Exemple'));
+      final work = HisWork.all(json('sub-work-response')).single;
+      expect(work.id, his.contracts.single.id);
+      expect((work.left, work.rows.last.amount), (942.868, 942.868));
+      expect((work.nextCode, work.nextHolder), ('CHECK_PAPER', 'OFFICE'));
+      expect(work.papers.last.amount, isNull);
     },
   );
 

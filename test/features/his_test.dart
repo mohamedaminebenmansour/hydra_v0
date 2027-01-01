@@ -24,6 +24,10 @@ void main() {
       example('sub-start-response'),
       '1',
     );
+    phone.server.pages[HydraPage.hisWork] = Fetched(
+      example('sub-work-response'),
+      '1',
+    );
     return phone;
   }
 
@@ -83,6 +87,48 @@ void main() {
     expect(find.text('Chantier A'), findsNothing);
     await touch(tester, fr.signIn);
     expect(find.text(fr.scanCode), findsOneWidget);
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('T383: one press, his lock, then the figures of the server', (
+    tester,
+  ) async {
+    final phone = his();
+    phone.lock.opens = false;
+    await openApp(tester, phone: phone);
+    await touch(tester, 'Chantier A');
+    expect(find.textContaining('942,868'), findsNothing);
+    expect(find.text(fr.hisWork), findsNothing);
+    phone.lock.opens = true;
+    await touch(tester, fr.see);
+    expect(find.text(fr.hisLeft), findsOneWidget);
+    expect(find.textContaining('942,868'), findsOneWidget);
+    expect(
+      find.textContaining(fr.hisNextCheckPaper),
+      findsOneWidget,
+      reason: 'who holds it',
+    );
+    expect(
+      find.text(fr.hisAccepted('24,5 m3')),
+      findsOneWidget,
+      reason: 'accepted on site is said apart from what counts',
+    );
+    await tester.scrollUntilVisible(find.text(fr.hisRowDue), 200);
+    expect(find.textContaining('-57,526'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text(fr.hisPaperChecking), 200);
+    await tester.scrollUntilVisible(find.text(fr.hisTakenPayment), 200);
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('T383: a server of before says no work, his contracts stay', (
+    tester,
+  ) async {
+    final phone = his();
+    phone.server.pages.remove(HydraPage.hisWork);
+    await openApp(tester, phone: phone);
+    await touch(tester, 'Chantier A');
+    expect(find.text(fr.hisContracts), findsOneWidget);
+    expect(find.text(fr.hisOffline), findsNothing);
     await closeApp(tester, phone);
   });
 

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/models/his_answer.dart';
+import '../../core/api/models/his_work.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/l10n/languages.dart';
 import '../../core/session/language.dart';
@@ -15,12 +16,14 @@ import '../../core/ui/language_choice.dart';
 import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/tokens.dart';
+import 'his_work_page.dart';
 
 final _hisProvider = StreamProvider<HisAnswer?>(
   (ref) => ref.watch(keptAnswersProvider)?.watchHis() ?? Stream.value(null),
 );
 
-/// The only page of a subcontractor (T381): his contracts, nothing else.
+/// The home of a subcontractor (T381): his contracts. One press opens his
+/// work and his money (T383).
 class HisPage extends ConsumerWidget {
   const HisPage({super.key});
 
@@ -41,7 +44,11 @@ class HisPage extends ConsumerWidget {
               const _Network(),
               // Stopped by the office: nothing of it is shown any more.
               if (!(ref.watch(sessionProvider)?.ended ?? false))
-                ..._contracts(context, ref.watch(_hisProvider).value),
+                ..._contracts(
+                  context,
+                  ref.watch(_hisProvider).value,
+                  ref.watch(hisWorkProvider).value ?? const [],
+                ),
               const SizedBox(height: Hy.s5),
               LanguageChoice(onChanged: ref.read(chooseLanguageProvider)),
               const SizedBox(height: Hy.s4),
@@ -58,9 +65,14 @@ class HisPage extends ConsumerWidget {
     );
   }
 
-  static List<Widget> _contracts(BuildContext context, HisAnswer? his) {
+  static List<Widget> _contracts(
+    BuildContext context,
+    HisAnswer? his,
+    List<HisWork> work,
+  ) {
     final words = L10n.of(context);
     final text = Theme.of(context).textTheme;
+    final read = {for (final w in work) w.id};
     if (his == null) return const [];
     return [
       Text(words.own(his.firm), style: text.titleLarge),
@@ -74,6 +86,9 @@ class HisPage extends ConsumerWidget {
       if (his.contracts.isEmpty) Text(words.hisNoContract),
       for (final c in his.contracts) ...[
         HyCard(
+          onTap: read.contains(c.id)
+              ? () => unawaited(context.push('/his/work/${c.id}'))
+              : null,
           child: Row(
             spacing: Hy.s3,
             children: [
@@ -88,6 +103,7 @@ class HisPage extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (read.contains(c.id)) const Picture(Pic.money, size: Hy.icon),
             ],
           ),
         ),

@@ -9,6 +9,7 @@ import '../core/session/providers.dart';
 import '../core/ui/pictures.dart';
 import '../core/ui/tokens.dart';
 import '../features/his/his_page.dart';
+import '../features/his/his_work_page.dart';
 import '../features/home/home_page.dart';
 import '../features/left/left_page.dart';
 import '../features/material/material_page.dart';
@@ -21,10 +22,10 @@ import '../features/sign_in/sign_in_page.dart';
 final routerProvider = Provider<GoRouter>((ref) {
   final person = ValueNotifier(ref.read(personIdProvider));
   ref.listen(personIdProvider, (_, next) => person.value = next);
-  // A subcontractor has one page, and nobody of the company opens it.
+  // A subcontractor has his pages, and nobody of the company opens them.
   String? his(String place) => ref.read(hisProvider)
-      ? (place == '/his' || place == '/sign-in' ? null : '/his')
-      : (place == '/his' ? '/' : null);
+      ? (place.startsWith('/his') || place == '/sign-in' ? null : '/his')
+      : (place.startsWith('/his') ? '/' : null);
   final router = GoRouter(
     refreshListenable: person,
     redirect: (_, state) {
@@ -35,7 +36,17 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInPage()),
-      GoRoute(path: '/his', builder: (_, _) => const HisPage()),
+      GoRoute(
+        path: '/his',
+        builder: (_, _) => const HisPage(),
+        routes: [
+          GoRoute(
+            path: 'work/:id',
+            builder: (_, state) =>
+                HisWorkPage(contractId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
       GoRoute(path: '/me', builder: (_, _) => const MePage()),
       GoRoute(path: '/left', builder: (_, _) => const LeftPage()),
       GoRoute(path: '/material', builder: (_, _) => const MaterialChoicePage()),
