@@ -7,6 +7,7 @@ import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/http_hydra_api.dart';
 import 'package:hydra_v0/core/api/models/evening_answer.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
+import 'package:hydra_v0/core/api/models/his_answer.dart';
 import 'package:hydra_v0/core/api/models/manage_answer.dart';
 import 'package:hydra_v0/core/api/models/money_answer.dart';
 import 'package:hydra_v0/core/api/models/places_answer.dart';
@@ -68,6 +69,29 @@ void main() {
     expect(jsonDecode(sent.body), expected);
     expect(sent.url.path, '/api/mobile/sign-in');
   });
+
+  test(
+    'a subcontractor signs in at his own door, and reads his page',
+    () async {
+      late http.Request sent;
+      final expected = json('sub-sign-in-request');
+      final answer =
+          await api((r) async {
+            sent = r;
+            return ok('sub-sign-in-response');
+          }).signInHis(
+            officeCode: expected['code'] as String,
+            phoneName: expected['phoneName'] as String,
+          );
+      expect(jsonDecode(sent.body), expected);
+      expect(sent.url.path, '/api/sub/sign-in');
+      expect(answer.personName, json('sub-sign-in-response')['personName']);
+
+      final his = HisAnswer.fromJson(json('sub-start-response'));
+      expect(his.contracts.single.site, 'Chantier A');
+      expect((his.firm, his.company), ('Pose Exemple', 'Société Exemple'));
+    },
+  );
 
   test('the state of the phone', () async {
     late http.Request sent;

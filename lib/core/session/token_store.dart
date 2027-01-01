@@ -12,6 +12,7 @@ class SignedIn {
     required this.personName,
     required this.token,
     this.ended = false,
+    this.his = false,
   });
 
   factory SignedIn.fromJson(Map<String, dynamic> json) => SignedIn(
@@ -19,6 +20,7 @@ class SignedIn {
     personName: json['personName'] as String,
     token: json['token'] as String,
     ended: json['ended'] as bool? ?? false,
+    his: json['his'] as bool? ?? false,
   );
 
   final String personId;
@@ -29,11 +31,16 @@ class SignedIn {
   /// still record and read; the sending waits for a new sign-in (SYNC.md §7).
   final bool ended;
 
+  /// A person of a subcontractor (T381): only his own pages, never those of
+  /// the company.
+  final bool his;
+
   Map<String, dynamic> toJson() => {
     'personId': personId,
     'personName': personName,
     'token': token,
     'ended': ended,
+    'his': his,
   };
 
   SignedIn end() => SignedIn(
@@ -41,6 +48,7 @@ class SignedIn {
     personName: personName,
     token: token,
     ended: true,
+    his: his,
   );
 }
 

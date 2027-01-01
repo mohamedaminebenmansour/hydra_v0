@@ -42,17 +42,30 @@ class HttpHydraApi implements HydraApi {
   }) =>
       _signIn({'phoneCode': officeCode, 'code': code, 'phoneName': phoneName});
 
-  Future<SignInAnswer> _signIn(Map<String, String?> who) async {
-    final answer = await _send(
-      _request('POST', '/api/mobile/sign-in')..body = jsonEncode(who),
-    );
+  @override
+  Future<SignInAnswer> signInHis({
+    required String officeCode,
+    required String phoneName,
+  }) =>
+      _signIn({'code': officeCode, 'phoneName': phoneName}, '/api/sub/sign-in');
+
+  Future<SignInAnswer> _signIn(
+    Map<String, String?> who, [
+    String door = '/api/mobile/sign-in',
+  ]) async {
+    final answer = await _send(_request('POST', door)..body = jsonEncode(who));
     if (answer.statusCode == HttpStatus.accepted) throw const CodeNeeded();
     return SignInAnswer.fromJson(_json(answer));
   }
 
   @override
-  Future<void> signOut(String token) =>
-      _send(_request('POST', '/api/mobile/sign-out', token: token));
+  Future<void> signOut(String token, {bool his = false}) => _send(
+    _request(
+      'POST',
+      his ? '/api/sub/sign-out' : '/api/mobile/sign-out',
+      token: token,
+    ),
+  );
 
   @override
   Future<Fetched?> fetch(String token, HydraPage page, {String? etag}) async {

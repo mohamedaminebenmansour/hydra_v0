@@ -20,7 +20,14 @@ abstract interface class HydraApi {
     String? code,
   });
 
-  Future<void> signOut(String token);
+  /// The same for a person of a subcontractor (T381): another door of the
+  /// server, and a token that opens only his own pages.
+  Future<SignInAnswer> signInHis({
+    required String officeCode,
+    required String phoneName,
+  });
+
+  Future<void> signOut(String token, {bool his = false});
 
   /// The answer of one address, or null when nothing changed since [etag].
   Future<Fetched?> fetch(String token, HydraPage page, {String? etag});
@@ -60,7 +67,8 @@ enum HydraPage {
   mine('/api/mobile/entries'),
   money('/api/mobile/money'),
   places('/api/mobile/places'),
-  manage('/api/mobile/manage');
+  manage('/api/mobile/manage'),
+  his('/api/sub/start');
 
   const HydraPage(this.path);
   final String path;

@@ -409,5 +409,12 @@
   "lookVisas": "Several approvals",
   "lookLimit": "Amount to decide alone",
   "lookOther": "To check at the office",
-  "manageIsLate": "Late"
+  "manageIsLate": "Late",
+  "hisCode": "Subcontractor: my code has 10 digits",
+  "hisFor": "At {company}",
+  "hisContracts": "My contracts",
+  "hisNoContract": "No contract for the moment.",
+  "hisFirst": "Internet is needed the first time, to read your contracts.",
+  "hisOffline": "The office does not answer. This is what was read last time.",
+  "hisEnded": "Your access has stopped. Ask the office for a new code."
 }

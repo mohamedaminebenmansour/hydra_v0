@@ -72,7 +72,7 @@ Each step is one or more small pull requests. « Server » means `hydraManagmnet
 | **5 Workers by name** | List of workers, checkbox, half day, advances, left to pay | One pay period equals the paper |
 | **6 Gestion** (done, not yet on a real phone; T382 of `hydraManagmnet`) | Last tab, for who checks: four figures, « À décider », photos of the day. With internet only | A decision in 2 touches |
 | **6 b Video** | Video of 30 s, sent in pieces | |
-| **7 Subcontractor** | His work, his attachments, his money | He sees nothing of anybody else |
+| **7 Subcontractor** (T381 to T384 of `hydraManagmnet`) | His own door (`HYDRA-ST-…`, or ten digits) and his own page; then his work, his attachments, his money | He sees nothing of anybody else |
 | **8 Map** | My points, then a free offline map, then the line | Works in airplane mode |
 | **9 iPhone** | | |
 

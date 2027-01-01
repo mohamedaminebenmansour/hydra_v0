@@ -7,28 +7,34 @@ import '../../core/ui/tokens.dart';
 /// The digits that the office reads aloud, in two groups. The last one sends:
 /// no button to look for.
 class OfficeCode extends StatefulWidget {
-  const OfficeCode({required this.busy, required this.onFull, super.key});
+  const OfficeCode({
+    required this.busy,
+    required this.onFull,
+    this.digits = 8,
+    super.key,
+  });
 
   final bool busy;
   final ValueChanged<String> onFull;
 
-  static const digits = 8;
+  /// Ten for a subcontractor.
+  final int digits;
 
   @override
   State<OfficeCode> createState() => _OfficeCodeState();
 }
 
 class _OfficeCodeState extends State<OfficeCode> {
-  static const _half = OfficeCode.digits ~/ 2;
+  int get _all => widget.digits;
 
   String _typed = '';
 
   void _add(String digit) {
     if (widget.busy) return;
     // A full code that did not enter: the next digit begins a new one.
-    final before = _typed.length == OfficeCode.digits ? '' : _typed;
+    final before = _typed.length == _all ? '' : _typed;
     setState(() => _typed = '$before$digit');
-    if (_typed.length == OfficeCode.digits) widget.onFull(_typed);
+    if (_typed.length == _all) widget.onFull(_typed);
   }
 
   void _erase() {
@@ -51,8 +57,8 @@ class _OfficeCodeState extends State<OfficeCode> {
             child: Row(
               spacing: Hy.s1,
               children: [
-                for (var i = 0; i < OfficeCode.digits; i++) ...[
-                  if (i == _half) const SizedBox(width: Hy.s2),
+                for (var i = 0; i < _all; i++) ...[
+                  if (i == _all ~/ 2) const SizedBox(width: Hy.s2),
                   Expanded(child: _digit(i)),
                 ],
               ],

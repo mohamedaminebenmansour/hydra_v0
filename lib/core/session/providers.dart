@@ -38,22 +38,34 @@ class Session extends Notifier<SignedIn?> {
             ),
       );
 
-  /// The same, with the code shown by the office.
-  Future<void> signInWithCode(String officeCode, String? code) async => _enter(
-    await ref
-        .read(hydraApiProvider)
-        .signInWithCode(
-          officeCode: officeCode,
-          code: code,
-          phoneName: await ref.read(phoneNameProvider)(),
-        ),
-  );
+  /// The same, with the code shown by the office. Its image says by itself
+  /// that it is the one of a subcontractor; typed, it has two more digits.
+  Future<void> signInWithCode(String officeCode, String? code) async {
+    final api = ref.read(hydraApiProvider);
+    final phone = await ref.read(phoneNameProvider)();
+    final his =
+        officeCode.startsWith(_hisImage) || officeCode.length == hisDigits;
+    return _enter(
+      his
+          ? await api.signInHis(officeCode: officeCode, phoneName: phone)
+          : await api.signInWithCode(
+              officeCode: officeCode,
+              code: code,
+              phoneName: phone,
+            ),
+      his: his,
+    );
+  }
 
-  Future<void> _enter(SignInAnswer answer) => _set(
+  static const _hisImage = 'HYDRA-ST-';
+  static const hisDigits = 10;
+
+  Future<void> _enter(SignInAnswer answer, {bool his = false}) => _set(
     SignedIn(
       personId: answer.personId,
       personName: answer.personName,
       token: answer.token,
+      his: his,
     ),
   );
 
@@ -69,7 +81,7 @@ class Session extends Notifier<SignedIn?> {
     await _set(null);
     if (person == null) return;
     try {
-      await ref.read(hydraApiProvider).signOut(person.token);
+      await ref.read(hydraApiProvider).signOut(person.token, his: person.his);
     } on HydraUnreachable {
       // Without internet the phone forgets its token; the server ends it alone.
     } on HydraRefusal {
@@ -82,6 +94,11 @@ class Session extends Notifier<SignedIn?> {
     state = person;
   }
 }
+
+/// True for a person of a subcontractor.
+final hisProvider = Provider<bool>(
+  (ref) => ref.watch(sessionProvider.select((s) => s?.his ?? false)),
+);
 
 final personIdProvider = Provider<String?>(
   (ref) => ref.watch(sessionProvider.select((s) => s?.personId)),

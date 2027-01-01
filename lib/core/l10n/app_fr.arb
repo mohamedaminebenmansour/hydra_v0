@@ -813,5 +813,19 @@
   "lookVisas": "Plusieurs validations",
   "lookLimit": "Montant à décider seul",
   "lookOther": "À vérifier au bureau",
-  "manageIsLate": "En retard"
+  "manageIsLate": "En retard",
+  "hisCode": "Sous-traitant : mon code a 10 chiffres",
+  "hisFor": "Chez {company}",
+  "@hisFor": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "hisContracts": "Mes contrats",
+  "hisNoContract": "Aucun contrat pour le moment.",
+  "hisFirst": "Il faut internet une première fois pour lire vos contrats.",
+  "hisOffline": "Le bureau ne répond pas. Voici ce qui a été lu la dernière fois.",
+  "hisEnded": "Votre accès est arrêté. Demandez un nouveau code au bureau."
 }

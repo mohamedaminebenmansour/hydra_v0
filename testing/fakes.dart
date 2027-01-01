@@ -81,6 +81,25 @@ class FakeServer implements HydraApi {
     return _enter(code);
   }
 
+  /// The good code of a subcontractor.
+  static const hisCode = '4827193566';
+
+  @override
+  Future<SignInAnswer> signInHis({
+    required String officeCode,
+    required String phoneName,
+  }) async {
+    if (signInError case final e?) throw e;
+    if (officeCode.replaceFirst('HYDRA-ST-', '') != hisCode) {
+      throw const HydraRefusal(401, 'WRONG_PHONE_CODE', 'Ce code…');
+    }
+    return const SignInAnswer(
+      token: 'his',
+      personId: 'his',
+      personName: 'Patron Exemple',
+    );
+  }
+
   SignInAnswer _enter(String? code) {
     if (needsCode && code == null) throw const CodeNeeded();
     return const SignInAnswer(
@@ -91,7 +110,8 @@ class FakeServer implements HydraApi {
   }
 
   @override
-  Future<void> signOut(String token) async => _arrive(token);
+  Future<void> signOut(String token, {bool his = false}) async =>
+      _arrive(token);
 
   @override
   Future<Fetched?> fetch(String token, HydraPage page, {String? etag}) async {

@@ -8,6 +8,7 @@ import '../core/l10n/app_localizations.dart';
 import '../core/session/providers.dart';
 import '../core/ui/pictures.dart';
 import '../core/ui/tokens.dart';
+import '../features/his/his_page.dart';
 import '../features/home/home_page.dart';
 import '../features/left/left_page.dart';
 import '../features/material/material_page.dart';
@@ -20,14 +21,21 @@ import '../features/sign_in/sign_in_page.dart';
 final routerProvider = Provider<GoRouter>((ref) {
   final person = ValueNotifier(ref.read(personIdProvider));
   ref.listen(personIdProvider, (_, next) => person.value = next);
+  // A subcontractor has one page, and nobody of the company opens it.
+  String? his(String place) => ref.read(hisProvider)
+      ? (place == '/his' || place == '/sign-in' ? null : '/his')
+      : (place == '/his' ? '/' : null);
   final router = GoRouter(
     refreshListenable: person,
     redirect: (_, state) {
       final signIn = state.matchedLocation == '/sign-in';
-      return person.value == null && !signIn ? '/sign-in' : null;
+      return person.value == null
+          ? (signIn ? null : '/sign-in')
+          : his(state.matchedLocation);
     },
     routes: [
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInPage()),
+      GoRoute(path: '/his', builder: (_, _) => const HisPage()),
       GoRoute(path: '/me', builder: (_, _) => const MePage()),
       GoRoute(path: '/left', builder: (_, _) => const LeftPage()),
       GoRoute(path: '/material', builder: (_, _) => const MaterialChoicePage()),
