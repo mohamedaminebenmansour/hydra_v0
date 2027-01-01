@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../api/models/places_answer.dart';
 import '../capture/captured.dart';
 import '../capture/ports.dart';
 import '../capture/providers.dart';
@@ -25,6 +26,7 @@ class EntryForm {
     this.proposed = false,
     this.here = false,
     this.placeTouched = false,
+    this.big,
     this.position = PositionSearch.notAsked,
   });
 
@@ -43,6 +45,9 @@ class EntryForm {
   /// The person chose or refused a place: the phone proposes no more.
   final bool placeTouched;
 
+  /// The big work touched, while its place is not said (T393).
+  final WorkKind? big;
+
   bool get mayProposePlace =>
       !placeTouched && !restored && draft.correctsId == null;
 
@@ -55,6 +60,7 @@ class EntryForm {
     PositionSearch? position,
     bool? here,
     bool? placeTouched,
+    WorkKind? big,
   }) => EntryForm(
     draft: draft ?? this.draft,
     restored: restored,
@@ -62,6 +68,7 @@ class EntryForm {
     position: position ?? this.position,
     here: here ?? this.here,
     placeTouched: placeTouched ?? this.placeTouched,
+    big: big ?? this.big,
   );
 }
 
@@ -180,6 +187,18 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
     state = AsyncData(state.requireValue.copyWith(here: place.isWorkSaid));
   }
 
+  /// Another big work: what was said of the first one goes with it.
+  void chooseBig(WorkKind kind, EntryPlace? place) {
+    change((d) => d.copyWith(place: () => place));
+    state = AsyncData(
+      state.requireValue.copyWith(
+        big: kind,
+        placeTouched: true,
+        here: place?.isWorkSaid ?? false,
+      ),
+    );
+  }
+
   void _keep(EntryDraft draft) {
     final entries = _entries;
     _writing = _writing
@@ -206,12 +225,14 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
     if (found != null) change((d) => d.copyWith(position: found));
   }
 
-  Future<void> addPhoto(String rawPath) async {
+  /// [instead]: the photo taken again; it leaves only now that the new one is
+  /// here (T396).
+  Future<void> addPhoto(String rawPath, {String? instead}) async {
     final now = ref.read(clockProvider)();
     final entries = _entries;
     final draft = state.requireValue.draft;
     final file = await _files.keepPhoto(EntryRepository.newId(), rawPath);
-    await _keepFile(file, now, entries, draft);
+    await _keepFile(file, now, entries, draft, instead: instead);
   }
 
   /// The page may close while the photo is written or the microphone stops:
@@ -220,13 +241,18 @@ class EntryFormNotifier extends AsyncNotifier<EntryForm> {
     CapturedFile file,
     DateTime at,
     EntryRepository entries,
-    EntryDraft before,
-  ) async {
-    EntryDraft added(EntryDraft d) => d.copyWith(
-      files: [...d.files, file],
-      // The fact happened at the first photo, not when the page opened.
-      capturedAt: d.files.isEmpty ? at : d.capturedAt,
-    );
+    EntryDraft before, {
+    String? instead,
+  }) async {
+    EntryDraft added(EntryDraft d) {
+      final others = [...d.files.where((f) => f.id != instead)];
+      return d.copyWith(
+        files: [...others, file],
+        // The fact happened at the first photo, not when the page opened.
+        capturedAt: others.isEmpty ? at : d.capturedAt,
+      );
+    }
+
     ref.mounted ? change(added) : await entries.saveDraft(added(before));
   }
 

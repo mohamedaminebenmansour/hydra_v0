@@ -88,10 +88,8 @@ void main() {
     await tester.tap(send());
     await settle(tester);
     expect(find.text(words.saved), findsNothing);
-    final note = find.widgetWithText(TextField, words.note);
-    await tester.scrollUntilVisible(note, 80);
-    await tester.enterText(note, 'Il faut du sable');
-    await settle(tester);
+    await openWriting(tester);
+    await writeIn(tester, words.note, 'Il faut du sable');
     await tester.tap(send());
     await settle(tester);
     expect((await last(tester, phone)).note, 'Il faut du sable');

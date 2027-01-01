@@ -80,6 +80,8 @@ Two people send the same delivery? Both are kept, and the server tells the offic
 
 Photos stay 7 days after they are received, then a small picture remains. Entries stay 90 days. What is not sent is never deleted. **Phone full**: a photo or an entry that cannot be written says « Le téléphone est plein », and the page stays with what was entered. A warning before, below 500 MB free, is left to do.
 
+**A photo that cannot be read** (cut file, camera that failed) is not kept and never leaves: the camera says it at once and stays open (T396). `isWholePhoto` opens each photo small, before it joins the entry.
+
 **The voices left on the map** come before they are played, and stay 7 days on the phone.
 
 **The voices of the office about a message** (a question, an answer) come the same way.

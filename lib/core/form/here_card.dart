@@ -13,6 +13,7 @@ import '../ui/tokens.dart';
 import 'entry_form.dart';
 import 'place_choice.dart';
 import 'place_here.dart';
+import 'rock_field.dart';
 
 /// Where the person stands (T370). One line and a known step: the place is
 /// proposed and « Envoyer » says it. Two lines: the phone asks.
@@ -28,6 +29,8 @@ class HereCard extends ConsumerWidget {
     final words = L10n.of(context);
     final form = ref.watch(entryFormProvider(_form)).requireValue;
     final at = form.draft.position;
+    // « Le rocher finit ici » was touched: that place comes first.
+    if (ref.watch(rockToEndProvider) != null) return const SizedBox.shrink();
     if (at == null || form.draft.place != null || !form.mayProposePlace) {
       return const SizedBox.shrink();
     }

@@ -23,6 +23,9 @@ class ArrivalFacts {
   final String? orderId;
   final Arrived? arrived;
 
+  /// Something is missing or damaged: the voice comes first (T391).
+  bool get isWrong => arrived != null && arrived != Arrived.all;
+
   ArrivalFacts ofOrder(String? orderId) =>
       ArrivalFacts(orderId: orderId, arrived: arrived);
 

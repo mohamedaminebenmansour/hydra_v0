@@ -23,6 +23,13 @@
 | A table | Migration, test from the version before, cleaning of old data, size of the outbox | ● |
 | Saving an entry | All actions, « Corriger », drafts, the airplane story | ● |
 | The shared form (`core/form`) | Every action, « Corriger », touch test | ● |
+| The sentence of a photo on the server (`common/PhotoProof`) | `photo_proof.dart`, words `proof*` in three languages, `photo_proof_test.dart` has the same sentences | |
+| Keeping a photo (`FileStore.keepPhoto`) | `UnreadablePhoto` is said by `CapturePage`; `see_photo_test.dart` with the drawn `testing/photo.jpg` | ● |
+| The kinds of big work (`place/WorkKind` on the server) | `WorkKind` in `places_answer.dart`, `big_work.dart`, a picture and a word in three languages, `big_work_test.dart` | |
+| The pictures of a step (`guard/StepPictures.KNOWN` on the server) | A file with this name in `assets/pictures` and in `frontend/public/pictures`; `stepPic` in `place_steps.dart` | |
+| `place.workKind`, `bigWorks` (work without a plan) | `EntryPlace`, `FreeSteps`, `work-without-plan-request.json` in both repositories, `big_work_test.dart` | |
+| `place.rock`, `sites[].rocks` (T398) | `EntryPlace.rock`, `RockField`, the bar of « Accueil », `rock-entries-request.json` in both repositories, `rock_test.dart` | |
+| `sites[].rockToMeasure`, `steps[].hidesRock`, `place.why` (T400) | `RockOver`, `EntryPlace.why`, `PhoneWork.WHY` on the server: the three codes, `rock_test.dart` | |
 | Camera, voice or position | Every action, permission texts for Android and iPhone, `PERFORMANCE.md` | |
 | A shared piece of `core/ui` | Every screen that uses it, large text, the three languages | |
 | The text of a button | The three languages, recorded name, help page, touch test | ● |
@@ -41,9 +48,9 @@
 | A kind of problem on the server | `problem_action.dart`: its picture and its words in three languages; until then the words of the office and the picture « autre » | |
 | Lines, pieces and messages of the map on the server (`PhonePlaces`, `PhoneWork`) | `places_answer.dart`, `EntryPlace`, `place_choice.dart`; `contract/examples/places-*.json` in the two repositories | ● |
 | A step of a piece (`STEEL`, `FORM`, `POUR`, `DONE`) or what is asked before the concrete | `Piece.steps`, `place_steps.dart`, `mine_page.dart`, three languages | |
-| What may be asked on the server (`MobileNeeds`: `things`, `usual`, `MATERIAL`, `MACHINE`, `PEOPLE`, `OTHER`) and where a request is (`DECIDE`, `SERVE`, `ORDER_VISA`, `ORDERED`, `DONE`) | `Thing`, `NeedFacts`, `need_action.dart`, `mine_page.dart` in three languages; `contract/examples/need-*.json` in the two repositories. `things` absent = a server from before: « Livraison » stays | ● |
+| What may be asked on the server (`MobileNeeds`: `things`, `usual`, `MATERIAL`, `MACHINE`, `PEOPLE`, `OTHER`) and where a request is (`DECIDE`, `SERVE`, `ORDER_VISA`, `ORDERED`, `DONE`) | `Thing`, `NeedFacts`, `need_action.dart`, `entry_states.dart` in three languages; `contract/examples/need-*.json` in the two repositories. `things` absent = a server from before: « Livraison » stays | ● |
 | The day of a site (`MobileEvening`: `missing`, `closed`; kind `DAY`) | `Evening`, `EveningGap`, `eveningProvider`, `said_here.dart`; `contract/examples/day-*.json`, `evening-*.json` in the two repositories | ● |
-| The orders awaited here on the server (`Arrivals`: `awaited`, `orderId`, `ALL`, `MISSING`, `DAMAGED`) | `Awaited`, `ArrivalFacts`, `arrival_fields.dart`; `contract/examples/arrival-*.json` in the two repositories | ● |
+| The orders awaited here on the server (`Arrivals`: `awaited`, `orderId`, `ALL`, `MISSING`, `DAMAGED`) | `Awaited`, `ArrivalFacts`, `arrival_fields.dart`; the answer (`OPEN`, `SOLVED`) `DeliveryAnswer`, `delivery_card.dart`, `office_news.dart`; `contract/examples/arrival-*.json` in the two repositories | ● |
 | The points of a line and their place on the earth (`points[].lat`, `lng` of `places`) | `WorkLine.drawn`, `place_here.dart`, `here_card.dart` | ● |
 | The grounds of a stretch on the server (`EARTH`, `ROCK`, `SAND`, `asksGround`) | `ground.dart`, `ground_field.dart`; `contract/examples/ground-entries-request.json` in the two repositories | ● |
 | The subcontractors and the machines of a site on the server (`MobileStart.companies`, `machines`, `MobileTeam`) | `Company`, `LastMachine`, `MachineLine`, `machine_fields.dart`; `contract/examples/team-*.json` in the two repositories. `machines` absent = a server from before: no machine is asked, it would be lost | ● |

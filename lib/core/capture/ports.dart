@@ -60,10 +60,16 @@ abstract interface class SharePort {
 }
 
 /// The files of the app: small, named by their id, with their SHA-256.
+/// The camera gave a file that is not a whole picture: said on site, at once.
+class UnreadablePhoto implements Exception {
+  const UnreadablePhoto();
+}
+
 abstract interface class FileStore {
   Future<String> newPath(String name);
 
-  /// Reduces the photo, throws the large one away.
+  /// Reduces the photo, throws the large one away. A picture that no screen
+  /// can show is not kept: [UnreadablePhoto] (T396).
   Future<CapturedFile> keepPhoto(String id, String rawPath);
 
   /// Null when the recording is empty.

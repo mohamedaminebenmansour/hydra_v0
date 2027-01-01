@@ -65,7 +65,12 @@ enum Pic {
   need,
   took,
   evening,
-  damaged;
+  damaged,
+  // A big work (T393).
+  tank,
+  // Where the rock begins and ends (T398).
+  rockBegin(followsReading: true),
+  rockEnd(followsReading: true);
 
   const Pic({this.followsReading = false});
 

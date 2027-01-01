@@ -49,6 +49,9 @@ class _CapturePageState extends ConsumerState<CapturePage> {
   bool _taking = false;
   bool _full = false;
 
+  /// The last photo could not be read: it was not kept.
+  bool _bad = false;
+
   @override
   void initState() {
     super.initState();
@@ -91,7 +94,14 @@ class _CapturePageState extends ConsumerState<CapturePage> {
       final path = await _camera.shoot();
       _sleep?.cancel();
       await widget.onTaken(path, more: more);
+      if (mounted) setState(() => _bad = false);
       if (more && mounted) _sleep = Timer(_awake, _close);
+    } on UnreadablePhoto {
+      // The camera stays open: the button takes it again.
+      if (mounted) {
+        setState(() => _bad = true);
+        _sleep = Timer(_awake, _close);
+      }
     } on Exception {
       final full = await ref.read(fileStoreProvider).isFull();
       if (mounted) {
@@ -126,10 +136,12 @@ class _CapturePageState extends ConsumerState<CapturePage> {
             Expanded(child: _corner(Center(child: _view(words, ready)), ready)),
             Padding(
               padding: const EdgeInsets.all(Hy.s3),
-              child: Text(
-                taken == 0 ? widget.hint : words.photosTaken(taken),
-                style: _onDark,
-              ),
+              child: _bad
+                  ? _Bad(text: words.photoBad)
+                  : Text(
+                      taken == 0 ? widget.hint : words.photosTaken(taken),
+                      style: _onDark,
+                    ),
             ),
             _BottomBar(
               torch: _torch,
@@ -178,6 +190,29 @@ class _CapturePageState extends ConsumerState<CapturePage> {
 }
 
 const _onDark = TextStyle(fontSize: Hy.text, color: Hy.onBrand);
+
+class _Bad extends StatelessWidget {
+  const _Bad({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Row(
+      spacing: Hy.s2,
+      children: [
+        const Icon(Icons.error_outline, size: Hy.icon, color: Hy.onBrand),
+        Expanded(
+          child: Text(
+            text,
+            style: _onDark.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    ),
+  );
+}
 
 class _Message extends StatelessWidget {
   const _Message({required this.text, required this.onTap});

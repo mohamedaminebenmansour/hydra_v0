@@ -12,6 +12,7 @@
 6. **Always an answer**: on the phone, at the office, accepted, refused because.
 7. **No dead end.** No internet, no position, permission refused: the action still ends.
 8. **Five buttons at most on the home page.** A sixth must replace one, or live inside one. « Équipe », said once a day, is a line under the five (`EntryAction.daily`); « Dire » took its place. **« Dire » is the first and the largest** (`EntryAction.main`, T197): who does not know which button to take speaks. **« Matériel » took the place of « Livraison »** (T371): it opens three pictures, « Il me faut », « C'est arrivé », « J'ai pris ». A server that does not read requests does not give `things`: then « Livraison » stays.
+   **Nothing is typed in the usual case** (T390): number of the paper, supplier and note are together at the end of the page, on one closed line, « Écrire (facultatif) » (`WriteField`, `EntryAction.writes`). What was written before opens it. Never a word field elsewhere on a page of the site.
 9. **Understood without reading.** Every choice is a picture with its word, all seen together. A list to read is the last solution (articles, trades). Why: `RESEARCH.md`.
 
 ## 2. Touch budget
@@ -24,11 +25,17 @@ From the home page to « Enregistré ». Typing one number counts as one.
 | **Travail**, three photos and a voice (T373) | Travail, « Encore une » twice, photo, Parler, Envoyer | 6 |
 | **Travail** with « Jusqu'où ? » | Travail, photo, « Comme la dernière fois », the point, Envoyer | 5; another line or step 7 |
 | **Travail** in a trench: earth or rock | « Terre » or « Rocher » | 1 more; « Les deux » 1 more, plus one for each piece in rock; sand 1 |
+| **Travail**, the chantier has several big works (T393) | « Conduite », « Réservoir », « Station » or « Autre ouvrage » first, then its step | pipe 6, reservoir 6; the one of the last time is proposed |
+| **Travail** that the office has not drawn (T395) | Travail, photo, « Station », the step, Envoyer | 5; « Comme la dernière fois » 4 |
+| **Travail**, « Le rocher commence ici » (T398) | Travail, photo, « Le rocher commence ici », Envoyer | 4 |
+| **Travail**, « Pose » over a rock not measured (T400) | one picture says why; « Envoyer » works without it | 1 more |
+| « Le rocher finit ici », the same day or another | the bar of « Accueil », photo, Envoyer | 3 |
+| **A photo taken again** (T396) | the photo, « Reprendre », photo | 3 more; the first photo stays until the new one is taken |
 | **Travail** on a piece of a reservoir | Travail, photo, place, piece, step, Envoyer | 6 |
 | **Problème** at its place | Problème, photo, place, the line or the piece, Envoyer | 5 |
 | **A voice left on the map** | Voir, Écouter | 2 |
 | **Matériel**, « Il me faut » (T371) | Matériel, Il me faut, the picture, Envoyer | 4, and the number typed; a voice instead of a picture 5 |
-| **Matériel**, « C'est arrivé » (T372) | Matériel, C'est arrivé, photo of the paper, « Tout est là », Envoyer | 5 when one order is awaited; several orders 6; without a photo the same number |
+| **Matériel**, « C'est arrivé » (T372) | Matériel, C'est arrivé, photo of the paper, « Tout est là », Envoyer | 5 when one order is awaited; several orders 6; without a photo the same number. « Il manque » or « Abîmé »: « Parler » and « Photo » are large and brought up at once, never asked; with a voice 6 (T391) |
 | **Matériel**, « J'ai pris » | Matériel, J'ai pris, the picture, Envoyer | 4, and the number typed |
 | **Livraison** (a server of before) | Livraison, photo, Envoyer | 3; with « il manque » 5 |
 | **Problème** | Problème, photo, Envoyer | 3; with voice 5 |
@@ -82,7 +89,8 @@ Left to do: a button « listen » that plays the words of the page, recorded by 
 | `BigTile` | A button of the home page. On a low screen its picture goes beside the word |
 | `MainButton` | The one big button. Green when the fact leaves the phone |
 | `PicChoice`, `PicTile`, `SquareGrid` | One answer among a few, each a picture |
-| `PhotoSquares` | Photos, « + Photo », « Parler » |
+| `PhotoSquares` | Photos, « + Photo », « Parler ». A photo pressed opens large |
+| `seePhoto` | One photo on the whole screen, its proof, « Reprendre » (only before it is sent), « Fermer » (T396) |
 | `NumberPad` (in a form: `NumberField`) | A number with our own large keys |
 | `NumberKeys` | The same keys alone: the code of the office |
 | `StepCard` | One more, one less |

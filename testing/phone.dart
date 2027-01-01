@@ -17,7 +17,7 @@ import 'package:hydra_v0/core/session/providers.dart';
 import 'package:hydra_v0/core/session/test_version.dart';
 import 'package:hydra_v0/core/session/token_store.dart';
 import 'package:hydra_v0/core/sync/providers.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons, TextField;
 
 import 'fakes.dart';
 
@@ -175,6 +175,31 @@ Future<void> seeOnHome(WidgetTester tester, String label) =>
       100,
       scrollable: find.byType(Scrollable).first,
     );
+
+/// Opens « Écrire (facultatif) », closed at the end of every page.
+Future<void> openWriting(
+  WidgetTester tester, [
+  String label = 'Écrire (facultatif)',
+]) async {
+  final line = find.text(label);
+  await tester.scrollUntilVisible(line, 80);
+  await tester.ensureVisible(line);
+  await tester.pump();
+  await tester.tap(line);
+  await settle(tester);
+}
+
+/// Writes in one of its fields; each field scrolls too.
+Future<void> writeIn(WidgetTester tester, String label, String text) async {
+  final field = find.widgetWithText(TextField, label);
+  await tester.scrollUntilVisible(
+    field,
+    80,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.enterText(field, text);
+  await settle(tester);
+}
 
 /// Types a number on the keys of the app: « 48,5 ».
 Future<void> typeNumber(WidgetTester tester, String number) async {

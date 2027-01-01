@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show FileSystemException;
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
@@ -304,6 +304,12 @@ class FakeFiles implements FileStore {
 
   bool full = false;
 
+  /// The next photo is a broken file.
+  bool broken = false;
+
+  /// Where a drawn picture is written for each photo; null: names only.
+  Directory? folder;
+
   @override
   Future<bool> isFull() async => full;
 
@@ -319,9 +325,13 @@ class FakeFiles implements FileStore {
   Future<String> newPath(String name) async => 'media/$name';
 
   @override
-  Future<CapturedFile> keepPhoto(String id, String rawPath) async => full
-      ? throw const FileSystemException('No space left on device')
-      : _keep(id, MediaKind.photo, 'media/$id.jpg');
+  Future<CapturedFile> keepPhoto(String id, String rawPath) async {
+    if (full) throw const FileSystemException('No space left on device');
+    if (broken) throw const UnreadablePhoto();
+    final path = '${folder?.path ?? 'media'}/$id.jpg';
+    if (folder != null) File('testing/photo.jpg').copySync(path);
+    return _keep(id, MediaKind.photo, path);
+  }
 
   @override
   Future<CapturedFile?> keepVoice(String id, String path) async =>

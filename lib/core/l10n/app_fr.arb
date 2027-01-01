@@ -75,6 +75,10 @@
   "addPhoto": "Photo",
   "removePhoto": "Enlever la photo",
   "takePhoto": "Prendre la photo",
+  "photoSee": "Voir la photo en grand",
+  "photoAgain": "Reprendre",
+  "photoKeep": "Fermer",
+  "photoBad": "Cette photo ne se lit pas. Reprenez-la.",
   "light": "Lumière",
   "withoutPhoto": "Continuer sans photo",
   "back": "Retour",
@@ -93,6 +97,27 @@
     }
   },
   "positionNone": "Sans position",
+  "proofApp": "Prise dans HYDRA le {day} à {hour}.",
+  "@proofApp": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "proofNear": "Position à {metres} m près.",
+  "@proofNear": {
+    "placeholders": {
+      "metres": {
+        "type": "int"
+      }
+    }
+  },
+  "proofNone": "Sans position.",
+  "proofFalse": "Position simulée, à vérifier.",
   "voiceAdd": "Parler",
   "voiceStop": "Arrêter · {seconds} s",
   "@voiceStop": {
@@ -106,6 +131,7 @@
   "voiceRemove": "Enlever la voix",
   "voiceRefused": "Le micro n'est pas autorisé. Écrivez une note, ou autorisez-le dans les réglages.",
   "note": "Note (facultatif)",
+  "writeOptional": "Écrire (facultatif)",
   "send": "Envoyer",
   "nothingYet": "Ajoutez une photo, un nombre ou une note.",
   "saved": "Enregistré sur le téléphone",
@@ -358,6 +384,12 @@
   "becameRefused": "Refusé",
   "becameWaiting": "En cours",
   "placeTitle": "Endroit du travail (si vous voulez)",
+  "bigWork": "Quel ouvrage ?",
+  "bigPipe": "Conduite",
+  "bigTank": "Réservoir",
+  "bigStation": "Station",
+  "bigOther": "Autre ouvrage",
+  "workNoPlan": "Sans plan",
   "placeOfProblem": "Où est le problème ? (si vous voulez)",
   "placeChoose": "Choisir la ligne ou le morceau",
   "placeNone": "Sans endroit",
@@ -493,6 +525,77 @@
   "hereOne": "Vous êtes ici",
   "hereMany": "Plusieurs conduites passent ici. Laquelle ?",
   "hereFound": "Trouvé par le téléphone, à 10 m près. Changez si ce n'est pas là.",
+  "rockBegins": "Le rocher commence ici",
+  "rockEnds": "Le rocher finit ici",
+  "rockOver": "Rocher ici, {metres}, pas encore mesuré. Pourquoi le couvrir ?",
+  "@rockOver": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "rockNoWait": "On ne peut pas attendre",
+  "rockClientSaw": "Le client l'a vu",
+  "rockOfficeKnows": "Le bureau le sait",
+  "rockWhere": "À quel endroit ?",
+  "rockBetween": "entre {a} et {b}, à {m} de {a}",
+  "@rockBetween": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "rockAfter": "après {a}, à {m}",
+  "@rockAfter": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "rockAt": "à {a}",
+  "@rockAt": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "rockMetre": "Mètres",
+  "rockLess": "Un mètre avant",
+  "rockMore": "Un mètre après",
+  "rockOpen": "Rocher commencé {day}, {place}",
+  "@rockOpen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "rockNoMetres": "Rien n'est compté avant de dire où il finit.",
+  "rockNot": "Ce n'est pas du rocher",
+  "rockSend": "{side}, envoyer",
+  "@rockSend": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
   "material": "Matériel",
   "need": "Il me faut",
   "needArrived": "C'est arrivé",
@@ -529,7 +632,16 @@
     }
   },
   "arrivedDamaged": "Abîmé",
-  "arrivedSay": "Dites quoi avec la voix, une photo ou une note. Le camion peut repartir.",
+  "arrivedSay": "Parlez ou prenez une photo. Quelqu'un vous répondra. Le camion peut repartir.",
+  "arrivedWith": "{name} s'en occupe",
+  "@arrivedWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "arrivedWithOffice": "Le bureau s'en occupe",
   "onePhotoMore": "Encore une",
   "photosTaken": "{count, plural, one{{count} photo prise} other{{count} photos prises}}",
   "@photosTaken": {

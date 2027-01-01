@@ -13,13 +13,17 @@ enum OfficeNews { question, refused, answer }
 OfficeNews? newsOf(Entry? before, MineItem item) {
   if (before == null) return null;
   final was = before.answer.message;
-  final now = OfficeAnswer.fromJson(item.json).message;
+  final office = OfficeAnswer.fromJson(item.json);
+  final now = office.message;
   if (_newer(now?.asked?.at, was?.asked?.at)) return OfficeNews.question;
   if (EntryState.ofServer(item.state) == EntryState.refused &&
       before.state != EntryState.refused) {
     return OfficeNews.refused;
   }
-  if (_newer(now?.answer?.at, was?.answer?.at)) return OfficeNews.answer;
+  if (_newer(now?.answer?.at, was?.answer?.at) ||
+      _newer(office.delivery?.at, before.answer.delivery?.at)) {
+    return OfficeNews.answer;
+  }
   return null;
 }
 

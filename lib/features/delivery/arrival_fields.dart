@@ -33,7 +33,6 @@ class ArrivalFields extends ConsumerWidget {
     final awaited = site?.awaited ?? const <Awaited>[];
     final arrival = draft.arrival;
     final order = awaited.where((o) => o.id == arrival.orderId).firstOrNull;
-    final wrong = arrival.arrived != null && arrival.arrived != Arrived.all;
     void change(EntryDraft Function(EntryDraft) edit) =>
         ref.read(_form.notifier).change(edit);
     return Column(
@@ -59,20 +58,7 @@ class ArrivalFields extends ConsumerWidget {
           onChanged: (a) =>
               change((d) => d.copyWith(arrival: d.arrival.inState(a))),
         ),
-        if (wrong) Text(words.arrivedSay),
-        if (order == null)
-          WordsCard(
-            key: ValueKey('supplier-${draft.id}'),
-            label: words.supplier,
-            value: draft.partyName,
-            onChanged: (v) => change((d) => d.copyWith(partyName: () => v)),
-          ),
-        WordsCard(
-          key: ValueKey('ref-${draft.id}'),
-          label: words.deliveryRef,
-          value: draft.paperRef,
-          onChanged: (v) => change((d) => d.copyWith(paperRef: () => v)),
-        ),
+        if (arrival.isWrong) Text(words.arrivedSay),
       ],
     );
   }
@@ -86,17 +72,21 @@ class ArrivalFields extends ConsumerWidget {
   ) {
     void take(String? id) =>
         change((d) => d.copyWith(arrival: d.arrival.ofOrder(id)));
-    if (awaited.length > 1 && awaited.length <= _pictures) {
+    if (awaited.length <= _pictures) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Hy.s3,
         children: [
-          Text(words.arrivedOrder),
+          Text(awaited.length == 1 ? words.arrivedOne : words.arrivedOrder),
           PicChoice<String?>(
             columns: 2,
             choices: {
               for (final o in awaited)
                 o.id: PicWord(Pic.delivery, words.own(o.name)),
+              // Seen beside the one proposed: a truck of another supplier is
+              // never sent under it by habit.
+              if (awaited.length == 1)
+                null: PicWord(Pic.other, words.arrivedNoOrder),
             },
             value: order?.id,
             // Touched again, it is taken back.
@@ -107,7 +97,7 @@ class ArrivalFields extends ConsumerWidget {
     }
     return PickCard(
       pic: Pic.delivery,
-      label: awaited.length == 1 ? words.arrivedOne : words.arrivedOrder,
+      label: words.arrivedOrder,
       value: order == null ? null : words.own(order.name),
       hint: order == null ? words.choose : words.change,
       onTap: () async {

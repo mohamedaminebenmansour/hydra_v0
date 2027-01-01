@@ -15,11 +15,15 @@ import 'place_choice.dart';
 /// line already drawn by the office; it never measures a length (T370).
 @immutable
 class NearLine {
-  const NearLine(this.line, this.mark, this.away);
+  const NearLine(this.line, this.mark, this.away, this.pk);
   final WorkLine line;
 
   /// The nearest point of the plan, or mark every ten metres.
   final num mark;
+
+  /// The same place at the metre, for where a rock begins or ends: a person
+  /// looks at it before it leaves (T398).
+  final num pk;
 
   /// Metres between the person and the line.
   final double away;
@@ -72,7 +76,7 @@ NearLine? _nearest(WorkLine line, PhonePosition at) {
   final mark = marksOf(
     line,
   ).reduce((a, b) => (b - pk).abs() < (a - pk).abs() ? b : a);
-  return NearLine(line, mark, away);
+  return NearLine(line, mark, away, pk.round().clamp(line.from, line.to));
 }
 
 /// The step this phone said last on each line.
