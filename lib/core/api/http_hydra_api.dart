@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'hydra_api.dart';
 import 'models/entry_answers.dart';
 import 'models/evening_answer.dart';
+import 'models/manage_answer.dart';
 import 'models/sign_in_answer.dart';
 
 /// One connection, reused: each new one keeps the radio awake (PERFORMANCE §1).
@@ -132,6 +133,16 @@ class HttpHydraApi implements HydraApi {
         _request('GET', '/api/mobile/answers/$entryId/voice', token: token),
         _fileTime,
       )).bodyBytes;
+
+  @override
+  Future<void> decide(String token, ManageDecision decision) => _send(
+    _request('POST', '/api/mobile/manage/decide', token: token)
+      ..body = jsonEncode(decision.toJson()),
+  );
+
+  @override
+  Future<List<int>> picture(String token, String path) async =>
+      (await _send(_request('GET', path, token: token), _fileTime)).bodyBytes;
 
   http.Request _request(
     String method,

@@ -11,6 +11,7 @@ import '../core/ui/tokens.dart';
 import '../features/home/home_page.dart';
 import '../features/left/left_page.dart';
 import '../features/material/material_page.dart';
+import '../features/manage/manage_page.dart';
 import '../features/me/me_page.dart';
 import '../features/money/money_page.dart';
 import '../features/outbox/mine_page.dart';
@@ -51,6 +52,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(path: '/money', builder: (_, _) => const MoneyPage()),
             ],
           ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/manage', builder: (_, _) => const ManagePage()),
+            ],
+          ),
         ],
       ),
     ],
@@ -61,37 +67,39 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// « Mon argent » is shown to who holds a box, and is always the last tab.
+/// « Mon argent » is shown to who holds a box, « Gestion » to who decides: one
+/// touch goes from one face of the app to the other.
 class _Tabs extends ConsumerWidget {
   const _Tabs({required this.shell});
 
+  static const _money = 2;
+  static const _manage = 3;
   final StatefulNavigationShell shell;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = L10n.of(context);
     final boxes = ref.watch(moneyProvider).value?.boxes ?? const [];
+    final manages = ref.watch(startProvider).value?.manages ?? false;
+    final here = shell.currentIndex;
+    final tabs = [
+      (0, Pic.home, words.tabHome),
+      (1, Pic.sent, words.tabMine),
+      if (boxes.isNotEmpty || here == _money)
+        (_money, Pic.money, words.tabMoney),
+      if (manages || here == _manage) (_manage, Pic.office, words.manageTitle),
+    ];
     return Scaffold(
       body: shell,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: shell.goBranch,
+        selectedIndex: tabs.indexWhere((t) => t.$1 == here),
+        onDestinationSelected: (i) => shell.goBranch(tabs[i].$1),
         destinations: [
-          NavigationDestination(
-            icon: _tab(Pic.home, Hy.ink2),
-            selectedIcon: _tab(Pic.home, Hy.brand),
-            label: words.tabHome,
-          ),
-          NavigationDestination(
-            icon: _tab(Pic.sent, Hy.ink2),
-            selectedIcon: _tab(Pic.sent, Hy.brand),
-            label: words.tabMine,
-          ),
-          if (boxes.isNotEmpty || shell.currentIndex == 2)
+          for (final (_, pic, label) in tabs)
             NavigationDestination(
-              icon: _tab(Pic.money, Hy.ink2),
-              selectedIcon: _tab(Pic.money, Hy.brand),
-              label: words.tabMoney,
+              icon: _tab(pic, Hy.ink2),
+              selectedIcon: _tab(pic, Hy.brand),
+              label: label,
             ),
         ],
       ),

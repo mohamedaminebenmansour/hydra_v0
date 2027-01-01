@@ -722,5 +722,96 @@
   "phoneStateSend": "Envoyer l'état du téléphone",
   "phoneStateSent": "Envoyé au bureau",
   "phoneStateOffline": "Pas de réseau. Réessayez plus tard.",
-  "phoneStateOld": "Le bureau ne peut pas encore le recevoir."
+  "phoneStateOld": "Le bureau ne peut pas encore le recevoir.",
+  "manageTitle": "Gestion",
+  "manageSeen": "Vu le {when}",
+  "@manageSeen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "manageOffline": "Pas d'internet : vous lisez la dernière copie. Pour décider, il faut internet.",
+  "manageFirst": "Il faut internet une première fois pour ouvrir « Gestion ».",
+  "manageDecide": "À décider",
+  "manageNothing": "Rien n'attend votre décision.",
+  "manageOffice": "Encore {count} à voir au bureau, dans HYDRA.",
+  "@manageOffice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "managePhotos": "Photos du jour",
+  "manageNoPhotos": "Pas encore de photo aujourd'hui.",
+  "manageSilent": "Chantiers sans nouvelle",
+  "manageWorksFigure": "Travaux à vérifier",
+  "manageLate": "Décisions en retard",
+  "manageBanks": "En banque",
+  "managePayment": "Paiement",
+  "manageOrder": "Commande",
+  "manageRequest": "Demande",
+  "manageAccept": "Accepter",
+  "manageRefuse": "Refuser",
+  "manageYes": "Oui, accepter",
+  "manageWhy": "Pourquoi refuser ?",
+  "manageAccepted": "Accepté",
+  "manageRefused": "Refusé",
+  "manageAskedBy": "Demandé par {who}",
+  "@manageAskedBy": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "manageInsteadOf": "À la place de {who}",
+  "@manageInsteadOf": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "manageBy": "Fait par {who}",
+  "@manageBy": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "managePaper": "Voir le papier",
+  "managePaperOffice": "Le papier joint s'ouvre au bureau.",
+  "manageAllLines": "Voir les {count} lignes",
+  "@manageAllLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "manageNeedsPaper": "Un papier manque : à compléter au bureau.",
+  "manageNeedsTeam": "Il faut dire qui a fait ce travail : au bureau.",
+  "manageNeedsQuantity": "Il manque un article ou une quantité : au bureau.",
+  "manageNeedsPhoto": "Pas de photo : à vérifier au bureau.",
+  "manageNeedsReason": "Un contrôle demande une explication : au bureau.",
+  "manageChanged": "La demande a changé : relisez avant de décider.",
+  "manageGone": "Cette demande n'attend plus votre décision.",
+  "manageNotDecided": "Pas d'internet : rien n'est décidé.",
+  "lookProof": "Sans justificatif",
+  "lookSource": "Aucun document lié",
+  "lookGap": "Facture validée avec un écart",
+  "lookTwice": "Peut-être payé deux fois",
+  "lookRib": "RIB nouveau ou à vérifier",
+  "lookDelivery": "Bon de livraison déjà vu",
+  "lookAdvance": "Avance pas encore justifiée",
+  "lookBox": "Tient encore une caisse",
+  "lookOwn": "C'est votre demande",
+  "lookVisas": "Plusieurs validations",
+  "lookLimit": "Montant à décider seul",
+  "lookOther": "À vérifier au bureau",
+  "manageIsLate": "En retard"
 }

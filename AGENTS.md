@@ -3,8 +3,8 @@
 HYDRA Terrain is the phone app of HYDRA, for the people on site. Flutter, Android first.
 HYDRA itself (server, database, office screens) is the repository `hydraManagmnet`. **There is one server, one set of accounts and one set of rights: HYDRA's.**
 
-Status on 01/01/2027: steps 0 to 4 g of `docs/PLAN.md` are coded; no real phone has run them yet. The old prototype is gone; it stays readable in git before step 2.
-Steps 0 to 4 g are approved by the owner. Steps 5 to 9 are not.
+Status on 01/01/2027: steps 0 to 4 g and 6 of `docs/PLAN.md` are coded; no real phone has run them yet. The old prototype is gone; it stays readable in git before step 2.
+Steps 0 to 4 g, 6 (« Gestion », without the video) and 7 are approved by the owner. Steps 5, 6 b, 8 and 9 are not.
 
 ## Read, in this order, and only what the task needs
 | Your task | Read |

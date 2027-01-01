@@ -33,6 +33,7 @@
 | Camera, voice or position | Every action, permission texts for Android and iPhone, `PERFORMANCE.md` | |
 | A shared piece of `core/ui` | Every screen that uses it, large text, the three languages | |
 | The text of a button | The three languages, recorded name, help page, touch test | ● |
+| « Gestion » (`mobile/manage` on the server: codes of `looks`, `why`, `figures`) | `manage_words.dart` and the three languages (an unknown code gets a general sentence), `manage-response.json` in both repositories, `manage_test.dart` | |
 | The home page | Budget of five buttons, rights, both faces | |
 | A setting of the company | Default in the app, server setting, screen « Entreprise », what an old app does | |
 | A package | Its adapter only. If a feature changes too, the adapter was wrong | |

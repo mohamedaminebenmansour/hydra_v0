@@ -99,3 +99,9 @@ The rule is TP12 of `hydraManagmnet/docs/modules/user/connexion-telephone.md`. `
 ## 10. Old versions
 The app ignores fields it does not know, and a state it does not know is shown « Au bureau ». The server keeps reading what older apps send.
 « Too old » (the app sends what waits, then asks for the update) is left to do, before the first phone outside our hands.
+
+## 11. « Gestion »: read here, decided there (T382)
+- `GET /api/mobile/manage` is asked when the page opens and when it is pulled down, never in the background: it is the page of who is looking at it. The last copy is kept with its hour.
+- A decision is **not** an entry: no outbox, no second try. Without internet the page says « rien n'est décidé » and reads again when it can, because the answer may have been lost after the server decided.
+- The `seal` goes back as it came. 409 `MANAGE_CHANGED` or `MANAGE_DECIDED`: the sentence, then the new list.
+- Photos and papers come when they are on the screen and are never written on the phone.

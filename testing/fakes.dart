@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
 import 'package:hydra_v0/core/api/models/evening_answer.dart';
+import 'package:hydra_v0/core/api/models/manage_answer.dart';
 import 'package:hydra_v0/core/api/models/sign_in_answer.dart';
 import 'package:hydra_v0/core/capture/captured.dart';
 import 'package:hydra_v0/core/capture/ports.dart';
@@ -179,6 +180,27 @@ class FakeServer implements HydraApi {
     _arrive(token);
     return voices[entryId] ??
         (throw const HydraRefusal(404, 'VOICE_NOT_FOUND', null));
+  }
+
+  /// The decisions received, and what the server answers to the next ones.
+  final decisions = <ManageDecision>[];
+  Object? Function(ManageDecision decision) decideError = (_) => null;
+
+  @override
+  Future<void> decide(String token, ManageDecision decision) async {
+    _arrive(token);
+    if (decideError(decision) case final e?) throw e;
+    decisions.add(decision);
+  }
+
+  /// The pictures of the server, by address.
+  final pictures = <String, List<int>>{};
+
+  @override
+  Future<List<int>> picture(String token, String path) async {
+    _arrive(token);
+    return pictures[path] ??
+        (throw const HydraRefusal(404, 'PHOTO_NOT_FOUND', null));
   }
 }
 

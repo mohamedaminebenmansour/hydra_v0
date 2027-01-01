@@ -7,6 +7,7 @@ import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/api/http_hydra_api.dart';
 import 'package:hydra_v0/core/api/models/evening_answer.dart';
 import 'package:hydra_v0/core/api/models/entry_answers.dart';
+import 'package:hydra_v0/core/api/models/manage_answer.dart';
 import 'package:hydra_v0/core/api/models/money_answer.dart';
 import 'package:hydra_v0/core/api/models/places_answer.dart';
 import 'package:hydra_v0/core/api/models/start_answer.dart';
@@ -157,6 +158,30 @@ void main() {
     expect((box.id, box.left, box.toReceive), (boxId, 420.5, 300));
     expect(box.lines.single.amount, -45.5);
     expect(HydraPage.money.path, '/api/mobile/money');
+  });
+
+  test('« Gestion »: what is read, and a decision (T382)', () async {
+    final page = ManageAnswer.fromJson(json('manage-response'));
+    final pay = page.steps.first;
+    expect((pay.type, pay.amount, pay.photo), (StepType.payment, 1250.5, true));
+    expect(page.steps.last.lines.single.price, 15);
+    expect(page.works.first.articles.single.quantity, 34.8);
+    expect((page.works.first.why, page.works.last.why), (null, 'TEAM'));
+    expect((page.office, page.figures.length, page.photos.length), (2, 4, 1));
+    expect(StartAnswer.fromJson(json('start-response')).manages, isFalse);
+    late http.Request sent;
+    await api((r) async {
+      sent = r;
+      return http.Response('{}', 200);
+    }).decide(
+      't',
+      ManageDecision.step(pay.id, pay.seal, yes: false, code: 'AMOUNT'),
+    );
+    expect(sent.url.path, '/api/mobile/manage/decide');
+    expect(
+      jsonDecode(sent.body),
+      json('manage-decide-request')..remove('reason'),
+    );
   });
 
   test('a picture that this version does not know is the general one', () {

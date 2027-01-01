@@ -1,5 +1,6 @@
 import 'models/entry_answers.dart';
 import 'models/evening_answer.dart';
+import 'models/manage_answer.dart';
 import 'models/sign_in_answer.dart';
 
 /// What the app asks the server. `HttpHydraApi` in the app, a fake in tests.
@@ -45,13 +46,21 @@ abstract interface class HydraApi {
   /// What the office said with its voice when it refused this entry, or what
   /// was left on the map.
   Future<List<int>> officeVoice(String token, String entryId);
+
+  /// A decision of « Gestion » (T382). Throws [HydraRefusal] 409 when somebody
+  /// decided before, or when what was read changed.
+  Future<void> decide(String token, ManageDecision decision);
+
+  /// A picture of « Gestion », by its address.
+  Future<List<int>> picture(String token, String path);
 }
 
 enum HydraPage {
   start('/api/mobile/start'),
   mine('/api/mobile/entries'),
   money('/api/mobile/money'),
-  places('/api/mobile/places');
+  places('/api/mobile/places'),
+  manage('/api/mobile/manage');
 
   const HydraPage(this.path);
   final String path;

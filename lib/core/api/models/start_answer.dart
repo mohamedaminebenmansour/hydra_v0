@@ -17,6 +17,7 @@ class StartAnswer {
     this.machines,
     this.news = const NewsHours(),
     this.things,
+    this.manages = false,
   });
 
   factory StartAnswer.fromJson(Map<String, dynamic> json) => StartAnswer(
@@ -51,9 +52,13 @@ class StartAnswer {
             for (final t in json['things'] as List)
               Thing.fromJson(t as Map<String, dynamic>),
           ],
+    manages: json['manages'] as bool? ?? false,
   );
 
   final String personId;
+
+  /// « Gestion » is for this person; a server of before never says it.
+  final bool manages;
   final String personName;
   final Set<String> rights;
   final List<Site> sites;

@@ -32,7 +32,7 @@ lib/
     ui/                buttons, cards, photos, status, colours, sizes
     l10n/              app_fr.arb, app_ar.arb, app_en.arb; languages, numbers, dates
   features/
-    home/  work/  delivery/  problem/  paper/  team/  money/  outbox/
+    home/  work/  delivery/  problem/  paper/  team/  money/  manage/  outbox/
     sign_in/  me/
     (later) workers/  decide/  map/
 test/                  same tree as lib/
