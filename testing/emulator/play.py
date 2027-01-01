@@ -74,6 +74,14 @@ def find(words):
 
 def here(words):
     """On a slow machine a finger that scrolls can be read by Android as « go home ». The person opens the app again. An app that died is a fault, and says so."""
+    for line in text().split("\n"):
+        if "isn't responding" in line:
+            if "HYDRA" in line:
+                raise SystemExit(f"the app does not answer while looking for « {words} »")
+            print("note  Android itself is slow:", line, flush=True)
+            phone(text="Wait").click_exists(timeout=2)
+            start()
+            return
     if "launcher" not in phone.app_current().get("package", ""):
         return
     if not adb("pidof", APP):
