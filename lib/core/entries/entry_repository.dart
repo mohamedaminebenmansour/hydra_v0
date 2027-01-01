@@ -42,7 +42,7 @@ class EntryRepository {
             siteId: draft.siteId,
             capturedAt: draft.capturedAt,
             state: EntryState.saved.name,
-            body: jsonEncode(draft.toJson()),
+            body: jsonEncode(_withoutOldPlace(draft).toJson()),
             nextTryAt: leavesAt,
           ),
         );
@@ -127,6 +127,20 @@ class EntryRepository {
         correctsId: () => refused.draft.id,
       ),
     );
+  }
+
+  /// What came back from the server carries its place as the first line of the
+  /// note (« Conduite 1 — Pose de P2 à P3 »). Corrected with another place, that
+  /// line is the one that was wrong (T420).
+  static EntryDraft _withoutOldPlace(EntryDraft draft) {
+    final note = draft.note;
+    if (draft.correctsId == null || draft.place == null || note == null) {
+      return draft;
+    }
+    final [first, ...own] = note.split('\n');
+    if (!first.contains(' — ')) return draft;
+    final said = own.join('\n').trim();
+    return draft.copyWith(note: () => said.isEmpty ? null : said);
   }
 
   // ---- Drafts ---------------------------------------------------------------

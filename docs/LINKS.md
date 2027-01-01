@@ -30,6 +30,7 @@
 | `place.workKind`, `bigWorks` (work without a plan) | `EntryPlace`, `FreeSteps`, `work-without-plan-request.json` in both repositories, `big_work_test.dart` | |
 | `place.rock`, `sites[].rocks` (T398) | `EntryPlace.rock`, `RockField`, the bar of « Accueil », `rock-entries-request.json` in both repositories, `rock_test.dart` | |
 | `step = NOTED` of a WORK still `PENDING` (T415) | `EntryState.ofServer` (it does not wait), `EntryStates` (its word), three languages, `NotedEntry` on the server; `rock_test.dart` | |
+| The place at the head of a note (`place/PhoneWork.say` on the server: « Conduite 1 — Pose de P2 à P3 ») | `EntryRepository.save`: a correction with another place does not repeat it (T420), `entry_repository_test.dart` | |
 | `sites[].rockToMeasure`, `steps[].hidesRock`, `place.why` (T400) | `RockOver`, `EntryPlace.why`, `PhoneWork.WHY` on the server: the three codes, `rock_test.dart` | |
 | Camera, voice or position | Every action, permission texts for Android and iPhone, `PERFORMANCE.md` | |
 | A shared piece of `core/ui` | Every screen that uses it, large text, the three languages | |

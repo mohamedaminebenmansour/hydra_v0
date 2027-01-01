@@ -6,7 +6,7 @@ Use invented names and amounts only.
 ## 1. What you must do once (about 10 minutes, no payment)
 | # | Where | Do this |
 |---|---|---|
-| 1 | Your test server | It must be running with **invented data** and its address must begin with `https://`. The company « HYDRA Démo » is enough (`hydraManagmnet/docs/DEMO.md`). It must run the newest `main` of `hydraManagmnet`. **Not** a server that holds real data |
+| 1 | Your test server | It must be running with **invented data** and its address must begin with `https://`. The company « HYDRA Démo » is enough; for the test by three people, the small company of `HYDRA_DEMO_TEST` (`hydraManagmnet/docs/DEMO.md`, `docs/product/TEST-THREE-PEOPLE.md`). It must run the newest `main` of `hydraManagmnet`. **Not** a server that holds real data |
 | 2 | GitHub, this repository, « Settings », « Secrets and variables », « Actions », tab « **Variables** », « New repository variable » | Name `HYDRA_TEST_URL`. Value: the address of the **server** (Render), not of the web page (Vercel). Example of form: `https://name-of-the-server.example`, no `/` at the end |
 | 3 | GitHub, « Actions », « Test version » | « Run workflow ». Before this pull request is merged, open its last run instead and press « Re-run all jobs » |
 

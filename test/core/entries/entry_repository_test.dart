@@ -87,6 +87,24 @@ void main() {
     expect((await entries.watchMine().first).single.state, EntryState.saved);
   });
 
+  test('T420: a corrected place does not repeat the wrong one', () async {
+    Future<String?> noteOf(String note, {bool corrects = true}) async {
+      final draft = placedDraft().copyWith(
+        note: () => note,
+        correctsId: () => corrects ? EntryRepository.newId() : null,
+      );
+      await entries.save(draft);
+      final mine = await entries.watchMine().first;
+      return mine.firstWhere((e) => e.draft.id == draft.id).draft.note;
+    }
+
+    const wrong = 'Conduite 1 — Pose de P2 à P3';
+    expect(await noteOf(wrong), isNull);
+    expect(await noteOf('$wrong\nAvec la pelle'), 'Avec la pelle');
+    expect(await noteOf('Avec la pelle'), 'Avec la pelle');
+    expect(await noteOf(wrong, corrects: false), wrong);
+  });
+
   test(
     'a late position joins the entry before it leaves, never after',
     () async {
