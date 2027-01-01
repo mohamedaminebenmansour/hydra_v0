@@ -49,3 +49,8 @@ Write « yes » or « no » beside each. For a « no »: a photo of the screen, 
 `.github/workflows/test-version.yml` builds the file at each change of `main`, by hand, or when the Android part changes. Two kinds of processor (32 and 64 bits), because many cheap phones still run Android in 32 bits.
 Without `HYDRA_TEST_URL` it only checks that the app can be built, and gives no file.
 **While this repository is public, anybody with a GitHub account can take the file and read the address of the test server in it.** The file holds no password. This is one more reason for invented data only.
+
+## 5. The same app on an emulator, by GitHub (T425)
+`.github/workflows/emulator.yml` installs the app on an Android emulator, beside a real HYDRA server with the company of the test, and touches it from outside (`testing/emulator/play.py`): enter, photo, send without network, close by force, open, network back, refusal, correction.
+It ends red when an entry is lost, or is at the office twice. Its pictures: « Actions », « Emulator », the last run, « Artifacts », `emulator` (30 days).
+**It is not a real phone.** The twelve things of §3 stay to do (T397): sun, gloves, battery, a call, and the phones that stop the work in the background.
