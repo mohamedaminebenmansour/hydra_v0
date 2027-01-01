@@ -1,6 +1,7 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/widgets.dart';
 
+import 'one_ask.dart';
 import 'ports.dart';
 
 /// The camera behind the phone, without sound. Asks the permission when needed.
@@ -22,7 +23,7 @@ Future<(CameraAnswer, CameraController?)> openBackCamera(
       enableAudio: false,
       imageFormatGroup: format,
     );
-    await controller.initialize();
+    await OneAsk.phone.turn(controller.initialize);
     return (CameraAnswer.ready, controller);
   } on CameraException catch (e) {
     await controller?.dispose();

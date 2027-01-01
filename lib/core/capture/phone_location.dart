@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:geolocator/geolocator.dart';
 
 import 'captured.dart';
+import 'one_ask.dart';
 import 'ports.dart';
 
 class PhoneLocation implements LocationPort {
@@ -17,7 +18,7 @@ class PhoneLocation implements LocationPort {
       if (!await Geolocator.isLocationServiceEnabled()) return null;
       var allowed = await Geolocator.checkPermission();
       if (allowed == LocationPermission.denied) {
-        allowed = await Geolocator.requestPermission();
+        allowed = await OneAsk.phone.turn(Geolocator.requestPermission);
       }
       if (allowed == LocationPermission.denied ||
           allowed == LocationPermission.deniedForever) {

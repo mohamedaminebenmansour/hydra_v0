@@ -145,8 +145,9 @@ class Office:
     def call(self, method, path, body=None, token=None):
         token = token or next((c.value for c in self.jar if c.name == "XSRF-TOKEN"), "first")
         ask = urllib.request.Request(API + path, method=method, data=None if body is None else json.dumps(body).encode(), headers={"Content-Type": "application/json", "X-XSRF-TOKEN": token})
+        # A « Cookie » header written here replaces the one of the jar: the session goes with it.
         if not any(c.name == "XSRF-TOKEN" for c in self.jar):
-            ask.add_header("Cookie", f"XSRF-TOKEN={token}")
+            ask.add_header("Cookie", "; ".join([f"XSRF-TOKEN={token}", *(f"{c.name}={c.value}" for c in self.jar)]))
         with self.web.open(ask) as answer:
             words = answer.read()
         return json.loads(words) if words else None
@@ -159,6 +160,8 @@ def work(after="P7"):
     see("Prendre la photo", 40)
     time.sleep(2)
     shot("appareil-photo")
+    if find("L'appareil photo n'est pas autorisé"):
+        raise SystemExit("the camera says it was refused, and nobody refused it")
     tap("Prendre la photo", scroll=False)
     allow()
     time.sleep(3)
@@ -243,10 +246,10 @@ if not arrived:
     shot("reseau-revenu")
     sys.exit(1)
 entry = last("id")
-until("the photo arrives", lambda: photos(entry) == 1)
+with_photo = until("the photo arrives", lambda: photos(entry) == 1)
 see("Au bureau", 60, True)
 shot("au-bureau")
-good("the network comes back", "« Au bureau », the photo too")
+good("the network comes back", "« Au bureau », the photo too", with_photo)
 
 close()
 start()
