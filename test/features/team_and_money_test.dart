@@ -3,6 +3,7 @@ import 'package:hydra_v0/core/api/hydra_api.dart';
 import 'package:hydra_v0/core/entries/entry.dart';
 import 'package:hydra_v0/core/entries/providers.dart';
 import 'package:hydra_v0/core/l10n/app_localizations_fr.dart';
+import 'package:hydra_v0/core/l10n/dates.dart';
 import 'package:hydra_v0/core/sync/providers.dart';
 import 'package:hydra_v0/core/sync/sync_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -97,6 +98,25 @@ void main() {
     await tap(tester, find.text(words.tabMoney));
     expect(find.text(words.moneyCount), findsOneWidget);
     expect(find.text(words.ask), findsOneWidget);
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('the drawer first, then what HYDRA counts (T451)', (
+    tester,
+  ) async {
+    final phone = FakePhone();
+    phone.server.pages[HydraPage.money] = Fetched(
+      example('money-response').replaceFirst(
+        RegExp('"inDrawer": 375,\\s*"ownMoney": 0'),
+        '"inDrawer": 0, "ownMoney": 30.25',
+      ),
+      'v2',
+    );
+    await openApp(tester, phone: phone);
+    await tap(tester, find.text(words.tabMoney));
+    expect(find.text(words.moneyDrawer), findsOneWidget);
+    expect(find.text(words.moneyOwn(words.money(30.25))), findsOneWidget);
+    expect(find.text(words.money(420.5)), findsOneWidget);
     await closeApp(tester, phone);
   });
 

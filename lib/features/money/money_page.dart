@@ -78,15 +78,18 @@ class _BoxCard extends ConsumerWidget {
         .firstOrNull;
     final waiting = box.waiting ?? 0;
     final toReceive = box.toReceive ?? 0;
+    final own = box.ownMoney ?? 0;
+    final drawer = box.left == null ? null : box.inDrawer;
     return HyCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Hy.s2,
         children: [
           Text(words.own(box.name), style: text.bodySmall),
-          if (box.left case final left?)
+          if (drawer != null) Text(words.moneyDrawer),
+          if (drawer ?? box.left case final first?)
             Text(
-              words.money(left),
+              words.money(first),
               style: const TextStyle(
                 fontSize: Hy.number,
                 fontWeight: FontWeight.w700,
@@ -94,7 +97,21 @@ class _BoxCard extends ConsumerWidget {
             )
           else
             Text(words.moneyCount),
+          if (own > 0)
+            StatusChip(
+              label: words.moneyOwn(words.money(own)),
+              tone: StatusTone.wait,
+              icon: Icons.person,
+            ),
           if (waiting > 0) Text(words.moneyWaiting(words.money(waiting))),
+          if (box.left case final left? when drawer != null && waiting > 0)
+            Wrap(
+              spacing: Hy.s2,
+              children: [
+                Text(words.moneyBalance, style: text.bodySmall),
+                Text(words.money(left), style: text.bodySmall),
+              ],
+            ),
           if (toReceive > 0)
             StatusChip(
               label: words.moneyToReceive(words.money(toReceive)),

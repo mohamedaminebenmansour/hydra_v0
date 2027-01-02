@@ -23,6 +23,8 @@ class BoxMoney {
     required this.lines,
     this.left,
     this.waiting,
+    this.inDrawer,
+    this.ownMoney,
     this.toReceive,
   });
 
@@ -33,6 +35,8 @@ class BoxMoney {
       name: box['name'] as String,
       left: box['left'] as num?,
       waiting: box['waiting'] as num?,
+      inDrawer: box['inDrawer'] as num?,
+      ownMoney: box['ownMoney'] as num?,
       toReceive: box['toReceive'] as num?,
       countFirst: box['countFirst'] as bool? ?? false,
       lines: [
@@ -50,6 +54,13 @@ class BoxMoney {
 
   /// My tickets that the office has not accepted yet.
   final num? waiting;
+
+  /// What must be in the drawer: the balance less my tickets not accepted yet.
+  /// Null: a server older than T451, or a box to count first.
+  final num? inDrawer;
+
+  /// What I paid with my own money, when my tickets are above the balance.
+  final num? ownMoney;
 
   /// Sent to this box, not yet received.
   final num? toReceive;

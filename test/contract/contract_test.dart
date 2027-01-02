@@ -188,6 +188,7 @@ void main() {
   test('money', () {
     final box = MoneyAnswer.fromJson(json('money-response')).boxes.single;
     expect((box.id, box.left, box.toReceive), (boxId, 420.5, 300));
+    expect((box.inDrawer, box.ownMoney), (375, 0));
     expect(box.lines.single.amount, -45.5);
     expect(HydraPage.money.path, '/api/mobile/money');
   });

@@ -278,6 +278,16 @@
     }
   },
   "moneyCount": "Comptez d'abord cette caisse dans HYDRA, page « Ma caisse ».",
+  "moneyDrawer": "Doit être dans la caisse",
+  "moneyOwn": "Vous avez avancé {amount} de votre argent",
+  "@moneyOwn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyBalance": "Solde dans HYDRA, avec ces tickets",
   "moneyWaiting": "Tickets pas encore acceptés : {amount}",
   "@moneyWaiting": {
     "placeholders": {
