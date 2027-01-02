@@ -32,4 +32,16 @@ void main() {
     expect(fr.money(300, sign: true), '+300 TND');
     expect(ar.money(-45.5), contains('\u2066-45,5\u2069'));
   });
+
+  test(
+    'a sum of his account has its three millimes, like the office paper',
+    () {
+      expect(fr.exactMoney(825.5), '825,500 TND');
+      expect(fr.exactMoney(1250.526), '1\u202f250,526 TND');
+      expect(fr.exactMoney(-57.5), '-57,500 TND');
+      expect(fr.exactMoney(300), '300 TND');
+      expect(en.exactMoney(825.5), '825.500 TND');
+      expect(ar.exactMoney(825.5), contains('\u2066825,500\u2069'));
+    },
+  );
 }
