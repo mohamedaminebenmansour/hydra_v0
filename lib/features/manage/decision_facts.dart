@@ -37,7 +37,7 @@ class StepFacts extends StatelessWidget {
         ),
         if (step.amount case final amount?)
           Text(
-            words.money(amount),
+            words.exactMoney(amount),
             style: const TextStyle(
               fontSize: Hy.number,
               fontWeight: FontWeight.w700,

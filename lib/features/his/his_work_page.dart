@@ -79,7 +79,7 @@ class _Work extends StatelessWidget {
         for (final row in work.rows)
           _Row(
             label: words.hisRow(row.code, pricesHt: work.pricesHt),
-            amount: words.money(row.sign < 0 ? -row.amount : row.amount),
+            amount: words.exactMoney(row.sign < 0 ? -row.amount : row.amount),
             strong: row.sign == 0,
           ),
         if (work.papers.isNotEmpty) _Title(words.hisPapers),
@@ -91,7 +91,9 @@ class _Work extends StatelessWidget {
               'BEFORE' => words.hisPaperBefore,
               _ => null,
             },
-            amount: paper.amount == null ? null : words.money(paper.amount!),
+            amount: paper.amount == null
+                ? null
+                : words.exactMoney(paper.amount!),
             below: _no(
               HisSide.paper,
               paper.state == 'VALIDATED' ? paper.id : null,
@@ -112,9 +114,12 @@ class _Work extends StatelessWidget {
                 final kept?,
                 final received?,
               ))
-                words.hisWithheld(words.money(kept), words.money(received)),
+                words.hisWithheld(
+                  words.exactMoney(kept),
+                  words.exactMoney(received),
+                ),
             ].join(' · '),
-            amount: words.money(paid.amount),
+            amount: words.exactMoney(paid.amount),
             below: _no(
               HisSide.paid,
               paid.state == 'PAID' ? paid.id : null,
@@ -149,7 +154,7 @@ class _Work extends StatelessWidget {
       if (taken.day case final day?) words.dayOnly(day),
       if (taken.quantity case final q?) words.measured(q, taken.unit),
     ].join(' · '),
-    amount: words.money(taken.amount),
+    amount: words.exactMoney(taken.amount),
   );
 }
 
@@ -189,7 +194,7 @@ class _Left extends StatelessWidget {
             ),
           Text(ahead ? words.hisAhead : words.hisLeft),
           Text(
-            words.money(work.left.abs()),
+            words.exactMoney(work.left.abs()),
             style: const TextStyle(
               fontSize: Hy.number,
               fontWeight: FontWeight.w700,
@@ -234,7 +239,10 @@ class _LineCard extends StatelessWidget {
               ),
             if (line.price case final price?)
               Text(
-                words.hisAmount(words.money(price), words.money(line.amount)),
+                words.hisAmount(
+                  words.exactMoney(price),
+                  words.exactMoney(line.amount),
+                ),
                 style: text.bodySmall,
               ),
           ],

@@ -28,6 +28,19 @@ extension Dates on L10n {
     return '$said $currency';
   }
 
+  /// « 825,500 TND », as on the paper of the office: a sum that is not whole
+  /// has its three millimes. A whole one stays short: « 300,000 » would be read
+  /// as three hundred thousand.
+  String exactMoney(num amount) {
+    if (amount == amount.roundToDouble()) return money(amount);
+    final digits = NumberFormat.decimalPatternDigits(
+      locale: localeName == 'ar' ? 'fr' : localeName,
+      decimalDigits: 3,
+    ).format(amount);
+    final said = localeName == 'ar' ? '\u2066$digits\u2069' : digits;
+    return '$said $currency';
+  }
+
   static DateFormat _western(DateFormat format) =>
       format..useNativeDigits = false;
 }
