@@ -57,12 +57,13 @@ void main() {
     await closeApp(tester, phone);
   });
 
-  testWidgets('without a camera: ten digits, in Arabic', (tester) async {
+  testWidgets('without a camera: ten digits in the same box, in Arabic', (
+    tester,
+  ) async {
     final phone = await openApp(tester, phone: his(person: null));
     await tester.tap(find.text('العربية'));
     await settle(tester);
     await touch(tester, ar.typeCode);
-    await touch(tester, ar.hisCode);
     await typeNumber(tester, FakeServer.hisCode);
     expect(find.text(ar.hisContracts), findsOneWidget);
     expect(find.textContaining('Chantier A'), findsOneWidget);
@@ -121,6 +122,33 @@ void main() {
     expect(find.textContaining('-57,526'), findsOneWidget);
     await tester.scrollUntilVisible(find.text(fr.hisPaperChecking), 200);
     await tester.scrollUntilVisible(find.text(fr.hisTakenPayment), 200);
+    await closeApp(tester, phone);
+  });
+
+  testWidgets('T431: « I do not agree » beside one payment, in French for '
+      'the office, and the answer of the office beside another line', (
+    tester,
+  ) async {
+    final phone = await openApp(tester, phone: his());
+    await touch(tester, 'Chantier A');
+    await tester.scrollUntilVisible(find.text(fr.hisTakenPayment), 200);
+    await tester.scrollUntilVisible(
+      find.text(fr.hisKept("Vous l'avez signée le 20")),
+      200,
+    );
+    expect(find.textContaining('Location'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('98,621'), 200);
+    await tester.ensureVisible(find.text(fr.hisDisagree).last);
+    await settle(tester);
+    await tester.tap(find.text(fr.hisDisagree).last);
+    await settle(tester);
+    await touch(tester, fr.hisNoNotReceived);
+    expect(phone.server.saidNo.single, {
+      'kind': 'PAYMENT',
+      'lineId': '00000000-0000-4000-8000-0000000000c1',
+      'reason': "Je n'ai pas reçu cet argent",
+    });
+    expect(find.text(fr.hisNoSent), findsOneWidget);
     await closeApp(tester, phone);
   });
 

@@ -127,6 +127,8 @@ class HisPaper {
     required this.day,
     required this.state,
     required this.amount,
+    this.id,
+    this.said,
   });
 
   factory HisPaper._(Map<String, dynamic> json) => HisPaper(
@@ -134,8 +136,12 @@ class HisPaper {
     day: DateTime.parse(json['day'] as String),
     state: json['state'] as String,
     amount: json['amount'] as num?,
+    id: json['id'] as String?,
+    said: HisNo._of(json['said']),
   );
 
+  final String? id;
+  final HisNo? said;
   final int number;
   final DateTime day;
   final String state;
@@ -167,6 +173,9 @@ class HisTaken {
     required this.quantity,
     required this.unit,
     required this.amount,
+    this.id,
+    this.counted = true,
+    this.said,
   });
 
   factory HisTaken._(Map<String, dynamic> json) => HisTaken(
@@ -176,8 +185,18 @@ class HisTaken {
     quantity: json['quantity'] as num?,
     unit: json['unit'] as String?,
     amount: json['amount'] as num,
+    id: json['id'] as String?,
+    counted: json['counted'] as bool? ?? true,
+    said: HisNo._of(json['said']),
   );
 
+  /// The line he may contest; null inside the starting position, and with a
+  /// server of before T431.
+  final String? id;
+
+  /// False while he contests it, or when he was right: it is in no total.
+  final bool counted;
+  final HisNo? said;
   final String kind;
   final DateTime? day;
   final String? what;
@@ -188,15 +207,58 @@ class HisTaken {
 
 @immutable
 class HisPaid {
-  const HisPaid({required this.day, required this.amount, required this.state});
+  const HisPaid({
+    required this.day,
+    required this.amount,
+    required this.state,
+    this.id,
+    this.withheld,
+    this.received,
+    this.how,
+    this.said,
+  });
 
   factory HisPaid._(Map<String, dynamic> json) => HisPaid(
     day: DateTime.parse(json['day'] as String),
     amount: json['amount'] as num,
     state: json['state'] as String,
+    id: json['id'] as String?,
+    withheld: json['withheld'] as num?,
+    received: json['received'] as num?,
+    how: json['how'] as String?,
+    said: HisNo._of(json['said']),
   );
 
   final DateTime day;
   final num amount;
   final String state;
+  final String? id;
+
+  /// The part that the company keeps and pays to the State, and the rest: what
+  /// his bank shows. Null when nothing is kept.
+  final num? withheld;
+  final num? received;
+
+  /// « Virement », « Chèque »: the word of the company.
+  final String? how;
+  final HisNo? said;
+}
+
+/// What he said of a line, and what the office answered (T431).
+@immutable
+class HisNo {
+  const HisNo({required this.state, required this.reason, this.answer});
+
+  static HisNo? _of(Object? json) => json == null
+      ? null
+      : HisNo(
+          state: (json as Map<String, dynamic>)['state'] as String,
+          reason: json['reason'] as String,
+          answer: json['answer'] as String?,
+        );
+
+  /// OPEN, KEPT (the office keeps the line) or CORRECTED (he was right).
+  final String state;
+  final String reason;
+  final String? answer;
 }

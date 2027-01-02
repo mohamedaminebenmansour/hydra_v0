@@ -1,33 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_localizations.dart';
+import '../../core/session/providers.dart';
 import '../../core/ui/number_keys.dart';
 import '../../core/ui/tokens.dart';
 
 /// The digits that the office reads aloud, in two groups. The last one sends:
-/// no button to look for.
+/// no button to look for. One box for everybody: the code of a subcontractor
+/// begins with 9 and is longer, so nobody has to say who he is (T435).
 class OfficeCode extends StatefulWidget {
-  const OfficeCode({
-    required this.busy,
-    required this.onFull,
-    this.digits = 8,
-    super.key,
-  });
+  const OfficeCode({required this.busy, required this.onFull, super.key});
 
   final bool busy;
   final ValueChanged<String> onFull;
-
-  /// Ten for a subcontractor.
-  final int digits;
 
   @override
   State<OfficeCode> createState() => _OfficeCodeState();
 }
 
 class _OfficeCodeState extends State<OfficeCode> {
-  int get _all => widget.digits;
-
   String _typed = '';
+
+  /// As the server writes them: `PhoneCodes.OUTSIDE` (TP11).
+  int get _all => _typed.startsWith('9') ? Session.hisDigits : 8;
 
   void _add(String digit) {
     if (widget.busy) return;

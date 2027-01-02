@@ -1,0 +1,155 @@
+name: Emulator
+
+# T425, docs/TEST-VERSION.md §5: the app as it is installed, on an Android emulator, with a real HYDRA server and the company of the test.
+# A photo without network, the app closed by force, opened, the network back, a refusal, a correction: it counts once. The pictures are kept.
+# This does not replace a real phone.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "lib/**"
+      - "android/**"
+      - "pubspec.lock"
+      - "testing/emulator/**"
+      - ".github/workflows/emulator.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # The same version as ci.yml.
+      FLUTTER_VERSION: 3.50.4
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: hydra
+      PGDATABASE: hydra
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: hydra
+          POSTGRES_DB: hydra
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      # The server of the same branch when it exists (a change in both repositories), else `main`.
+      - name: Which server
+        id: server
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if git ls-remote --exit-code --heads https://github.com/mohamedaminebenmansour/hydraManagmnet "$BRANCH" > /dev/null; then
+            echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        with:
+          repository: mohamedaminebenmansour/hydraManagmnet
+          ref: ${{ steps.server.outputs.ref }}
+          path: server
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+          key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'tools/pubspec.lock') }}
+          restore-keys: flutter-${{ env.FLUTTER_VERSION }}-
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: gradle-
+      - name: Flutter
+        run: |
+          if [ ! -x ~/flutter/bin/flutter ]; then
+            git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git ~/flutter
+          fi
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - name: Build the server
+        working-directory: server/backend
+        run: ./mvnw -B -q -DskipTests package
+      # As a real server: the application is not the owner of the tables. Invented people only; the passwords live for this run.
+      - name: Start the server with the company of the test
+        run: |
+          DEMO="Ci-$(openssl rand -hex 12)"; APP=$(openssl rand -hex 16)
+          echo "::add-mask::$DEMO"; echo "::add-mask::$APP"; echo "DEMO=$DEMO" >> "$GITHUB_ENV"
+          psql -qc "create role hydra_app login password '$APP' nosuperuser nobypassrls nocreatedb nocreaterole noinherit"
+          export DB_URL=jdbc:postgresql://127.0.0.1:5432/hydra DB_USER=hydra_app DB_PASSWORD="$APP" FLYWAY_USER=postgres FLYWAY_PASSWORD=hydra
+          export OWNER_EMAIL=owner@test.local OWNER_PASSWORD="$DEMO" SPRING_PROFILES_ACTIVE=demo HYDRA_DEMO_PASSWORD="$DEMO" HYDRA_DEMO_TEST=1
+          export HYDRA_COOKIE_SECURE=false HYDRA_STORAGE_ROOT="$RUNNER_TEMP/files" HYDRA_STORAGE_PERSISTENT=true
+          JAR=$(ls server/backend/target/hydra-*.jar | grep -v plain | head -1)
+          nohup java -jar "$JAR" > "$RUNNER_TEMP/server.log" 2>&1 &
+          for _ in $(seq 1 90); do
+            if [ "$(psql -Atc "select count(*) from app_user where email = 'chef.essai@demo.hydra.tn'" 2> /dev/null)" = 1 ] && curl -sf http://127.0.0.1:8080/health > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          tail -60 "$RUNNER_TEMP/server.log"; exit 1
+      # « release », as on a phone. 10.0.2.2 is this machine seen from the emulator.
+      - name: Build the app
+        run: >
+          flutter build apk --release --target-platform android-x64
+          --dart-define=HYDRA_TEST=true --dart-define=HYDRA_VERSION="$GITHUB_RUN_NUMBER" --dart-define=HYDRA_URL=http://10.0.2.2:8080
+      - name: The emulator may use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          pip install --quiet uiautomator2
+      - name: Play
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          HYDRA_API: http://127.0.0.1:8080
+          OUT: ${{ github.workspace }}/pictures
+        with:
+          api-level: 34
+          target: google_apis
+          cores: 4
+          ram-size: 4096M
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated
+          script: |
+            timeout 120 adb shell am wait-for-broadcast-idle || true
+            adb install -r build/app/outputs/flutter-apk/app-release.apk
+            adb emu geo fix 9.0500 36.4500
+            python3 testing/emulator/play.py
+      - name: The pictures, small, in the journal (for who cannot open the file below)
+        if: always()
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for p in sorted(glob.glob("pictures/*.png")):
+              i = Image.open(p).convert("RGB"); i.thumbnail((390, 860)); b = io.BytesIO(); i.save(b, "JPEG", quality=55)
+              print("PICTURE", p.split("/")[-1], base64.b64encode(b.getvalue()).decode())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator
+          path: |
+            pictures/
+            ${{ runner.temp }}/server.log
+          retention-days: 30

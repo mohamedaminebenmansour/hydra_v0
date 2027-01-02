@@ -68,7 +68,7 @@ Two people send the same delivery? Both are kept, and the server tells the offic
 - « À jour de 07:40 » is written wherever places are shown, in orange after three days.
 
 ## 7. Sign-in and shared phones
-- **Signing in** is with the code shown by the office: the camera reads its image, or the person types 8 digits. One use, 10 minutes. The scanner keeps no picture. E-mail and password stay possible, and the second step is still asked when the person has it.
+- **Signing in** is with the code shown by the office: the camera reads its image, or the person types it: 8 digits for the company, 10 for a subcontractor. There is one box: the code of a subcontractor always begins with 9 and no other does, so the app knows at the first digit, and the last digit sends. One use, 10 minutes (15 for a subcontractor). The scanner keeps no picture. E-mail and password stay possible, and the second step is still asked when the person has it.
 - First sign-in needs internet. Then the phone is registered and stays signed in: 30 days after the last contact by default, a company setting. The office can revoke it.
 - « Mon argent » asks for the lock of the phone (finger, face or code) and closes when the app leaves the screen. A phone without a lock opens it directly. Gestion will ask for the same.
 - The figures are those of `GET /api/mobile/money`, kept for the hours without internet, with the hour they come from. A server that does not know this address stops nothing else.

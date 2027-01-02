@@ -12,6 +12,7 @@ import '../../core/ui/cards.dart';
 import '../../core/ui/pictures.dart';
 import '../../core/ui/status.dart';
 import '../../core/ui/tokens.dart';
+import 'his_disagree.dart';
 import 'his_work_words.dart';
 
 /// Null before the first reading, or with a server that has no such page.
@@ -91,6 +92,11 @@ class _Work extends StatelessWidget {
               _ => null,
             },
             amount: paper.amount == null ? null : words.money(paper.amount!),
+            below: _no(
+              HisSide.paper,
+              paper.state == 'VALIDATED' ? paper.id : null,
+              paper.said,
+            ),
           ),
         if (work.taken.isNotEmpty) _Title(words.hisTaken),
         for (final taken in work.taken) _taken(words, taken),
@@ -99,8 +105,21 @@ class _Work extends StatelessWidget {
         for (final paid in work.paid)
           _Row(
             label: words.dayOnly(paid.day),
-            detail: words.hisPaidSaid(paid.state),
+            detail: [
+              ?words.hisPaidSaid(paid.state),
+              if (paid.how case final how?) words.own(how),
+              if ((paid.withheld, paid.received) case (
+                final kept?,
+                final received?,
+              ))
+                words.hisWithheld(words.money(kept), words.money(received)),
+            ].join(' · '),
             amount: words.money(paid.amount),
+            below: _no(
+              HisSide.paid,
+              paid.state == 'PAID' ? paid.id : null,
+              paid.said,
+            ),
           ),
         const SizedBox(height: Hy.s5),
         Text(words.hisWrong, style: Theme.of(context).textTheme.bodySmall),
@@ -108,9 +127,25 @@ class _Work extends StatelessWidget {
     );
   }
 
-  static Widget _taken(L10n words, HisTaken taken) => _Row(
+  /// Nothing under a line that he cannot contest.
+  Widget? _no(HisSide side, String? id, HisNo? said, {bool counted = true}) =>
+      id == null && said == null
+      ? null
+      : HisDisagree(
+          key: ValueKey('${side.code} $id'),
+          contractId: work.id,
+          side: side,
+          lineId: id ?? '',
+          said: said,
+          counted: counted,
+        );
+
+  Widget _taken(L10n words, HisTaken taken) => _Row(
     label: words.hisTakenSaid(taken),
+    below: _no(HisSide.taken, taken.id, taken.said, counted: taken.counted),
     detail: [
+      // Paid for him: for what, never to whom.
+      if (taken.kind == 'PAYMENT' && taken.what != null) words.own(taken.what!),
       if (taken.day case final day?) words.dayOnly(day),
       if (taken.quantity case final q?) words.measured(q, taken.unit),
     ].join(' · '),
@@ -252,8 +287,10 @@ class _Row extends StatelessWidget {
     required this.amount,
     this.detail,
     this.strong = false,
+    this.below,
   });
 
+  final Widget? below;
   final String label;
   final String? detail;
   final String? amount;
@@ -262,29 +299,35 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = strong ? const TextStyle(fontWeight: FontWeight.w700) : null;
-    return MergeSemantics(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: Hy.s2),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Hy.line)),
-        ),
-        child: Row(
-          spacing: Hy.s3,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: style),
-                  if (detail case final said? when said.isNotEmpty)
-                    Text(said, style: Theme.of(context).textTheme.bodySmall),
-                ],
-              ),
+    final row = MergeSemantics(
+      child: Row(
+        spacing: Hy.s3,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: style),
+                if (detail case final said? when said.isNotEmpty)
+                  Text(said, style: Theme.of(context).textTheme.bodySmall),
+              ],
             ),
-            if (amount case final said?) Text(said, style: style),
-          ],
-        ),
+          ),
+          if (amount case final said?) Text(said, style: style),
+        ],
       ),
+    );
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Hy.s2),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Hy.line)),
+      ),
+      child: below == null
+          ? row
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [row, below!],
+            ),
     );
   }
 }

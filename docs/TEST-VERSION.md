@@ -21,7 +21,7 @@ Put the long text in the **secret** `HYDRA_TEST_KEY` and the password you chose 
 2. Open the `.zip` in « Files », then the `.apk` inside.
 3. Android asks to allow this source: say yes for this time. If Play Protect warns that it does not know the app, choose to install anyway.
 4. At the office page: « Entreprise », « Connexion », « Téléphones de chantier », choose the person, « Connecter un téléphone ». A square code and 8 digits appear for 10 minutes.
-5. In the app: scan the square, or type the 8 digits. The first time needs internet.
+5. In the app: scan the square, or type the 8 digits; the last one sends. The code of a subcontractor has 10 digits and goes in the same box. The first time needs internet.
 
 Take a person who works on site, for example the chef de chantier of the demo company, not the gérant.
 
@@ -49,3 +49,8 @@ Write « yes » or « no » beside each. For a « no »: a photo of the screen, 
 `.github/workflows/test-version.yml` builds the file at each change of `main`, by hand, or when the Android part changes. Two kinds of processor (32 and 64 bits), because many cheap phones still run Android in 32 bits.
 Without `HYDRA_TEST_URL` it only checks that the app can be built, and gives no file.
 **While this repository is public, anybody with a GitHub account can take the file and read the address of the test server in it.** The file holds no password. This is one more reason for invented data only.
+
+## 5. The same app on an emulator, by GitHub (T425)
+`.github/workflows/emulator.yml` installs the app on an Android emulator, beside a real HYDRA server with the company of the test, and touches it from outside (`testing/emulator/play.py`): enter, photo, send without network, close by force, open, network back, refusal, correction.
+It ends red when an entry is lost, or is at the office twice. Its pictures: « Actions », « Emulator », the last run, « Artifacts », `emulator` (30 days).
+**It is not a real phone.** The twelve things of §3 stay to do (T397): sun, gloves, battery, a call, and the phones that stop the work in the background.

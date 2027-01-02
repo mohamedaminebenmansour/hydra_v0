@@ -83,7 +83,7 @@ class FakeServer implements HydraApi {
   }
 
   /// The good code of a subcontractor.
-  static const hisCode = '4827193566';
+  static const hisCode = '9482719356';
 
   @override
   Future<SignInAnswer> signInHis({
@@ -213,6 +213,22 @@ class FakeServer implements HydraApi {
     _arrive(token);
     if (decideError(decision) case final e?) throw e;
     decisions.add(decision);
+  }
+
+  /// « Je ne suis pas d'accord » of a subcontractor, as it arrives (T431).
+  final saidNo = <Map<String, String>>[];
+
+  @override
+  Future<void> sayNo(
+    String token, {
+    required String contractId,
+    required String id,
+    required String kind,
+    required String lineId,
+    required String reason,
+  }) async {
+    _arrive(token);
+    saidNo.add({'kind': kind, 'lineId': lineId, 'reason': reason});
   }
 
   /// « Pas utile » and « Annuler », as they arrive.
