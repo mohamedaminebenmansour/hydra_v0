@@ -238,20 +238,28 @@ def last(column):
     return sql(f"select {column} {mine} order by received_at desc limit 1")
 
 
+adb("settings", "put", "global", "hide_error_dialogs", "1")  # the first page of Android is slow on GitHub and its window hides the app; an app that stops is still seen by here()
 start()
 allow()
 shot("premiere-page")
 tap("Français")  # the emulator speaks English
 tap("J'ai un e-mail et un mot de passe")
-fields = [p for p in page() if p[5].endswith("EditText")]
-for box, words in zip(fields, ("chef.essai@demo.hydra.tn", SECRET)):
-    phone.click((box[1] + box[3]) // 2, (box[2] + box[4]) // 2)
-    for _ in range(20):  # a slow machine: the letters go to the box only once it is the chosen one
-        chosen = phone(focused=True, className="android.widget.EditText")
-        if chosen.exists and abs(chosen.info["bounds"]["top"] - box[2]) < 60:
+
+def boxes():
+    return [p for p in page() if p[5].endswith("EditText")]
+
+
+for n, words in enumerate(("chef.essai@demo.hydra.tn", SECRET)):
+    for _ in range(4):  # the first time, Android changes its keyboard and the letters are lost: a person sees the empty box and writes again
+        box = boxes()[n]
+        phone.click((box[1] + box[3]) // 2, (box[2] + box[4]) // 2)
+        time.sleep(1)
+        phone.send_keys(words, clear=True)
+        time.sleep(1)
+        if words in boxes()[n][0] or "•" * len(words) in boxes()[n][0]:
             break
-        time.sleep(0.5)
-    phone.send_keys(words)
+    else:
+        raise SystemExit("nothing can be written in the box")
 if "mInputShown=true" in adb("dumpsys", "input_method"):
     phone.press("back")  # the keyboard hides the button
 tap("Se connecter", scroll=False)
