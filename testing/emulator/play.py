@@ -246,7 +246,11 @@ tap("J'ai un e-mail et un mot de passe")
 fields = [p for p in page() if p[5].endswith("EditText")]
 for box, words in zip(fields, ("chef.essai@demo.hydra.tn", SECRET)):
     phone.click((box[1] + box[3]) // 2, (box[2] + box[4]) // 2)
-    time.sleep(1)
+    for _ in range(20):  # a slow machine: the letters go to the box only once it is the chosen one
+        chosen = phone(focused=True, className="android.widget.EditText")
+        if chosen.exists and abs(chosen.info["bounds"]["top"] - box[2]) < 60:
+            break
+        time.sleep(0.5)
     phone.send_keys(words)
 if "mInputShown=true" in adb("dumpsys", "input_method"):
     phone.press("back")  # the keyboard hides the button
