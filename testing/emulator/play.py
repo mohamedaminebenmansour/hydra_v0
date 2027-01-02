@@ -260,8 +260,8 @@ for n, words in enumerate(("chef.essai@demo.hydra.tn", SECRET)):
             break
     else:
         raise SystemExit("nothing can be written in the box")
-if "mInputShown=true" in adb("dumpsys", "input_method"):
-    phone.press("back")  # the keyboard hides the button
+if not find("Se connecter"):
+    phone.press("back")  # the keyboard hides the button; without it, « back » would leave the page
 tap("Se connecter", scroll=False)
 see("Travail", 60)
 allow()
